@@ -112,12 +112,12 @@ Các bảng đều có nút **Xuất CSV** (mở được bằng Excel). Tài kh
 | `ci.yml`         | Mỗi PR, và mỗi lần push lên nhánh khác `main`                                                                                     | lint, format, typecheck, test kèm coverage, validate content, build                                   |
 | `deploy.yml`     | Push lên `main`, hoặc chạy tay                                                                                                    | Chạy lại các bước kiểm tra, build với secret Supabase, deploy lên GitHub Pages                        |
 | `db-migrate.yml` | Push lên `main` có thay đổi trong `supabase/migrations/**`, hoặc chạy tay                                                         | Chạy `supabase db push` (dry-run trước, rồi push) trong environment `production`                      |
-| `keep-alive.yml` | 2 ngày một lần, hoặc chạy tay                                                                                                     | Đọc danh sách khóa học để Supabase gói miễn phí không tự tạm dừng; báo lỗi nếu project đã bị dừng     |
+| `keep-alive.yml` | Mỗi ngày, hoặc chạy tay                                                                                                           | Ghi một dòng vào bảng `heartbeat` để Supabase gói miễn phí không tự tạm dừng, rồi kiểm tra REST API   |
 | `bank-sync.yml`  | Push lên `main` có thay đổi trong `content/bank/**` hoặc `content/roadmap/**`, sau mỗi lần `db-migrate` thành công, hoặc chạy tay | Nạp câu hỏi luyện tập TOEIC/IELTS và danh sách nhiệm vụ lộ trình lên Supabase (upsert, chạy lại được) |
 
 Dependabot cập nhật dependency npm và GitHub Actions mỗi tuần. TypeScript bản major được bỏ qua cho tới khi `typescript-eslint` hỗ trợ.
 
-Nếu web báo không kết nối được và workflow `keep-alive` đỏ: vào Supabase Dashboard, mở project và bấm **Restore**. Project gói miễn phí vẫn có thể bị dừng dù có ping.
+Supabase tạm dừng project gói miễn phí sau một tuần không có đủ hoạt động database. Một lượt đọc ẩn danh 2 ngày một lần không đủ (project bị dừng đầu tháng 12/2026), nên `keep-alive` giờ ghi bảng `heartbeat` mỗi ngày qua `SUPABASE_DB_URL` của environment `production`. Nếu web báo không kết nối được và workflow `keep-alive` đỏ: vào Supabase Dashboard, mở project, bấm **Restore**, rồi chạy tay `gh workflow run keep-alive` để kiểm tra lại. GitHub tự tắt workflow theo lịch khi repo không có hoạt động nào trong 60 ngày; khi đó vào tab Actions bật lại `keep-alive`.
 
 ## Cấu trúc thư mục
 
