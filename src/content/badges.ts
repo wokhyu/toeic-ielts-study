@@ -14,13 +14,15 @@ export interface BadgeDef {
   courses: CourseId[];
 }
 
-const ALL: CourseId[] = ['toeic', 'ielts', 'on-tap-11'];
-const ROADMAP: CourseId[] = ['toeic', 'ielts'];
+/** Courses with a question bank. */
+const BANK: CourseId[] = ['toeic', 'ielts', 'on-tap-11'];
+const ROADMAP: CourseId[] = ['toeic', 'ielts', 'french'];
+const ALL: CourseId[] = ['toeic', 'ielts', 'french', 'on-tap-11'];
 
 export const BADGES: BadgeDef[] = [
-  { id: 'first-step', name: 'Bước đầu tiên', description: 'Trả lời câu hỏi đầu tiên.', icon: '🐣', courses: ALL },
-  { id: 'correct-100', name: 'Trăm câu đúng', description: 'Trả lời đúng 100 câu.', icon: '💯', courses: ALL },
-  { id: 'correct-500', name: 'Năm trăm câu đúng', description: 'Trả lời đúng 500 câu.', icon: '🏅', courses: ALL },
+  { id: 'first-step', name: 'Bước đầu tiên', description: 'Trả lời câu hỏi đầu tiên.', icon: '🐣', courses: BANK },
+  { id: 'correct-100', name: 'Trăm câu đúng', description: 'Trả lời đúng 100 câu.', icon: '💯', courses: BANK },
+  { id: 'correct-500', name: 'Năm trăm câu đúng', description: 'Trả lời đúng 500 câu.', icon: '🏅', courses: BANK },
   { id: 'streak-7', name: 'Một tuần chăm chỉ', description: 'Học 7 ngày liên tiếp.', icon: '🔥', courses: ALL },
   { id: 'streak-30', name: 'Một tháng bền bỉ', description: 'Học 30 ngày liên tiếp.', icon: '🌟', courses: ALL },
   {
@@ -36,12 +38,12 @@ export const BADGES: BadgeDef[] = [
     name: 'Thi thử đầu tiên',
     description: 'Làm xong một đề thi thử trên web.',
     icon: '📝',
-    courses: ROADMAP,
+    courses: ['toeic', 'ielts'],
   },
   {
     id: 'level-up',
     name: 'Lên trình',
-    description: 'Điểm thi thử mới nhất cao hơn lần đầu 50 điểm TOEIC hoặc 0,5 band IELTS.',
+    description: 'Điểm thi thử mới nhất cao hơn lần đầu 50 điểm TOEIC, 0,5 band IELTS hoặc 50 điểm DELF.',
     icon: '🚀',
     courses: ROADMAP,
   },
@@ -50,14 +52,14 @@ export const BADGES: BadgeDef[] = [
     name: 'Thạo một phần',
     description: 'Đúng từ 80% trở lên trên ít nhất 40 câu của một Part hoặc một chương.',
     icon: '🎯',
-    courses: ALL,
+    courses: BANK,
   },
   {
     id: 'review-10',
     name: 'Sửa sai',
     description: 'Ôn lại 10 câu từng làm sai cho tới khi đúng 3 lần liền.',
     icon: '🔁',
-    courses: ALL,
+    courses: BANK,
   },
 ];
 

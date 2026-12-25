@@ -1,0 +1,158 @@
+{
+  "program": "french",
+  "week": 3,
+  "phase": "Giai đoạn 1: Âm và câu cơ bản",
+  "focus": {
+    "book": "Dossier 1, Leçon 3 và 4",
+    "grammar": "Động từ avoir; số từ 0 đến 69",
+    "vocab": "Số và thông tin cá nhân",
+    "goal": "Nói tuổi, số điện thoại, địa chỉ",
+    "sound": "Nối âm (liaison): deux amis, trois ans"
+  },
+  "days": [
+    {
+      "day": 1,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w3d1t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Học 15 từ mới chủ đề \"Số và thông tin cá nhân\" trên Flashcard, đọc to theo giọng Pháp",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "french-w3d1t2",
+          "skill": "reading",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 1, Leçon 3: nghe hội thoại, đọc bài và gạch chân từ mới",
+          "minutes": 30,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w3d2t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w3d2t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 1, Leçon 3: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w3d3t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w3d3t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 1, Leçon 4: nghe hội thoại 2 lần không nhìn chữ, rồi đọc lời thoại",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w3d4t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w3d4t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 1, Leçon 4: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "french-w3d4t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Phát âm: nối âm (liaison): deux amis, trois ans. Nói theo audio 5 lần, ghi âm lần cuối",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w3d5t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w3d5t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Grammaire essentielle: mở mục về \"Động từ avoir; số từ 0 đến 69\", đọc lý thuyết và làm bài",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w3d6t1",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Tự nói rồi viết 5 đến 8 câu: nói tuổi, số điện thoại, địa chỉ. Ghi âm và nghe lại",
+          "minutes": 20,
+          "group_activity": false
+        },
+        {
+          "id": "french-w3d6t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Xem 1 bài video ngắn và làm bài tập kèm theo",
+          "minutes": 25,
+          "group_activity": false,
+          "link": {
+            "label": "Première classe (TV5MONDE)",
+            "url": "https://apprendre.tv5monde.com/fr/exercices/premiere-classe"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -81,6 +81,16 @@ export function TaskList({
                     </Badge>
                   )}
                 </div>
+                {t.link && (
+                  <a
+                    href={t.link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block text-sm font-medium text-brand-ink underline"
+                  >
+                    {t.link.label}
+                  </a>
+                )}
                 {links && !checked && canPractise(t, links.mockWeeks) && (
                   <PractiseLink task={t} links={links} />
                 )}

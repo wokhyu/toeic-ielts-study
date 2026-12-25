@@ -1,0 +1,154 @@
+{
+  "program": "french",
+  "week": 19,
+  "phase": "Giai đoạn 3: Hoàn thiện A1",
+  "focus": {
+    "book": "Dossier 6, Leçon 5 và 6",
+    "grammar": "Tương lai gần: aller + động từ nguyên mẫu; vouloir, pouvoir, savoir",
+    "vocab": "Động từ thường dùng",
+    "goal": "Nói kế hoạch cuối tuần và rủ bạn đi chơi",
+    "sound": "Je veux, je peux, je sais trong câu nói nhanh"
+  },
+  "days": [
+    {
+      "day": 1,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w19d1t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Học 15 từ mới chủ đề \"Động từ thường dùng\" trên Flashcard, đọc to theo giọng Pháp",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "french-w19d1t2",
+          "skill": "reading",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 6, Leçon 5: nghe hội thoại, đọc bài và gạch chân từ mới",
+          "minutes": 30,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w19d2t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w19d2t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 6, Leçon 5: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w19d3t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w19d3t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 6, Leçon 6: nghe hội thoại 2 lần không nhìn chữ, rồi đọc lời thoại",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w19d4t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w19d4t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 6, Leçon 6: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "french-w19d4t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Phát âm: je veux, je peux, je sais trong câu nói nhanh. Nói theo audio 5 lần, ghi âm lần cuối",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w19d5t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w19d5t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Grammaire essentielle: mở mục về \"Tương lai gần: aller + động từ nguyên mẫu; vouloir, pouvoir, savoir\", đọc lý thuyết và làm bài",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w19d6t1",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Tự nói rồi viết 5 đến 8 câu: nói kế hoạch cuối tuần và rủ bạn đi chơi. Ghi âm và nghe lại",
+          "minutes": 20,
+          "group_activity": false
+        },
+        {
+          "id": "french-w19d6t2",
+          "skill": "mock",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 6: làm trang luyện DELF cuối dossier, tự chấm",
+          "minutes": 25,
+          "group_activity": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "program": "french",
+  "week": 16,
+  "phase": "Giai đoạn 2: Giao tiếp hằng ngày",
+  "focus": {
+    "book": "Dossier 5, Leçon 5 và 6",
+    "grammar": "Động từ đuôi -ir và -re thường gặp; so sánh plus … que, moins … que",
+    "vocab": "Nhà ở",
+    "goal": "Tả căn nhà của bạn và hỏi thông tin thuê nhà",
+    "sound": "Nối âm sau les và des: les étages, des appartements"
+  },
+  "days": [
+    {
+      "day": 1,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w16d1t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Học 15 từ mới chủ đề \"Nhà ở\" trên Flashcard, đọc to theo giọng Pháp",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "french-w16d1t2",
+          "skill": "reading",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 5, Leçon 5: nghe hội thoại, đọc bài và gạch chân từ mới",
+          "minutes": 30,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w16d2t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w16d2t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 5, Leçon 5: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w16d3t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w16d3t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 5, Leçon 6: nghe hội thoại 2 lần không nhìn chữ, rồi đọc lời thoại",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w16d4t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w16d4t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 5, Leçon 6: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "french-w16d4t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Phát âm: nối âm sau les và des: les étages, des appartements. Nói theo audio 5 lần, ghi âm lần cuối",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w16d5t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w16d5t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Grammaire essentielle: mở mục về \"Động từ đuôi -ir và -re thường gặp; so sánh plus … que, moins … que\", đọc lý thuyết và làm bài",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w16d6t1",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Tự nói rồi viết 5 đến 8 câu: tả căn nhà của bạn và hỏi thông tin thuê nhà. Ghi âm và nghe lại",
+          "minutes": 20,
+          "group_activity": false
+        },
+        {
+          "id": "french-w16d6t2",
+          "skill": "mock",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 5: làm trang luyện DELF cuối dossier, tự chấm",
+          "minutes": 25,
+          "group_activity": false
+        }
+      ]
+    }
+  ]
+}

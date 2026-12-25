@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { IconCards, IconRepeat, IconTarget } from '../../components/icons.tsx';
 import { InfoHint, Skeleton } from '../../components/ui.tsx';
 import { tagLabel } from '../../content/bank.ts';
-import { vocab } from '../../content/index.ts';
+import { roadmaps, vocab } from '../../content/index.ts';
 import type { Program } from '../../content/schema.ts';
 import type { Progress } from '../../features/progress/data.ts';
+import { unitOf } from '../../lib/roadmap.ts';
 import { dueCards } from '../../lib/srs.ts';
 import { weakest } from '../../lib/stats.ts';
 import { db } from '../../lib/supabase.ts';
@@ -35,7 +36,7 @@ export function TodaySuggestions({
       1,
     )[0];
     return {
-      cards: dueCards(vocab[program], states, currentWeek, today).length,
+      cards: dueCards(vocab[program], states, unitOf(roadmaps[program], currentWeek), today).length,
       reviews: p.totals.due_reviews,
       weak,
     };
@@ -44,6 +45,8 @@ export function TodaySuggestions({
 
   if (error) return null; // Suggestions are optional; the tasks below still work.
   const base = `/c/${program}`;
+  // French has no question bank, so only the flashcards apply.
+  const tested = program !== 'french';
   const tile =
     'flex items-center gap-3 rounded-2xl bg-surface p-3.5 shadow-soft ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lift';
 
@@ -54,15 +57,20 @@ export function TodaySuggestions({
           Gợi ý hôm nay
         </h2>
         <InfoHint label="gợi ý hôm nay">
-          Ngoài nhiệm vụ trong ngày: thẻ từ vựng đến hạn ôn, câu từng làm sai đến hạn làm lại, và chủ điểm bạn
-          đang yếu nhất trong 30 ngày qua (tính trên các chủ điểm đã làm từ 5 câu).
+          {tested
+            ? 'Ngoài nhiệm vụ trong ngày: thẻ từ vựng đến hạn ôn, câu từng làm sai đến hạn làm lại, và chủ điểm bạn đang yếu nhất trong 30 ngày qua (tính trên các chủ điểm đã làm từ 5 câu).'
+            : 'Ngoài nhiệm vụ trong ngày: thẻ từ vựng đến hạn ôn.'}
         </InfoHint>
       </div>
       {loading || !data ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
+          {tested && (
+            <>
+              <Skeleton className="h-16" />
+              <Skeleton className="h-16" />
+            </>
+          )}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
@@ -75,16 +83,18 @@ export function TodaySuggestions({
               <span className="text-xs text-ink-muted">đến hạn ôn</span>
             </span>
           </Link>
-          <Link to={`${base}/luyen/on-lai`} className={tile}>
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-accent-ink">
-              <IconRepeat />
-            </span>
-            <span>
-              <span className="block font-semibold text-ink">{data.reviews} câu sai</span>
-              <span className="text-xs text-ink-muted">đến hạn làm lại</span>
-            </span>
-          </Link>
-          {data.weak ? (
+          {tested && (
+            <Link to={`${base}/luyen/on-lai`} className={tile}>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-accent-ink">
+                <IconRepeat />
+              </span>
+              <span>
+                <span className="block font-semibold text-ink">{data.reviews} câu sai</span>
+                <span className="text-xs text-ink-muted">đến hạn làm lại</span>
+              </span>
+            </Link>
+          )}
+          {!tested ? null : data.weak ? (
             <Link to={`${base}/luyen/the/${data.weak.tag}`} className={tile}>
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-brand-ink">
                 <IconTarget />

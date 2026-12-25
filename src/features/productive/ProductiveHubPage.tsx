@@ -3,10 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { IconMic, IconPencil, IconUsers } from '../../components/icons.tsx';
 import { buttonClass } from '../../components/styles.ts';
 import { Badge, Card, Chip, EmptyState, ErrorBox, Spinner } from '../../components/ui.tsx';
-import { speakingSets, writingPrompts } from '../../content/index.ts';
+import { roadmaps, speakingSets, writingPrompts } from '../../content/index.ts';
 import { formatDateVN, todayVN } from '../../lib/dates.ts';
 import { formatBand } from '../../lib/ielts.ts';
-import { positionOn } from '../../lib/roadmap.ts';
+import { positionOn, unitLabel, unitOf } from '../../lib/roadmap.ts';
 import { useAsync } from '../../lib/useAsync.ts';
 import { useRoadmap } from '../../pages/roadmap/context.ts';
 import { IELTS_BASE, listSubmissions, promptTitle, type SubmissionSummary } from './data.ts';
@@ -25,7 +25,11 @@ export function ProductiveHubPage() {
   const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'viet') as TabId;
   const reviewTask = params.get('nv');
   const { startDate } = useRoadmap();
-  const week = startDate ? positionOn(startDate, todayVN()).week : 1;
+  // Prompts are numbered by topic; an IELTS topic lasts two roadmap weeks.
+  const week = unitOf(
+    roadmaps.ielts,
+    startDate ? positionOn(startDate, todayVN(), roadmaps.ielts.length).week : 1,
+  );
 
   const load = useCallback(async () => {
     const [mine, others] = await Promise.all([listSubmissions('mine'), listSubmissions('others')]);
@@ -90,7 +94,7 @@ export function ProductiveHubPage() {
 function WeekHeading({ week, current }: { week: number; current: number }) {
   return (
     <h2 className="mt-2 flex items-center gap-2 text-sm font-semibold text-ink">
-      Tuần {week}
+      {unitLabel(roadmaps.ielts, week)}
       {week === current && <Badge color="coral">Tuần này</Badge>}
     </h2>
   );
@@ -143,7 +147,7 @@ function SpeakingSets({ week, mine }: { week: number; mine: SubmissionSummary[] 
       {order.map((s) => (
         <Card key={s.id} className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-1">
-            <Badge>Tuần {s.week}</Badge>
+            <Badge>{unitLabel(roadmaps.ielts, s.week)}</Badge>
             {s.week === week && <Badge color="coral">Tuần này</Badge>}
             {done.has(s.id) && <Badge color="green">Đã ghi âm</Badge>}
           </div>

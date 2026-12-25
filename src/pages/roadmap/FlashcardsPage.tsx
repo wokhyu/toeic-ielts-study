@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import { speak } from '../../lib/speech.ts';
 import { Badge, Button, Card, EmptyState, ErrorBox, selectClass, Spinner } from '../../components/ui.tsx';
-import { vocab } from '../../content/index.ts';
+import { roadmaps, vocab } from '../../content/index.ts';
+import type { Program } from '../../content/schema.ts';
 import { todayVN } from '../../lib/dates.ts';
-import { positionOn } from '../../lib/roadmap.ts';
+import { positionOn, unitLabel, unitOf } from '../../lib/roadmap.ts';
 import { dueCards, newCard, review, type CardState, type Rating } from '../../lib/srs.ts';
 import { db, errorMessage } from '../../lib/supabase.ts';
 import type { FlashcardReview } from '../../lib/types.ts';
@@ -22,10 +23,15 @@ const BUTTONS: { rating: Rating; label: string; hint: string; tone: string }[] =
   { rating: 'easy', label: 'Dễ', hint: 'lâu nữa mới ôn', tone: 'bg-ok-soft text-ok-ink ring-ok/30' },
 ];
 
+const VOICE: Record<Program, string> = { toeic: 'en-US', ielts: 'en-GB', french: 'fr-FR' };
+
 export function FlashcardsPage() {
   const { program, startDate, preview } = useRoadmap();
   const today = todayVN();
-  const currentWeek = startDate ? positionOn(startDate, today).week : 1;
+  const weeks = roadmaps[program];
+  // Decks follow content weeks: an IELTS deck lasts two roadmap weeks.
+  const currentUnit = unitOf(weeks, startDate ? positionOn(startDate, today, weeks.length).week : 1);
+  const units = useMemo(() => [...new Set(vocab[program].map((c) => c.week))], [program]);
   const [week, setWeek] = useState<number | 'due'>('due');
   const [flipped, setFlipped] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -47,12 +53,12 @@ export function FlashcardsPage() {
     const cards = vocab[program];
     if (week === 'due') {
       // Cards from weeks already reached that are due (new cards count as due).
-      return dueCards(cards, states, currentWeek, today);
+      return dueCards(cards, states, currentUnit, today);
     }
     return cards.filter((c) => c.week === week);
     // `states` is intentionally read once per deck change so the queue does not reshuffle mid-session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [program, week, currentWeek, today, loading]);
+  }, [program, week, currentUnit, today, loading]);
 
   if (loading) return <Spinner />;
   if (error) return <ErrorBox message={error} />;
@@ -90,9 +96,9 @@ export function FlashcardsPage() {
           }}
         >
           <option value="due">Thẻ đến hạn hôm nay</option>
-          {Array.from({ length: 12 }, (_, i) => (
-            <option key={i} value={i + 1}>
-              Tuần {i + 1}
+          {units.map((u) => (
+            <option key={u} value={u}>
+              {unitLabel(weeks, u)}
             </option>
           ))}
         </select>
@@ -113,7 +119,7 @@ export function FlashcardsPage() {
             >
               <span className="flip-face absolute inset-0 flex flex-col items-center justify-center rounded-[var(--radius-card)] bg-surface p-6 shadow-lift ring-1 ring-line [grid-area:1/1]">
                 <span className="text-xs font-medium tracking-wide text-accent-ink uppercase">
-                  Tuần {card.week}
+                  {unitLabel(weeks, card.week)}
                 </span>
                 <span className="mt-3 text-4xl font-semibold text-ink">{card.word}</span>
                 <span className="mt-2 text-ink-muted">
@@ -132,10 +138,7 @@ export function FlashcardsPage() {
             </button>
           </div>
           <div className="mt-3 flex justify-center">
-            <Button
-              variant="ghost"
-              onClick={() => speak(card.word, program === 'toeic' ? 'en-US' : 'en-GB', 0.85)}
-            >
+            <Button variant="ghost" onClick={() => speak(card.word, VOICE[program], 0.85)}>
               ▶ Phát âm
             </Button>
           </div>

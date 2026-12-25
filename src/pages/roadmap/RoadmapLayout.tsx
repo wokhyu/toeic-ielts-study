@@ -16,11 +16,15 @@ import {
 import { tabClass } from '../../components/styles.ts';
 import { Badge, Card, selectClass } from '../../components/ui.tsx';
 import type { Program, Track } from '../../content/schema.ts';
-import { scoring } from '../../content/index.ts';
+import { trackInfo } from '../../content/index.ts';
 import { useAuth } from '../../lib/auth-context.ts';
 import type { RoadmapContext } from './context.ts';
 
-const TITLES: Record<Program, string> = { toeic: 'TOEIC Listening & Reading', ielts: 'IELTS Academic' };
+const TITLES: Record<Program, string> = {
+  toeic: 'TOEIC Listening & Reading',
+  ielts: 'IELTS Academic',
+  french: 'Tiếng Pháp A1',
+};
 
 const tab = tabClass;
 
@@ -30,7 +34,9 @@ export function RoadmapLayout({ program, preview }: { program: Program; preview:
   const enrollment = preview ? undefined : enrollmentFor(program);
   const [previewTrack, setPreviewTrack] = useState<Track>('B');
   const usePreviewTrack = preview || enrollment?.status !== 'approved';
-  const track = usePreviewTrack ? previewTrack : (enrollment?.track ?? null);
+  // French is a single path: no entry test, everyone is on track A.
+  const tested = program !== 'french';
+  const track = !tested ? 'A' : usePreviewTrack ? previewTrack : (enrollment?.track ?? null);
   const base = preview ? `/xem-truoc/${program}` : `/c/${program}`;
 
   const ctx: RoadmapContext = {
@@ -44,7 +50,7 @@ export function RoadmapLayout({ program, preview }: { program: Program; preview:
   };
 
   const onPlacement = location.pathname.endsWith('/bai-test');
-  const threshold = track ? scoring[program].thresholds.find((t) => t.track === track) : undefined;
+  const info = track ? trackInfo(program, track) : undefined;
 
   return (
     <div>
@@ -53,15 +59,15 @@ export function RoadmapLayout({ program, preview }: { program: Program; preview:
         <div className="relative flex flex-wrap items-center gap-3 bg-gradient-to-r from-surface via-surface/90 to-surface/30 px-5 py-5">
           <div className="mr-auto">
             <h1 className="text-2xl font-semibold tracking-tight">{TITLES[program]}</h1>
-            {threshold && (
+            {info && (
               <div className="mt-1.5">
                 <Badge color="blue">
-                  <IconTarget size={13} /> {threshold.label} · mục tiêu {threshold.target}
+                  <IconTarget size={13} /> {info.label} · mục tiêu {info.target}
                 </Badge>
               </div>
             )}
           </div>
-          {usePreviewTrack && (
+          {usePreviewTrack && tested && (
             <label className="flex items-center gap-2 text-sm text-ink-soft">
               Xem nhánh
               <select
@@ -83,7 +89,7 @@ export function RoadmapLayout({ program, preview }: { program: Program; preview:
             <IconSparkle size={15} /> Hôm nay
           </NavLink>
         )}
-        {!preview && (
+        {!preview && tested && (
           <NavLink to={`${base}/luyen`} className={tab}>
             <IconPencil size={15} /> Luyện đề
           </NavLink>
@@ -96,9 +102,11 @@ export function RoadmapLayout({ program, preview }: { program: Program; preview:
         <NavLink to={`${base}/lo-trinh`} className={tab}>
           <IconCalendar size={15} /> Lộ trình
         </NavLink>
-        <NavLink to={`${base}/bai-test`} className={tab}>
-          <IconTarget size={15} /> Bài test đầu vào
-        </NavLink>
+        {tested && (
+          <NavLink to={`${base}/bai-test`} className={tab}>
+            <IconTarget size={15} /> Bài test đầu vào
+          </NavLink>
+        )}
         {!preview && (
           <>
             <NavLink to={`${base}/tien-bo`} className={tab}>

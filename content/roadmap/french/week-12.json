@@ -1,0 +1,158 @@
+{
+  "program": "french",
+  "week": 12,
+  "phase": "Giai đoạn 2: Giao tiếp hằng ngày",
+  "focus": {
+    "book": "Dossier 4, Leçon 3 và 4",
+    "grammar": "Je voudrais; từ chỉ số lượng: beaucoup de, un verre de",
+    "vocab": "Đồ uống và nhà hàng",
+    "goal": "Gọi món và xin hóa đơn ở nhà hàng",
+    "sound": "Ngữ điệu câu hỏi: lên giọng cuối câu"
+  },
+  "days": [
+    {
+      "day": 1,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w12d1t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Học 15 từ mới chủ đề \"Đồ uống và nhà hàng\" trên Flashcard, đọc to theo giọng Pháp",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "french-w12d1t2",
+          "skill": "reading",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 4, Leçon 3: nghe hội thoại, đọc bài và gạch chân từ mới",
+          "minutes": 30,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w12d2t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w12d2t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 4, Leçon 3: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w12d3t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w12d3t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 4, Leçon 4: nghe hội thoại 2 lần không nhìn chữ, rồi đọc lời thoại",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w12d4t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w12d4t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 4, Leçon 4: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "french-w12d4t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Phát âm: ngữ điệu câu hỏi: lên giọng cuối câu. Nói theo audio 5 lần, ghi âm lần cuối",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w12d5t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w12d5t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Grammaire essentielle: mở mục về \"Je voudrais; từ chỉ số lượng: beaucoup de, un verre de\", đọc lý thuyết và làm bài",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w12d6t1",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Tự nói rồi viết 5 đến 8 câu: gọi món và xin hóa đơn ở nhà hàng. Ghi âm và nghe lại",
+          "minutes": 20,
+          "group_activity": false
+        },
+        {
+          "id": "french-w12d6t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Xem 1 bài video ngắn và làm bài tập kèm theo",
+          "minutes": 25,
+          "group_activity": false,
+          "link": {
+            "label": "Première classe (TV5MONDE)",
+            "url": "https://apprendre.tv5monde.com/fr/exercices/premiere-classe"
+          }
+        }
+      ]
+    }
+  ]
+}

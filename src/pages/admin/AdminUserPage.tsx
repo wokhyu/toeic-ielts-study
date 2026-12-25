@@ -10,7 +10,7 @@ import {
   ProgressBar,
   Spinner,
 } from '../../components/ui.tsx';
-import { roadmaps, scoring, vocab } from '../../content/index.ts';
+import { isProgram, roadmaps, trackInfo, vocab } from '../../content/index.ts';
 import type { Program, Track } from '../../content/schema.ts';
 import { useAuth } from '../../lib/auth-context.ts';
 import { formatDateVN, todayVN, toDateVN } from '../../lib/dates.ts';
@@ -204,14 +204,16 @@ function CourseCard({
   const [status, setStatus] = useState<EnrollmentStatus>(e?.status ?? 'approved');
   const [track, setTrack] = useState<Track | ''>(e?.track ?? '');
   const [start, setStart] = useState(e?.start_date ?? '');
-  const isRoadmap = course === 'toeic' || course === 'ielts';
+  const isRoadmap = isProgram(course);
+  // French is a single path, stored as track A.
+  const hasTracks = isRoadmap && course !== 'french';
 
   const save = async () => {
     const { error: err } = await db().rpc('admin_set_enrollment', {
       p_user: detail.user.id,
       p_course: course,
       p_status: status,
-      p_track: isRoadmap && track ? track : null,
+      p_track: course === 'french' ? 'A' : isRoadmap && track ? track : null,
       p_start_date: isRoadmap && start ? start : null,
     });
     if (err) onError(errorMessage(err));
@@ -248,19 +250,21 @@ function CourseCard({
         </label>
         {isRoadmap && (
           <>
-            <label>
-              <span className="mb-1 block text-xs text-ink-muted">Nhánh</span>
-              <select
-                className={inputClass}
-                value={track}
-                onChange={(ev) => setTrack(ev.target.value as Track | '')}
-              >
-                <option value="">Chưa xếp</option>
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-              </select>
-            </label>
+            {hasTracks && (
+              <label>
+                <span className="mb-1 block text-xs text-ink-muted">Nhánh</span>
+                <select
+                  className={inputClass}
+                  value={track}
+                  onChange={(ev) => setTrack(ev.target.value as Track | '')}
+                >
+                  <option value="">Chưa xếp</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                </select>
+              </label>
+            )}
             <label>
               <span className="mb-1 block text-xs text-ink-muted">Ngày bắt đầu</span>
               <input
@@ -309,8 +313,8 @@ function RoadmapProgress({
   }
 
   const total = allTasks(roadmaps[program], track).length;
-  const pos = startDate ? positionOn(startDate, today) : null;
-  const threshold = scoring[program].thresholds.find((t) => t.track === track);
+  const pos = startDate ? positionOn(startDate, today, roadmaps[program].length) : null;
+  const threshold = trackInfo(program, track);
 
   return (
     <div className="mt-4 space-y-4 text-sm">
@@ -350,7 +354,9 @@ function RoadmapProgress({
           Tiến độ theo tuần (nhánh {track}
           {threshold ? `, mục tiêu ${threshold.target}` : ''})
         </p>
-        <div className="grid grid-cols-6 gap-2 sm:grid-cols-12">
+        <div
+          className={`grid grid-cols-6 gap-2 ${roadmaps[program].length > 12 ? 'sm:grid-cols-13' : 'sm:grid-cols-12'}`}
+        >
           {roadmaps[program].map((w) => {
             const c = weekCompletion(w, track, done);
             return (
@@ -363,14 +369,16 @@ function RoadmapProgress({
         </div>
       </div>
 
-      <p>
-        <span className="font-medium">Bài test đầu vào: </span>
-        {placement
-          ? placement.source === 'test'
-            ? `đúng ${placement.correct_count}/${placement.total} câu, xếp nhánh ${placement.track} (${formatDateVN(toDateVN(placement.taken_at))})`
-            : `điểm thi thật ${placement.real_score}, xếp nhánh ${placement.track}`
-          : 'chưa làm'}
-      </p>
+      {program !== 'french' && (
+        <p>
+          <span className="font-medium">Bài test đầu vào: </span>
+          {placement
+            ? placement.source === 'test'
+              ? `đúng ${placement.correct_count}/${placement.total} câu, xếp nhánh ${placement.track} (${formatDateVN(toDateVN(placement.taken_at))})`
+              : `điểm thi thật ${placement.real_score}, xếp nhánh ${placement.track}`
+            : 'chưa làm'}
+        </p>
+      )}
 
       <div>
         <p className="font-medium">Điểm thi thử</p>
@@ -384,7 +392,7 @@ function RoadmapProgress({
                 {m.week ? ` (tuần ${m.week})` : ''}: <b>{m.total}</b>{' '}
                 <span className="text-ink-muted">
                   L {m.listening ?? '—'} · R {m.reading ?? '—'}
-                  {program === 'ielts' && ` · W ${m.writing ?? '—'} · S ${m.speaking ?? '—'}`}
+                  {program !== 'toeic' && ` · W ${m.writing ?? '—'} · S ${m.speaking ?? '—'}`}
                 </span>
               </li>
             ))}

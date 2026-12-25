@@ -1,0 +1,159 @@
+{
+  "program": "french",
+  "week": 13,
+  "phase": "Giai đoạn 2: Giao tiếp hằng ngày",
+  "focus": {
+    "book": "Dossier 4, Leçon 5 và 6",
+    "grammar": "Combien; ce, cet, cette, ces; số từ 70 đến 1000",
+    "vocab": "Mua sắm và giá tiền",
+    "goal": "Hỏi giá và mua một món đồ",
+    "sound": "Số đi với euros: deux euros, dix euros",
+    "milestone": "MỐC 1: đề mẫu DELF A1, phần Nghe và Đọc."
+  },
+  "days": [
+    {
+      "day": 1,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w13d1t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Học 15 từ mới chủ đề \"Mua sắm và giá tiền\" trên Flashcard, đọc to theo giọng Pháp",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "french-w13d1t2",
+          "skill": "reading",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 4, Leçon 5: nghe hội thoại, đọc bài và gạch chân từ mới",
+          "minutes": 30,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w13d2t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w13d2t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 4, Leçon 5: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w13d3t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w13d3t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 4, Leçon 6: nghe hội thoại 2 lần không nhìn chữ, rồi đọc lời thoại",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w13d4t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w13d4t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, Dossier 4, Leçon 6: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "french-w13d4t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Phát âm: số đi với euros: deux euros, dix euros. Nói theo audio 5 lần, ghi âm lần cuối",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w13d5t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w13d5t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Grammaire essentielle: mở mục về \"Combien; ce, cet, cette, ces; số từ 70 đến 1000\", đọc lý thuyết và làm bài",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "mock_test": true,
+      "tasks": [
+        {
+          "id": "french-w13d6t1",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Tự nói rồi viết 5 đến 8 câu: hỏi giá và mua một món đồ. Ghi âm và nghe lại",
+          "minutes": 20,
+          "group_activity": false
+        },
+        {
+          "id": "french-w13d6t2",
+          "skill": "mock",
+          "track": "all",
+          "title": "MỐC 1: đề mẫu DELF A1 số 1, chỉ làm phần Nghe và Đọc, rồi chấm bằng đáp án",
+          "minutes": 55,
+          "group_activity": false,
+          "link": {
+            "label": "Đề mẫu DELF A1 (France Éducation international)",
+            "url": "https://www.france-education-international.fr/diplome/delf-tout-public/niveau-a1/exemples-sujets"
+          }
+        }
+      ]
+    }
+  ]
+}

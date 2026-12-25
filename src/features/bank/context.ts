@@ -17,4 +17,9 @@ export function useBank(): BankContextValue {
   return value;
 }
 
-export const SPEECH_LANG: Record<CourseId, string> = { toeic: 'en-US', ielts: 'en-GB', 'on-tap-11': 'vi-VN' };
+export const SPEECH_LANG: Record<CourseId, string> = {
+  toeic: 'en-US',
+  ielts: 'en-GB',
+  french: 'fr-FR',
+  'on-tap-11': 'vi-VN',
+};

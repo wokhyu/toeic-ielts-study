@@ -111,6 +111,7 @@ function bankRoutes() {
 }
 
 function roadmapRoutes(program: Program) {
+  const tested = program !== 'french';
   return (
     <>
       <Route
@@ -126,7 +127,7 @@ function roadmapRoutes(program: Program) {
         <Route index element={<Navigate to="hom-nay" replace />} />
         <Route path="hom-nay" element={<TodayPage />} />
         <Route path="lo-trinh" element={<RoadmapPage />} />
-        <Route path="bai-test" element={<PlacementPage />} />
+        {tested && <Route path="bai-test" element={<PlacementPage program={program} />} />}
         <Route path="flashcard" element={<FlashcardsPage />} />
         <Route path="diem-thi-thu" element={<ScoresPage />} />
         <Route path="xep-hang" element={<LeaderboardPage />} />
@@ -140,14 +141,16 @@ function roadmapRoutes(program: Program) {
             <Route path="bai/:submissionId" element={<SubmissionPage />} />
           </>
         )}
-        <Route path="luyen" element={<BankLayout course={program} base={`/c/${program}/luyen`} />}>
-          {bankRoutes()}
-        </Route>
+        {tested && (
+          <Route path="luyen" element={<BankLayout course={program} base={`/c/${program}/luyen`} />}>
+            {bankRoutes()}
+          </Route>
+        )}
       </Route>
       <Route path={`xem-truoc/${program}`} element={<RoadmapLayout program={program} preview />}>
         <Route index element={<Navigate to="lo-trinh" replace />} />
         <Route path="lo-trinh" element={<RoadmapPage />} />
-        <Route path="bai-test" element={<PlacementPage />} />
+        {tested && <Route path="bai-test" element={<PlacementPage program={program} />} />}
       </Route>
     </>
   );
@@ -175,6 +178,7 @@ export default function App() {
 
               {roadmapRoutes('toeic')}
               {roadmapRoutes('ielts')}
+              {roadmapRoutes('french')}
 
               <Route
                 path="c/on-tap-11"

@@ -1,4 +1,4 @@
-import type { PlacementQuestion, Program, Scoring, Track } from '../content/schema.ts';
+import type { PlacementQuestion, Scoring, TestedProgram, Track } from '../content/schema.ts';
 
 export type Answers = Record<string, string | undefined>;
 
@@ -6,14 +6,14 @@ export function countCorrect(questions: PlacementQuestion[], answers: Answers): 
   return questions.reduce((n, q) => (answers[q.id] === q.answer ? n + 1 : n), 0);
 }
 
-export function trackFromCorrect(scoring: Scoring, program: Program, correct: number): Track {
+export function trackFromCorrect(scoring: Scoring, program: TestedProgram, correct: number): Track {
   const hit = scoring[program].thresholds.find((t) => correct >= t.min && correct <= t.max);
   if (!hit) throw new Error(`No ${program} threshold covers ${correct} correct answers`);
   return hit.track;
 }
 
 /** Real exam score (TOEIC 10-990 or IELTS band 0-9) to a track. */
-export function trackFromRealScore(scoring: Scoring, program: Program, score: number): Track {
+export function trackFromRealScore(scoring: Scoring, program: TestedProgram, score: number): Track {
   const ranges = scoring[program].real_score;
   const hit = ranges.find((r) => score >= r.min && score <= r.max);
   if (hit) return hit.track;
@@ -34,7 +34,7 @@ export function adjustForProductive(objective: Track, writing: Track, speaking: 
   return objective;
 }
 
-export function isValidRealScore(program: Program, score: number): boolean {
+export function isValidRealScore(program: TestedProgram, score: number): boolean {
   if (!Number.isFinite(score)) return false;
   if (program === 'toeic') return score >= 10 && score <= 990 && score % 5 === 0;
   return score >= 0 && score <= 9 && (score * 2) % 1 === 0;

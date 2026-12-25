@@ -1,9 +1,10 @@
 import { Badge, Card, ProgressBar } from '../../components/ui.tsx';
-import { roadmaps } from '../../content/index.ts';
+import { frenchBooks, roadmaps } from '../../content/index.ts';
 import { minutesOf, tasksFor, weekCompletion } from '../../lib/roadmap.ts';
 import { percent } from '../../lib/streak.ts';
 import { useRoadmap, useTaskProgress } from './context.ts';
 import { TaskList } from './TaskList.tsx';
+import { WeekFocus } from './WeekFocus.tsx';
 import { useTaskLinks } from './useTaskLinks.ts';
 
 const DAY_NAMES = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
@@ -17,6 +18,7 @@ export function RoadmapPage() {
 
   return (
     <div className="space-y-3">
+      {program === 'french' && <FrenchBooks />}
       {roadmaps[program].map((w) => {
         const c = weekCompletion(w, track, doneSet);
         return (
@@ -39,14 +41,7 @@ export function RoadmapPage() {
               </span>
             </summary>
             <div className="space-y-4 border-t border-line p-4">
-              <dl className="grid gap-1 text-sm sm:grid-cols-2">
-                {Object.entries(w.focus).map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="inline font-medium capitalize">{k}: </dt>
-                    <dd className="inline text-ink-soft">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <WeekFocus focus={w.focus} />
               {w.days.map((d) => {
                 const tasks = tasksFor(w, d.day, track);
                 return (
@@ -63,5 +58,28 @@ export function RoadmapPage() {
         );
       })}
     </div>
+  );
+}
+
+function FrenchBooks() {
+  return (
+    <Card>
+      <h2 className="font-semibold text-ink">Sách dùng trong lộ trình</h2>
+      <p className="mt-1 text-sm text-ink-soft">
+        Cần hai cuốn đầu. Các cuốn còn lại chỉ mua khi thấy thiếu. Đây là sách có bản quyền, web không kèm
+        file sách.
+      </p>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        {frenchBooks.map((b) => (
+          <li key={b.title} className="rounded-2xl bg-subtle p-3 text-sm">
+            <p className="font-medium text-ink">{b.title}</p>
+            <p className="text-xs text-ink-muted">
+              {b.publisher} · {b.role}
+            </p>
+            <p className="mt-1 text-ink-soft">{b.use}</p>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

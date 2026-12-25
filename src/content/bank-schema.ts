@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_WEEKS } from './schema.ts';
 
 /**
  * Question bank content (content/bank/<course>/*.json for practice, kept in
@@ -87,7 +88,8 @@ export const bankMockSchema = z.object({
   id: extId,
   title: z.string().min(1),
   minutes: z.number().int().min(1).max(240),
-  week: z.number().int().min(1).max(12).optional(),
+  /** Roadmap week whose Saturday this mock test belongs to. */
+  week: z.number().int().min(1).max(MAX_WEEKS).optional(),
   sections: z
     .array(
       z.object({
