@@ -3,7 +3,7 @@ import type { CourseId } from '../../lib/types.ts';
 /**
  * Banner illustrations for each course, drawn from simple shapes and coloured
  * with theme tokens: TOEIC is a harbour city, IELTS mountains and a book,
- * on-tap-11 an atom and formulas. Purely decorative.
+ * French the Eiffel Tower, on-tap-11 an atom and formulas. Purely decorative.
  */
 export function CourseArt({ course, className = '' }: { course: CourseId; className?: string }) {
   return (
@@ -16,6 +16,7 @@ export function CourseArt({ course, className = '' }: { course: CourseId; classN
     >
       {course === 'toeic' && <Toeic />}
       {course === 'ielts' && <Ielts />}
+      {course === 'french' && <French />}
       {course === 'on-tap-11' && <OnTap />}
     </svg>
   );
@@ -83,6 +84,37 @@ function Ielts() {
       </g>
       <rect x="168" y="14" width="2.5" height="18" className="fill-ink-soft" />
       <path d="M170.5 14 L186 19 L170.5 24 Z" className="fill-accent" />
+    </>
+  );
+}
+
+function French() {
+  return (
+    <>
+      <rect width="320" height="120" className="fill-accent-soft" />
+      <circle cx="70" cy="34" r="14" className="fill-butter" />
+      {/* rooftops */}
+      <g className="fill-brand/60">
+        <path d="M0 78 L10 62 H58 L68 78 V120 H0 Z" />
+        <path d="M74 84 L82 70 H128 L136 84 V120 H74 Z" />
+        <path d="M250 80 L260 64 H310 L320 80 V120 H250 Z" />
+      </g>
+      <g className="fill-surface" opacity={0.8}>
+        {[14, 30, 46, 88, 104, 120, 264, 280, 296].map((x) => (
+          <rect key={x} x={x} y="88" width="7" height="10" rx="1.5" />
+        ))}
+      </g>
+      {/* tower */}
+      <g className="fill-brand-strong">
+        <rect x="193" y="8" width="2" height="10" />
+        <path d="M191 18 H197 L202 56 H186 Z" />
+        <rect x="182" y="55" width="24" height="4" rx="1" />
+        <path d="M186 59 H202 L211 84 H177 Z" />
+        <rect x="172" y="83" width="44" height="4" rx="1" />
+        <path d="M176 87 H190 Q184 104 180 112 H164 Z" />
+        <path d="M212 87 H198 Q204 104 208 112 H224 Z" />
+      </g>
+      <rect y="108" width="320" height="12" className="fill-mint" />
     </>
   );
 }

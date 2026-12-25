@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { SpeakButton } from '../../components/Speak.tsx';
 import { Badge, Button, Card, ErrorBox, Field, inputClass, Notice } from '../../components/ui.tsx';
 import { placementTests, productiveTest, scoring } from '../../content/index.ts';
-import type { PlacementQuestion, RubricCriterion, Track } from '../../content/schema.ts';
+import type { PlacementQuestion, RubricCriterion, TestedProgram, Track } from '../../content/schema.ts';
 import { useAuth } from '../../lib/auth-context.ts';
 import { nextMonday, todayVN } from '../../lib/dates.ts';
 import {
@@ -33,8 +33,8 @@ function groupQuestions(qs: PlacementQuestion[]) {
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
-export function PlacementPage() {
-  const { program, enrollment, preview } = useRoadmap();
+export function PlacementPage({ program }: { program: TestedProgram }) {
+  const { enrollment, preview } = useRoadmap();
   const { refresh } = useAuth();
   const [mode, setMode] = useState<Mode>('choose');
   const [answers, setAnswers] = useState<Answers>({});

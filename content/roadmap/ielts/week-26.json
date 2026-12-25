@@ -1,0 +1,183 @@
+{
+  "program": "ielts",
+  "week": 26,
+  "unit": 12,
+  "light": true,
+  "phase": "Giai đoạn 3: Luyện thi",
+  "focus": {
+    "listening": "Các dạng sai nhiều nhất trong sổ lỗi",
+    "reading": "Các dạng sai nhiều nhất trong sổ lỗi",
+    "writing": "Đọc lại bài đã sửa, không viết bài mới",
+    "writing_load": "Không",
+    "speaking": "Nói nhẹ 10 phút/ngày",
+    "vocab": "Ôn toàn bộ",
+    "grammar": "Ôn theo sổ lỗi sai cá nhân",
+    "milestone": "Tuần thi: không làm đề mới. Ôn sổ lỗi, ngủ đủ, kiểm tra giấy tờ và địa điểm thi."
+  },
+  "days": [
+    {
+      "day": 1,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "ielts-w26d1t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d1t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Đọc lại sổ lỗi Listening, nghe lại 5 câu từng sai",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d1t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Nói nhẹ 10 phút: trả lời vài câu Part 1, không cần ghi âm",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "ielts-w26d2t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d2t2",
+          "skill": "reading",
+          "track": "all",
+          "title": "Đọc lại sổ lỗi Reading, xem lại cách làm dạng hay sai nhất",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d2t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Nói nhẹ 10 phút: trả lời vài câu Part 1, không cần ghi âm",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "ielts-w26d3t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d3t2",
+          "skill": "writing",
+          "track": "all",
+          "title": "Đọc lại các bài Writing đã sửa, không viết bài mới",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d3t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Nói nhẹ 10 phút: trả lời vài câu Part 1, không cần ghi âm",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "ielts-w26d4t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d4t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Đọc lại sổ lỗi Listening và Reading lần cuối",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d4t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Nói nhẹ 10 phút: trả lời vài câu Part 1, không cần ghi âm",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "ielts-w26d5t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d5t2",
+          "skill": "mock",
+          "track": "all",
+          "title": "Kiểm tra giấy tờ, địa điểm và giờ thi; chuẩn bị đồ và ngủ đủ",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "ielts-w26d5t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Nói nhẹ 10 phút: trả lời vài câu Part 1, không cần ghi âm",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "ielts-w26d6t1",
+          "skill": "writing",
+          "track": "all",
+          "title": "Đọc lại 1 bài Writing tốt nhất của bạn, không làm đề mới",
+          "minutes": 15,
+          "group_activity": false
+        }
+      ]
+    }
+  ]
+}

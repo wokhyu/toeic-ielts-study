@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placementTests, roadmaps, scoring } from '../content/index.ts';
+import { placementTests, roadmaps, scoring, vocab } from '../content/index.ts';
 import { addDays, daysBetween, nextMonday, todayVN, weekdayIndex } from './dates.ts';
 import {
   adjustForProductive,
@@ -16,12 +16,15 @@ import {
   mockTaskFor,
   positionOn,
   taskWeek,
+  unitLabel,
+  unitOf,
   tasksFor,
   weekCompletion,
 } from './roadmap.ts';
-import { ieltsOverall, toTen } from './scores.ts';
+import { ieltsOverall, targetScore, toTen } from './scores.ts';
 import { newCard, review } from './srs.ts';
 import { currentStreak, percent } from './streak.ts';
+import { weekRanges } from './week-ranges.ts';
 
 describe('dates', () => {
   it('uses Vietnam time for today', () => {
@@ -68,10 +71,10 @@ describe('placement', () => {
 
 describe('roadmap', () => {
   it('locates the study day from the start Monday', () => {
-    expect(positionOn('2026-11-16', '2026-11-15').status).toBe('not_started');
-    expect(positionOn('2026-11-16', '2026-11-16')).toEqual({ week: 1, day: 1, status: 'in_progress' });
-    expect(positionOn('2026-11-16', '2026-11-29')).toEqual({ week: 2, day: 7, status: 'in_progress' });
-    expect(positionOn('2026-11-16', addDays('2026-11-16', 84)).status).toBe('finished');
+    expect(positionOn('2026-11-16', '2026-11-15', 12).status).toBe('not_started');
+    expect(positionOn('2026-11-16', '2026-11-16', 12)).toEqual({ week: 1, day: 1, status: 'in_progress' });
+    expect(positionOn('2026-11-16', '2026-11-29', 12)).toEqual({ week: 2, day: 7, status: 'in_progress' });
+    expect(positionOn('2026-11-16', addDays('2026-11-16', 84), 12).status).toBe('finished');
   });
 
   it('gives each track its own tasks within the daily budget', () => {
@@ -95,9 +98,12 @@ describe('roadmap', () => {
     // is writing and speaking; TOEIC week 1 day 2 is Part 1, which the bank does not have).
     const linkedDays = { toeic: [1, 3, 4, 5], ielts: [1, 3, 5] };
     for (const program of ['toeic', 'ielts'] as const) {
-      for (const w of roadmaps[program]) {
+      // Rest and exam weeks have no practice.
+      for (const w of roadmaps[program].filter((x) => !x.light)) {
         for (const track of ['A', 'B', 'C'] as const) {
           for (const day of linkedDays[program]) {
+            // IELTS weeks 23–25 sit a Cambridge test from the book on Friday instead of a mini test.
+            if (program === 'ielts' && day === 5 && w.week >= 23) continue;
             expect(tasksFor(w, day, track).some((t) => t.practice)).toBe(true);
           }
         }
@@ -114,6 +120,55 @@ describe('roadmap', () => {
     expect(canPractise(mockTaskFor(roadmaps.toeic, 8)!, new Set([4]))).toBe(false);
     expect(mockTaskFor(roadmaps.toeic, 3)).toBeUndefined();
     expect(canPractise(findTask(roadmaps.toeic, 'toeic-w1d1t2')!.task, new Set())).toBe(false);
+  });
+});
+
+describe('26-week roadmaps', () => {
+  const mondayPlus = (weeks: number) => addDays('2026-12-28', 7 * weeks);
+
+  it('runs IELTS and French from 28/12/2026 to 27/06/2027', () => {
+    for (const program of ['ielts', 'french'] as const) {
+      const n = roadmaps[program].length;
+      expect(n).toBe(26);
+      expect(positionOn('2026-12-28', '2027-06-27', n)).toEqual({ week: 26, day: 7, status: 'in_progress' });
+      expect(positionOn('2026-12-28', mondayPlus(26), n).status).toBe('finished');
+    }
+  });
+
+  it('keeps each IELTS topic for two weeks, with its own words and prompts', () => {
+    const { ielts, toeic } = roadmaps;
+    expect([1, 2, 3, 4, 24, 26].map((w) => unitOf(ielts, w))).toEqual([1, 1, 2, 2, 12, 12]);
+    expect(unitOf(toeic, 5)).toBe(5);
+    expect(unitLabel(ielts, 2)).toBe('Tuần 3–4');
+    expect(unitLabel(ielts, 12)).toBe('Tuần 23–26');
+    expect(unitLabel(toeic, 12)).toBe('Tuần 12');
+    expect(mockTaskFor(ielts, 8)?.id).toBe('ielts-w8d6t1'); // the site's own mock test
+    expect(ielts.filter((w) => w.light).map((w) => w.week)).toEqual([6, 26]);
+  });
+
+  it('sits 19 Cambridge tests, as many as five books hold', () => {
+    const tests = roadmaps.ielts.flatMap((w) =>
+      w.days.flatMap((d) =>
+        d.tasks.filter((t) => t.skill === 'mock' && /^1 đề Cambridge|^Đề Cambridge.*Reading/.test(t.title)),
+      ),
+    );
+    expect(tests).toHaveLength(19);
+  });
+
+  it('keeps French to one track of about 45 minutes a day, with 15 new words a week', () => {
+    for (const w of roadmaps.french) {
+      for (const d of w.days) {
+        expect(d.tasks.every((t) => t.track === 'all' && !t.practice)).toBe(true);
+        if (d.day <= 5) expect(minutesOf(d.tasks)).toBe(45);
+      }
+      expect(vocab.french.filter((c) => c.week === w.week)).toHaveLength(w.week === 26 ? 0 : 15);
+    }
+    expect(targetScore('french', 'A')).toBe(50);
+  });
+
+  it('writes week lists with ranges', () => {
+    expect(weekRanges([1, 8, 9, 10, 25])).toBe('1, 8–10, 25');
+    expect(weekRanges([])).toBe('');
   });
 });
 

@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import type { Program } from '../../content/schema.ts';
 import { formatDateVN } from '../../lib/dates.ts';
 import { prefersReducedMotion } from '../../lib/theme.ts';
 
@@ -29,6 +30,8 @@ const LABEL: Record<string, string> = {
   speaking: 'Speaking',
 };
 
+const MAX_SCORE: Record<Program, number> = { toeic: 990, ielts: 9, french: 100 };
+
 /**
  * Mock test scores over time on one axis (sections and total share the unit),
  * series colours in fixed order, and the track's target as a dashed reference.
@@ -40,7 +43,7 @@ export function ScoreTrend({
   target,
   height = 256,
 }: {
-  program: 'toeic' | 'ielts';
+  program: Program;
   rows: ScorePoint[];
   target?: number | null;
   height?: number;
@@ -65,7 +68,7 @@ export function ScoreTrend({
           />
           <YAxis
             fontSize={12}
-            domain={program === 'toeic' ? [0, 990] : [0, 9]}
+            domain={[0, MAX_SCORE[program]]}
             tick={{ fill: 'var(--color-ink-muted)' }}
             axisLine={false}
             tickLine={false}

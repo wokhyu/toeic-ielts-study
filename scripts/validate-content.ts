@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { z } from 'zod';
 import {
+  bookListSchema,
   ieltsSkills,
   placementTestSchema,
   productiveTestSchema,
@@ -11,6 +12,7 @@ import {
   vocabDeckSchema,
   weekSchema,
   writingPromptsSchema,
+  type Program,
   type Week,
 } from '../src/content/schema.ts';
 import { BANK_COURSES, loadBank } from './bank-content.ts';
@@ -80,18 +82,36 @@ if (scoring) {
 }
 
 // Roadmaps
-const STUDY_MIN = 120;
-const STUDY_MAX = 180;
-const OPTIONAL_DAY_MIN = 60;
+interface RoadmapRules {
+  weeks: number;
+  /** Content weeks that have vocabulary (and, for IELTS, prompts). */
+  units: number;
+  /** Minutes a study day (Monday to Friday) may take. */
+  study: [min: number, max: number];
+  saturdayMin: number;
+  /** The course is studied as a group, so each week needs a group session. */
+  group: boolean;
+}
+const RULES: Record<Program, RoadmapRules> = {
+  toeic: { weeks: 12, units: 12, study: [120, 180], saturdayMin: 60, group: true },
+  ielts: { weeks: 26, units: 12, study: [120, 180], saturdayMin: 60, group: true },
+  // The last week only revises, so it has no new vocabulary.
+  french: { weeks: 26, units: 25, study: [40, 60], saturdayMin: 40, group: false },
+};
+const PROGRAMS = Object.keys(RULES) as Program[];
+/** Rest and exam weeks. */
+const LIGHT_MIN = 15;
 
-const roadmapWeeks: Record<'toeic' | 'ielts', Week[]> = { toeic: [], ielts: [] };
+const roadmapWeeks: Record<Program, Week[]> = { toeic: [], ielts: [], french: [] };
 
-for (const program of ['toeic', 'ielts'] as const) {
+for (const program of PROGRAMS) {
+  const rules = RULES[program];
   const dir = join(root, 'roadmap', program);
   const files = readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
     .sort();
-  if (files.length !== 12) errors.push(`roadmap/${program}: expected 12 weeks, found ${files.length}`);
+  if (files.length !== rules.weeks)
+    errors.push(`roadmap/${program}: expected ${rules.weeks} weeks, found ${files.length}`);
   const allowedSkills: readonly string[] = program === 'toeic' ? toeicSkills : ieltsSkills;
   const weeks = roadmapWeeks[program];
   for (const f of files) {
@@ -105,8 +125,8 @@ for (const program of ['toeic', 'ielts'] as const) {
   weeks.forEach((w, i) => {
     const label = `roadmap/${program}/week ${w.week}`;
     if (w.program !== program) errors.push(`${label}: program mismatch`);
-    if (w.week !== i + 1) errors.push(`${label}: weeks must be numbered 1..12 in order`);
-    if (!w.days.some((d) => d.tasks.some((t) => t.group_activity))) {
+    if (w.week !== i + 1) errors.push(`${label}: weeks must be numbered 1..${rules.weeks} in order`);
+    if (rules.group && !w.light && !w.days.some((d) => d.tasks.some((t) => t.group_activity))) {
       errors.push(`${label}: needs at least one group activity`);
     }
     for (const d of w.days) {
@@ -117,11 +137,11 @@ for (const program of ['toeic', 'ielts'] as const) {
         const minutes = d.tasks
           .filter((t) => t.track === 'all' || t.track === track)
           .reduce((s, t) => s + t.minutes, 0);
-        const min = d.day === 6 ? OPTIONAL_DAY_MIN : STUDY_MIN;
-        if (minutes < min || minutes > STUDY_MAX) {
-          errors.push(
-            `${label} day ${d.day} track ${track}: ${minutes} minutes, expected ${min}-${STUDY_MAX}`,
-          );
+        const min = w.light ? LIGHT_MIN : d.day === 6 ? rules.saturdayMin : rules.study[0];
+        // Saturday may hold a full mock test.
+        const max = d.day === 6 ? Math.max(rules.study[1], 180) : rules.study[1];
+        if (minutes < min || minutes > max) {
+          errors.push(`${label} day ${d.day} track ${track}: ${minutes} minutes, expected ${min}-${max}`);
         }
       }
     }
@@ -129,7 +149,7 @@ for (const program of ['toeic', 'ielts'] as const) {
 }
 
 // Vocabulary
-for (const program of ['toeic', 'ielts'] as const) {
+for (const program of PROGRAMS) {
   const deck = load(`vocab/${program}.json`, vocabDeckSchema);
   if (!deck) continue;
   checkUnique(
@@ -140,11 +160,15 @@ for (const program of ['toeic', 'ielts'] as const) {
     `vocab/${program}.json words`,
     deck.map((c) => c.word.toLowerCase()),
   );
-  for (let week = 1; week <= 12; week++) {
+  const units = RULES[program].units;
+  if (deck.some((c) => c.week > units)) errors.push(`vocab/${program}.json: cards after week ${units}`);
+  for (let week = 1; week <= units; week++) {
     const count = deck.filter((c) => c.week === week).length;
     if (count < 15) errors.push(`vocab/${program}.json: week ${week} has only ${count} cards`);
   }
 }
+
+load('books/french.json', bookListSchema);
 
 // IELTS Writing prompts and Speaking sets
 const writingPrompts = load('prompts/ielts-writing.json', writingPromptsSchema);
@@ -191,7 +215,7 @@ if (writingPrompts) {
       }
     }
   }
-  for (let week = 1; week <= 12; week++) {
+  for (let week = 1; week <= RULES.ielts.units; week++) {
     if (!writingPrompts.some((p) => p.week === week))
       errors.push(`prompts/ielts-writing.json: no prompt for week ${week}`);
   }
@@ -201,7 +225,7 @@ if (speakingSets) {
     'prompts/ielts-speaking.json',
     speakingSets.map((p) => p.id),
   );
-  for (let week = 1; week <= 12; week++) {
+  for (let week = 1; week <= RULES.ielts.units; week++) {
     if (!speakingSets.some((p) => p.week === week))
       errors.push(`prompts/ielts-speaking.json: no set for week ${week}`);
   }
@@ -256,13 +280,14 @@ for (const course of BANK_COURSES) {
         }
         if (link.kind === 'writing' || link.kind === 'speaking' || link.kind === 'review') {
           if (course !== 'ielts') errors.push(`${label}: ${link.kind} links exist only for IELTS`);
+          const unit = w.unit ?? w.week;
           const has =
             link.kind === 'writing'
-              ? (writingPrompts ?? []).some((p) => p.week === w.week)
+              ? (writingPrompts ?? []).some((p) => p.week === unit)
               : link.kind === 'speaking'
-                ? (speakingSets ?? []).some((p) => p.week === w.week)
+                ? (speakingSets ?? []).some((p) => p.week === unit)
                 : true;
-          if (!has) errors.push(`${label}: no ${link.kind} prompt for week ${w.week}`);
+          if (!has) errors.push(`${label}: no ${link.kind} prompt for content week ${unit}`);
         }
         if (link.kind === 'mock') {
           if (!d.mock_test) errors.push(`${label}: a mock link belongs on a mock test day`);
@@ -282,5 +307,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Content OK: placement tests, 24 roadmap weeks, vocabulary decks, ${writingPrompts?.length ?? 0} Writing prompts, ${speakingSets?.length ?? 0} Speaking sets, question banks (${bankCounts.join(', ')} questions) and ${roadmapLinks} "Làm ngay" links are valid.`,
+  `Content OK: placement tests, ${PROGRAMS.reduce((n, p) => n + roadmapWeeks[p].length, 0)} roadmap weeks, vocabulary decks, ${writingPrompts?.length ?? 0} Writing prompts, ${speakingSets?.length ?? 0} Speaking sets, question banks (${bankCounts.join(', ')} questions) and ${roadmapLinks} "Làm ngay" links are valid.`,
 );

@@ -55,18 +55,25 @@ export interface TestDb {
   as<T>(userId: string, fn: () => Promise<T>): Promise<T>;
   /** Shorthand: run one query as a user and return its rows. */
   q<T = Record<string, unknown>>(userId: string, sql: string, params?: unknown[]): Promise<T[]>;
+  /** Runs the migrations held back by `before`. */
+  migrateRest(): Promise<void>;
 }
 
 let counter = 0;
 
-export async function createTestDb(): Promise<TestDb> {
+/** `before`: stop ahead of this migration, to test what it does to existing data. */
+export async function createTestDb({ before }: { before?: string } = {}): Promise<TestDb> {
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
-  for (const file of readdirSync(migrationsDir)
+  const files = readdirSync(migrationsDir)
     .filter((f) => f.endsWith('.sql'))
-    .sort()) {
-    await db.exec(readFileSync(join(migrationsDir, file), 'utf8'));
-  }
+    .sort();
+  const held = before ? files.indexOf(before) : files.length;
+  if (held < 0) throw new Error(`No migration ${before}`);
+  const migrate = async (list: string[]) => {
+    for (const file of list) await db.exec(readFileSync(join(migrationsDir, file), 'utf8'));
+  };
+  await migrate(files.slice(0, held));
 
   const as = async <T>(userId: string, fn: () => Promise<T>): Promise<T> => {
     await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [userId]);
@@ -95,6 +102,7 @@ export async function createTestDb(): Promise<TestDb> {
       await db.query(`update public.profiles set role = 'admin' where id = $1`, [userId]);
     },
     as,
+    migrateRest: () => migrate(files.slice(held)),
     async q(userId, sql, params) {
       return as(userId, async () => (await db.query(sql, params)).rows as never);
     },

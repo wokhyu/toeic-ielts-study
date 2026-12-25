@@ -10,7 +10,7 @@ import {
   type BankMock,
   type BankTaxonomy,
 } from '../src/content/bank-schema.ts';
-import { weekSchema } from '../src/content/schema.ts';
+import { weekSchema, type Program } from '../src/content/schema.ts';
 
 export const BANK_COURSES = ['toeic', 'ielts'] as const;
 export type BankCourse = (typeof BANK_COURSES)[number];
@@ -83,7 +83,7 @@ export function loadBank(course: BankCourse, root = process.cwd()): BankContent 
 }
 
 /** Roadmap tasks of one course as reference rows for the roadmap_tasks table. */
-export function loadRoadmapTasks(course: BankCourse, root = process.cwd()) {
+export function loadRoadmapTasks(course: Program, root = process.cwd()) {
   const dir = join(root, 'content', 'roadmap', course);
   return jsonFiles(dir).flatMap((file) => {
     const week = weekSchema.parse(JSON.parse(readFileSync(file, 'utf8')));

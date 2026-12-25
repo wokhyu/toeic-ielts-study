@@ -20,22 +20,31 @@ const FALLBACK: Course[] = [
   {
     id: 'ielts',
     title: 'IELTS Academic',
-    description: 'Lộ trình 12 tuần luyện 4 kỹ năng, chấm chéo Writing và luyện Speaking theo cặp.',
+    description: 'Lộ trình 26 tuần luyện 4 kỹ năng, chấm chéo Writing và luyện Speaking theo cặp.',
     kind: 'roadmap',
     sort: 2,
+  },
+  {
+    id: 'french',
+    title: 'Tiếng Pháp A1',
+    description:
+      'Lộ trình 26 tuần từ số 0 đến DELF A1, khoảng 45 phút mỗi ngày, có flashcard đọc giọng Pháp.',
+    kind: 'roadmap',
+    sort: 3,
   },
   {
     id: 'on-tap-11',
     title: 'Ôn tập Toán · Lý · Hóa 11',
     description: 'Ngân hàng câu hỏi theo chương: luyện tập từng chủ đề, thi thử có bấm giờ, ôn lại câu sai.',
     kind: 'question_bank',
-    sort: 3,
+    sort: 4,
   },
 ];
 
 const TAGLINE: Record<string, string> = {
   toeic: 'Nghe & Đọc · 990 điểm',
   ielts: '4 kỹ năng · Band 9',
+  french: 'Từ số 0 · DELF A1',
   'on-tap-11': 'Toán · Lý · Hóa',
 };
 
@@ -57,11 +66,11 @@ export function CoursesPage() {
           <p className="mt-1 text-sm text-ink-soft">
             {session
               ? 'Chọn khóa học để bắt đầu. Khóa mới cần quản trị viên duyệt trước khi vào học.'
-              : 'Lộ trình TOEIC, IELTS và ngân hàng câu hỏi lớp 11. Đăng ký tài khoản để gửi yêu cầu vào khóa học.'}
+              : 'Lộ trình TOEIC, IELTS, tiếng Pháp và ngân hàng câu hỏi lớp 11. Đăng ký tài khoản để gửi yêu cầu vào khóa học.'}
           </p>
         </div>
       </Card>
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2">
         {list.map((c) => {
           const approved = isAdmin || enrollmentFor(c.id)?.status === 'approved';
           return (

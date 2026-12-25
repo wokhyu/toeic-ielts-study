@@ -2,15 +2,16 @@
 
 Website tự học theo nhóm, chạy tại <https://wokhyu.github.io/toeic-ielts-study/>.
 
-Có 3 khóa học. Người học tự đăng ký tài khoản, sau đó gửi yêu cầu vào từng khóa. Admin duyệt yêu cầu.
+Có 4 khóa học. Người học tự đăng ký tài khoản, sau đó gửi yêu cầu vào từng khóa. Admin duyệt yêu cầu.
 
-| Khóa                      | Nội dung                                                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| TOEIC Listening & Reading | Bài test đầu vào. Lộ trình 12 tuần chia 3 nhánh A/B/C. Checklist hằng ngày, flashcard SM-2, điểm thi thử kèm biểu đồ, bảng xếp hạng. |
-| IELTS Academic            | Giống TOEIC nhưng luyện cả 4 kỹ năng. Mỗi tuần có chấm chéo Writing và luyện Speaking theo cặp.                                      |
-| Ôn tập Toán · Lý · Hóa 11 | Ngân hàng câu hỏi theo chương. Có luyện từng chủ đề, thi thử bấm giờ, ôn lại câu sai.                                                |
+| Khóa                      | Nội dung                                                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TOEIC Listening & Reading | Bài test đầu vào. Lộ trình 12 tuần chia 3 nhánh A/B/C. Checklist hằng ngày, flashcard SM-2, điểm thi thử kèm biểu đồ, bảng xếp hạng.                                           |
+| IELTS Academic            | Lộ trình 26 tuần, luyện cả 4 kỹ năng: mỗi chủ đề học một tuần, luyện lại một tuần, sau đó luyện đề. Mỗi tuần có chấm chéo Writing và luyện Speaking theo cặp.                  |
+| Tiếng Pháp A1             | Lộ trình 26 tuần từ số 0 đến DELF A1, khoảng 45 phút mỗi ngày, theo giáo trình Cosmopolite 1. Có 375 flashcard đọc giọng Pháp. Không có bài test đầu vào và ngân hàng câu hỏi. |
+| Ôn tập Toán · Lý · Hóa 11 | Ngân hàng câu hỏi theo chương. Có luyện từng chủ đề, thi thử bấm giờ, ôn lại câu sai.                                                                                          |
 
-Bảng tổng quan lộ trình: [docs/roadmap-toeic.md](docs/roadmap-toeic.md), [docs/roadmap-ielts.md](docs/roadmap-ielts.md). Thiết kế và phân quyền: [docs/design.md](docs/design.md).
+Bảng tổng quan lộ trình: [docs/roadmap-toeic.md](docs/roadmap-toeic.md), [docs/roadmap-ielts.md](docs/roadmap-ielts.md), [docs/roadmap-french.md](docs/roadmap-french.md). Thiết kế và phân quyền: [docs/design.md](docs/design.md).
 
 ## Công nghệ
 
@@ -31,14 +32,14 @@ npm run dev                  # http://localhost:5173
 
 Có thể chạy khi chưa có Supabase, nhưng chỉ xem trước được lộ trình và làm thử bài test (không lưu kết quả).
 
-| Lệnh                                    | Việc                                                                               |
-| --------------------------------------- | ---------------------------------------------------------------------------------- |
-| `npm run lint` / `npm run format:check` | ESLint / Prettier                                                                  |
-| `npm run typecheck`                     | TypeScript                                                                         |
-| `npm test` / `npm run test:coverage`    | Unit test và test database (PGlite)                                                |
-| `npm run validate:content`              | Kiểm tra schema, id, thời lượng mỗi ngày, ngưỡng xếp nhánh                         |
-| `npm run generate:roadmap`              | Sinh lại `content/roadmap/**` và `docs/roadmap-*.md` từ `scripts/roadmap-specs.ts` |
-| `npm run build`                         | Build vào `dist/`                                                                  |
+| Lệnh                                    | Việc                                                                                                            |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm run lint` / `npm run format:check` | ESLint / Prettier                                                                                               |
+| `npm run typecheck`                     | TypeScript                                                                                                      |
+| `npm test` / `npm run test:coverage`    | Unit test và test database (PGlite)                                                                             |
+| `npm run validate:content`              | Kiểm tra schema, id, thời lượng mỗi ngày, ngưỡng xếp nhánh                                                      |
+| `npm run generate:roadmap`              | Sinh lại `content/roadmap/**` và `docs/roadmap-*.md` từ `scripts/roadmap-specs.ts` và `scripts/french-specs.ts` |
+| `npm run build`                         | Build vào `dist/`                                                                                               |
 
 ## Cài Supabase (làm một lần)
 
@@ -117,7 +118,7 @@ Các bảng đều có nút **Xuất CSV** (mở được bằng Excel). Tài kh
 - Tạo nhánh `feat/*`, `fix/*`, `docs/*` hoặc `ci/*`, mở PR, chờ CI xanh rồi **Squash and merge**.
 - Commit theo [Conventional Commits](https://www.conventionalcommits.org/), ví dụ `feat(ot): ...`, `fix(auth): ...`.
 - Cách sửa từng loại nội dung:
-  - Lộ trình: sửa `scripts/roadmap-specs.ts`, chạy `npm run generate:roadmap`, rồi commit cả file JSON lẫn file Markdown sinh ra.
+  - Lộ trình: sửa `scripts/roadmap-specs.ts` (TOEIC, IELTS) hoặc `scripts/french-specs.ts` (tiếng Pháp), chạy `npm run generate:roadmap`, rồi commit cả file JSON lẫn file Markdown sinh ra.
   - Database: tạo file migration mới trong `supabase/migrations/` (không sửa file đã chạy) và viết test trong `supabase/tests/`.
 
 ## CI/CD
@@ -138,7 +139,7 @@ Supabase tạm dừng project gói miễn phí sau một tuần không có đủ
 ## Cấu trúc thư mục
 
 ```
-content/            nội dung: bài test, lộ trình 12 tuần, flashcard, ngân hàng câu luyện tập (JSON)
+content/            nội dung: bài test, lộ trình, flashcard, sách tiếng Pháp, ngân hàng câu luyện tập (JSON)
 courses/on-tap-11/  pipeline dựng ngân hàng câu hỏi (câu hỏi không nằm trong repo)
 docs/               thiết kế, bảng tổng quan lộ trình
 scripts/            sinh lộ trình, kiểm tra nội dung, import ngân hàng câu hỏi

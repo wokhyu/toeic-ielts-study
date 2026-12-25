@@ -16,7 +16,7 @@ export interface TaskLinks {
 /** Undefined while loading, in preview, or if the bank cannot be reached (then no buttons show). */
 export function useTaskLinks(program: Program, enabled: boolean): TaskLinks | undefined {
   const load = useCallback(async (): Promise<TaskLinks | undefined> => {
-    if (!enabled) return undefined;
+    if (!enabled || program === 'french') return undefined; // French has no question bank
     const [counts, mocks] = await Promise.all([
       db().rpc('ot_task_answer_counts', { p_course: program }),
       loadMockTests(program),

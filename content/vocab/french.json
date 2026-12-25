@@ -1,0 +1,3752 @@
+[
+  {
+    "id": "french-v001",
+    "program": "french",
+    "week": 1,
+    "word": "bonjour",
+    "ipa": "/bɔ̃ʒuʁ/",
+    "pos": "expr",
+    "meaning_vi": "xin chào (ban ngày)",
+    "example": "Bonjour, je m'appelle Linh."
+  },
+  {
+    "id": "french-v002",
+    "program": "french",
+    "week": 1,
+    "word": "bonsoir",
+    "ipa": "/bɔ̃swaʁ/",
+    "pos": "expr",
+    "meaning_vi": "chào buổi tối",
+    "example": "Bonsoir, madame."
+  },
+  {
+    "id": "french-v003",
+    "program": "french",
+    "week": 1,
+    "word": "salut",
+    "ipa": "/saly/",
+    "pos": "expr",
+    "meaning_vi": "chào (thân mật, khi gặp hoặc tạm biệt)",
+    "example": "Salut, ça va ?"
+  },
+  {
+    "id": "french-v004",
+    "program": "french",
+    "week": 1,
+    "word": "au revoir",
+    "ipa": "/o ʁ(ə)vwaʁ/",
+    "pos": "expr",
+    "meaning_vi": "tạm biệt",
+    "example": "Au revoir et bonne journée !"
+  },
+  {
+    "id": "french-v005",
+    "program": "french",
+    "week": 1,
+    "word": "merci",
+    "ipa": "/mɛʁsi/",
+    "pos": "expr",
+    "meaning_vi": "cảm ơn",
+    "example": "Merci beaucoup !"
+  },
+  {
+    "id": "french-v006",
+    "program": "french",
+    "week": 1,
+    "word": "s'il vous plaît",
+    "ipa": "/sil vu plɛ/",
+    "pos": "expr",
+    "meaning_vi": "làm ơn (lịch sự)",
+    "example": "Un café, s'il vous plaît."
+  },
+  {
+    "id": "french-v007",
+    "program": "french",
+    "week": 1,
+    "word": "de rien",
+    "ipa": "/də ʁjɛ̃/",
+    "pos": "expr",
+    "meaning_vi": "không có gì",
+    "example": "— Merci ! — De rien."
+  },
+  {
+    "id": "french-v008",
+    "program": "french",
+    "week": 1,
+    "word": "pardon",
+    "ipa": "/paʁdɔ̃/",
+    "pos": "expr",
+    "meaning_vi": "xin lỗi (khi hỏi hoặc va phải ai)",
+    "example": "Pardon, où est la gare ?"
+  },
+  {
+    "id": "french-v009",
+    "program": "french",
+    "week": 1,
+    "word": "oui",
+    "ipa": "/wi/",
+    "pos": "adv",
+    "meaning_vi": "vâng, có",
+    "example": "Oui, je comprends."
+  },
+  {
+    "id": "french-v010",
+    "program": "french",
+    "week": 1,
+    "word": "non",
+    "ipa": "/nɔ̃/",
+    "pos": "adv",
+    "meaning_vi": "không",
+    "example": "Non, je ne comprends pas."
+  },
+  {
+    "id": "french-v011",
+    "program": "french",
+    "week": 1,
+    "word": "être",
+    "ipa": "/ɛtʁ/",
+    "pos": "v",
+    "meaning_vi": "thì, là, ở",
+    "example": "Je suis vietnamien."
+  },
+  {
+    "id": "french-v012",
+    "program": "french",
+    "week": 1,
+    "word": "s'appeler",
+    "ipa": "/saple/",
+    "pos": "v",
+    "meaning_vi": "tên là",
+    "example": "Je m'appelle Marc."
+  },
+  {
+    "id": "french-v013",
+    "program": "french",
+    "week": 1,
+    "word": "comprendre",
+    "ipa": "/kɔ̃pʁɑ̃dʁ/",
+    "pos": "v",
+    "meaning_vi": "hiểu",
+    "example": "Je ne comprends pas la question."
+  },
+  {
+    "id": "french-v014",
+    "program": "french",
+    "week": 1,
+    "word": "répéter",
+    "ipa": "/ʁepete/",
+    "pos": "v",
+    "meaning_vi": "nhắc lại",
+    "example": "Vous pouvez répéter, s'il vous plaît ?"
+  },
+  {
+    "id": "french-v015",
+    "program": "french",
+    "week": 1,
+    "word": "le livre",
+    "ipa": "/lə livʁ/",
+    "pos": "n.m",
+    "meaning_vi": "quyển sách",
+    "example": "Ouvrez le livre à la page dix."
+  },
+  {
+    "id": "french-v016",
+    "program": "french",
+    "week": 2,
+    "word": "le pays",
+    "ipa": "/lə pei/",
+    "pos": "n.m",
+    "meaning_vi": "đất nước",
+    "example": "Le Vietnam est un beau pays."
+  },
+  {
+    "id": "french-v017",
+    "program": "french",
+    "week": 2,
+    "word": "la nationalité",
+    "ipa": "/la nasjɔnalite/",
+    "pos": "n.f",
+    "meaning_vi": "quốc tịch",
+    "example": "Quelle est votre nationalité ?"
+  },
+  {
+    "id": "french-v018",
+    "program": "french",
+    "week": 2,
+    "word": "la langue",
+    "ipa": "/la lɑ̃ɡ/",
+    "pos": "n.f",
+    "meaning_vi": "ngôn ngữ, tiếng",
+    "example": "J'apprends une nouvelle langue."
+  },
+  {
+    "id": "french-v019",
+    "program": "french",
+    "week": 2,
+    "word": "le français",
+    "ipa": "/lə fʁɑ̃sɛ/",
+    "pos": "n.m",
+    "meaning_vi": "tiếng Pháp",
+    "example": "Le français n'est pas très difficile."
+  },
+  {
+    "id": "french-v020",
+    "program": "french",
+    "week": 2,
+    "word": "vietnamien, vietnamienne",
+    "ipa": "/vjɛtnamjɛ̃, vjɛtnamjɛn/",
+    "pos": "adj",
+    "meaning_vi": "thuộc Việt Nam",
+    "example": "Elle est vietnamienne."
+  },
+  {
+    "id": "french-v021",
+    "program": "french",
+    "week": 2,
+    "word": "français, française",
+    "ipa": "/fʁɑ̃sɛ, fʁɑ̃sɛz/",
+    "pos": "adj",
+    "meaning_vi": "thuộc Pháp",
+    "example": "Mon professeur est français."
+  },
+  {
+    "id": "french-v022",
+    "program": "french",
+    "week": 2,
+    "word": "anglais, anglaise",
+    "ipa": "/ɑ̃ɡlɛ, ɑ̃ɡlɛz/",
+    "pos": "adj",
+    "meaning_vi": "thuộc Anh",
+    "example": "Nous avons un ami anglais."
+  },
+  {
+    "id": "french-v023",
+    "program": "french",
+    "week": 2,
+    "word": "américain, américaine",
+    "ipa": "/ameʁikɛ̃, ameʁikɛn/",
+    "pos": "adj",
+    "meaning_vi": "thuộc Mỹ",
+    "example": "C'est un film américain."
+  },
+  {
+    "id": "french-v024",
+    "program": "french",
+    "week": 2,
+    "word": "chinois, chinoise",
+    "ipa": "/ʃinwa, ʃinwaz/",
+    "pos": "adj",
+    "meaning_vi": "thuộc Trung Quốc",
+    "example": "Elle aime la cuisine chinoise."
+  },
+  {
+    "id": "french-v025",
+    "program": "french",
+    "week": 2,
+    "word": "étranger, étrangère",
+    "ipa": "/etʁɑ̃ʒe, etʁɑ̃ʒɛʁ/",
+    "pos": "adj",
+    "meaning_vi": "nước ngoài",
+    "example": "Il parle deux langues étrangères."
+  },
+  {
+    "id": "french-v026",
+    "program": "french",
+    "week": 2,
+    "word": "parler",
+    "ipa": "/paʁle/",
+    "pos": "v",
+    "meaning_vi": "nói",
+    "example": "Je parle vietnamien et anglais."
+  },
+  {
+    "id": "french-v027",
+    "program": "french",
+    "week": 2,
+    "word": "habiter",
+    "ipa": "/abite/",
+    "pos": "v",
+    "meaning_vi": "sống, cư trú",
+    "example": "J'habite à Hanoï."
+  },
+  {
+    "id": "french-v028",
+    "program": "french",
+    "week": 2,
+    "word": "venir",
+    "ipa": "/v(ə)niʁ/",
+    "pos": "v",
+    "meaning_vi": "đến, đến từ",
+    "example": "Je viens du Vietnam."
+  },
+  {
+    "id": "french-v029",
+    "program": "french",
+    "week": 2,
+    "word": "la ville",
+    "ipa": "/la vil/",
+    "pos": "n.f",
+    "meaning_vi": "thành phố",
+    "example": "Paris est une grande ville."
+  },
+  {
+    "id": "french-v030",
+    "program": "french",
+    "week": 2,
+    "word": "le monde",
+    "ipa": "/lə mɔ̃d/",
+    "pos": "n.m",
+    "meaning_vi": "thế giới",
+    "example": "On parle français dans le monde entier."
+  },
+  {
+    "id": "french-v031",
+    "program": "french",
+    "week": 3,
+    "word": "avoir",
+    "ipa": "/avwaʁ/",
+    "pos": "v",
+    "meaning_vi": "có",
+    "example": "J'ai vingt ans."
+  },
+  {
+    "id": "french-v032",
+    "program": "french",
+    "week": 3,
+    "word": "un, une",
+    "ipa": "/œ̃, yn/",
+    "pos": "num",
+    "meaning_vi": "một",
+    "example": "J'ai un frère et une sœur."
+  },
+  {
+    "id": "french-v033",
+    "program": "french",
+    "week": 3,
+    "word": "deux",
+    "ipa": "/dø/",
+    "pos": "num",
+    "meaning_vi": "hai",
+    "example": "Deux cafés, s'il vous plaît."
+  },
+  {
+    "id": "french-v034",
+    "program": "french",
+    "week": 3,
+    "word": "trois",
+    "ipa": "/tʁwa/",
+    "pos": "num",
+    "meaning_vi": "ba",
+    "example": "Il y a trois chambres."
+  },
+  {
+    "id": "french-v035",
+    "program": "french",
+    "week": 3,
+    "word": "quatre",
+    "ipa": "/katʁ/",
+    "pos": "num",
+    "meaning_vi": "bốn",
+    "example": "Nous sommes quatre dans la famille."
+  },
+  {
+    "id": "french-v036",
+    "program": "french",
+    "week": 3,
+    "word": "cinq",
+    "ipa": "/sɛ̃k/",
+    "pos": "num",
+    "meaning_vi": "năm (số 5)",
+    "example": "Le cours commence dans cinq minutes."
+  },
+  {
+    "id": "french-v037",
+    "program": "french",
+    "week": 3,
+    "word": "six",
+    "ipa": "/sis/",
+    "pos": "num",
+    "meaning_vi": "sáu",
+    "example": "Il est six heures."
+  },
+  {
+    "id": "french-v038",
+    "program": "french",
+    "week": 3,
+    "word": "sept",
+    "ipa": "/sɛt/",
+    "pos": "num",
+    "meaning_vi": "bảy",
+    "example": "Une semaine a sept jours."
+  },
+  {
+    "id": "french-v039",
+    "program": "french",
+    "week": 3,
+    "word": "huit",
+    "ipa": "/ɥit/",
+    "pos": "num",
+    "meaning_vi": "tám",
+    "example": "Je travaille huit heures par jour."
+  },
+  {
+    "id": "french-v040",
+    "program": "french",
+    "week": 3,
+    "word": "neuf",
+    "ipa": "/nœf/",
+    "pos": "num",
+    "meaning_vi": "chín",
+    "example": "Mon fils a neuf ans."
+  },
+  {
+    "id": "french-v041",
+    "program": "french",
+    "week": 3,
+    "word": "dix",
+    "ipa": "/dis/",
+    "pos": "num",
+    "meaning_vi": "mười",
+    "example": "Ça coûte dix euros."
+  },
+  {
+    "id": "french-v042",
+    "program": "french",
+    "week": 3,
+    "word": "vingt",
+    "ipa": "/vɛ̃/",
+    "pos": "num",
+    "meaning_vi": "hai mươi",
+    "example": "Elle a vingt ans."
+  },
+  {
+    "id": "french-v043",
+    "program": "french",
+    "week": 3,
+    "word": "cent",
+    "ipa": "/sɑ̃/",
+    "pos": "num",
+    "meaning_vi": "một trăm",
+    "example": "Il y a cent personnes ici."
+  },
+  {
+    "id": "french-v044",
+    "program": "french",
+    "week": 3,
+    "word": "l'âge",
+    "ipa": "/laʒ/",
+    "pos": "n.m",
+    "meaning_vi": "tuổi",
+    "example": "Quel âge avez-vous ?"
+  },
+  {
+    "id": "french-v045",
+    "program": "french",
+    "week": 3,
+    "word": "l'adresse",
+    "ipa": "/ladʁɛs/",
+    "pos": "n.f",
+    "meaning_vi": "địa chỉ",
+    "example": "Quelle est votre adresse ?"
+  },
+  {
+    "id": "french-v046",
+    "program": "french",
+    "week": 4,
+    "word": "le métier",
+    "ipa": "/lə metje/",
+    "pos": "n.m",
+    "meaning_vi": "nghề",
+    "example": "Quel est votre métier ?"
+  },
+  {
+    "id": "french-v047",
+    "program": "french",
+    "week": 4,
+    "word": "le travail",
+    "ipa": "/lə tʁavaj/",
+    "pos": "n.m",
+    "meaning_vi": "công việc",
+    "example": "Mon travail est intéressant."
+  },
+  {
+    "id": "french-v048",
+    "program": "french",
+    "week": 4,
+    "word": "travailler",
+    "ipa": "/tʁavaje/",
+    "pos": "v",
+    "meaning_vi": "làm việc",
+    "example": "Elle travaille dans une banque."
+  },
+  {
+    "id": "french-v049",
+    "program": "french",
+    "week": 4,
+    "word": "étudiant, étudiante",
+    "ipa": "/etydjɑ̃, etydjɑ̃t/",
+    "pos": "n",
+    "meaning_vi": "sinh viên",
+    "example": "Je suis étudiant à Hanoï."
+  },
+  {
+    "id": "french-v050",
+    "program": "french",
+    "week": 4,
+    "word": "le professeur",
+    "ipa": "/lə pʁɔfɛsœʁ/",
+    "pos": "n.m",
+    "meaning_vi": "giáo viên",
+    "example": "Le professeur parle lentement."
+  },
+  {
+    "id": "french-v051",
+    "program": "french",
+    "week": 4,
+    "word": "le médecin",
+    "ipa": "/lə med(ə)sɛ̃/",
+    "pos": "n.m",
+    "meaning_vi": "bác sĩ",
+    "example": "Mon père est médecin."
+  },
+  {
+    "id": "french-v052",
+    "program": "french",
+    "week": 4,
+    "word": "infirmier, infirmière",
+    "ipa": "/ɛ̃fiʁmje, ɛ̃fiʁmjɛʁ/",
+    "pos": "n",
+    "meaning_vi": "y tá",
+    "example": "L'infirmière travaille la nuit."
+  },
+  {
+    "id": "french-v053",
+    "program": "french",
+    "week": 4,
+    "word": "ingénieur, ingénieure",
+    "ipa": "/ɛ̃ʒenjœʁ/",
+    "pos": "n",
+    "meaning_vi": "kỹ sư",
+    "example": "Il est ingénieur en informatique."
+  },
+  {
+    "id": "french-v054",
+    "program": "french",
+    "week": 4,
+    "word": "vendeur, vendeuse",
+    "ipa": "/vɑ̃dœʁ, vɑ̃døz/",
+    "pos": "n",
+    "meaning_vi": "người bán hàng",
+    "example": "La vendeuse est très gentille."
+  },
+  {
+    "id": "french-v055",
+    "program": "french",
+    "week": 4,
+    "word": "serveur, serveuse",
+    "ipa": "/sɛʁvœʁ, sɛʁvøz/",
+    "pos": "n",
+    "meaning_vi": "người phục vụ",
+    "example": "Le serveur apporte le café."
+  },
+  {
+    "id": "french-v056",
+    "program": "french",
+    "week": 4,
+    "word": "cuisinier, cuisinière",
+    "ipa": "/kɥizinje, kɥizinjɛʁ/",
+    "pos": "n",
+    "meaning_vi": "đầu bếp",
+    "example": "Le cuisinier prépare le repas."
+  },
+  {
+    "id": "french-v057",
+    "program": "french",
+    "week": 4,
+    "word": "avocat, avocate",
+    "ipa": "/avɔka, avɔkat/",
+    "pos": "n",
+    "meaning_vi": "luật sư",
+    "example": "Mon amie est avocate."
+  },
+  {
+    "id": "french-v058",
+    "program": "french",
+    "week": 4,
+    "word": "journaliste",
+    "ipa": "/ʒuʁnalist/",
+    "pos": "n",
+    "meaning_vi": "nhà báo",
+    "example": "La journaliste pose une question."
+  },
+  {
+    "id": "french-v059",
+    "program": "french",
+    "week": 4,
+    "word": "l'entreprise",
+    "ipa": "/lɑ̃tʁəpʁiz/",
+    "pos": "n.f",
+    "meaning_vi": "công ty",
+    "example": "Cette entreprise a cent employés."
+  },
+  {
+    "id": "french-v060",
+    "program": "french",
+    "week": 4,
+    "word": "chercher",
+    "ipa": "/ʃɛʁʃe/",
+    "pos": "v",
+    "meaning_vi": "tìm",
+    "example": "Je cherche un travail."
+  },
+  {
+    "id": "french-v061",
+    "program": "french",
+    "week": 5,
+    "word": "la famille",
+    "ipa": "/la famij/",
+    "pos": "n.f",
+    "meaning_vi": "gia đình",
+    "example": "Ma famille habite à Hué."
+  },
+  {
+    "id": "french-v062",
+    "program": "french",
+    "week": 5,
+    "word": "le père",
+    "ipa": "/lə pɛʁ/",
+    "pos": "n.m",
+    "meaning_vi": "bố",
+    "example": "Mon père a cinquante ans."
+  },
+  {
+    "id": "french-v063",
+    "program": "french",
+    "week": 5,
+    "word": "la mère",
+    "ipa": "/la mɛʁ/",
+    "pos": "n.f",
+    "meaning_vi": "mẹ",
+    "example": "Ma mère est professeure."
+  },
+  {
+    "id": "french-v064",
+    "program": "french",
+    "week": 5,
+    "word": "les parents",
+    "ipa": "/le paʁɑ̃/",
+    "pos": "n.m.pl",
+    "meaning_vi": "bố mẹ",
+    "example": "Mes parents travaillent beaucoup."
+  },
+  {
+    "id": "french-v065",
+    "program": "french",
+    "week": 5,
+    "word": "le frère",
+    "ipa": "/lə fʁɛʁ/",
+    "pos": "n.m",
+    "meaning_vi": "anh trai, em trai",
+    "example": "Mon frère s'appelle Nam."
+  },
+  {
+    "id": "french-v066",
+    "program": "french",
+    "week": 5,
+    "word": "la sœur",
+    "ipa": "/la sœʁ/",
+    "pos": "n.f",
+    "meaning_vi": "chị gái, em gái",
+    "example": "Ma sœur a quinze ans."
+  },
+  {
+    "id": "french-v067",
+    "program": "french",
+    "week": 5,
+    "word": "le fils",
+    "ipa": "/lə fis/",
+    "pos": "n.m",
+    "meaning_vi": "con trai (của bố mẹ)",
+    "example": "Leur fils est étudiant."
+  },
+  {
+    "id": "french-v068",
+    "program": "french",
+    "week": 5,
+    "word": "la fille",
+    "ipa": "/la fij/",
+    "pos": "n.f",
+    "meaning_vi": "con gái, cô gái",
+    "example": "Ils ont une fille et deux garçons."
+  },
+  {
+    "id": "french-v069",
+    "program": "french",
+    "week": 5,
+    "word": "l'enfant",
+    "ipa": "/lɑ̃fɑ̃/",
+    "pos": "n",
+    "meaning_vi": "đứa trẻ, con",
+    "example": "Les enfants jouent dans le jardin."
+  },
+  {
+    "id": "french-v070",
+    "program": "french",
+    "week": 5,
+    "word": "le grand-père",
+    "ipa": "/lə ɡʁɑ̃pɛʁ/",
+    "pos": "n.m",
+    "meaning_vi": "ông",
+    "example": "Mon grand-père lit le journal."
+  },
+  {
+    "id": "french-v071",
+    "program": "french",
+    "week": 5,
+    "word": "la grand-mère",
+    "ipa": "/la ɡʁɑ̃mɛʁ/",
+    "pos": "n.f",
+    "meaning_vi": "bà",
+    "example": "Ma grand-mère cuisine très bien."
+  },
+  {
+    "id": "french-v072",
+    "program": "french",
+    "week": 5,
+    "word": "le mari",
+    "ipa": "/lə maʁi/",
+    "pos": "n.m",
+    "meaning_vi": "chồng",
+    "example": "Son mari est français."
+  },
+  {
+    "id": "french-v073",
+    "program": "french",
+    "week": 5,
+    "word": "la femme",
+    "ipa": "/la fam/",
+    "pos": "n.f",
+    "meaning_vi": "vợ, phụ nữ",
+    "example": "Sa femme est médecin."
+  },
+  {
+    "id": "french-v074",
+    "program": "french",
+    "week": 5,
+    "word": "l'ami, l'amie",
+    "ipa": "/lami/",
+    "pos": "n",
+    "meaning_vi": "bạn",
+    "example": "C'est mon ami Paul."
+  },
+  {
+    "id": "french-v075",
+    "program": "french",
+    "week": 5,
+    "word": "marié, mariée",
+    "ipa": "/maʁje/",
+    "pos": "adj",
+    "meaning_vi": "đã kết hôn",
+    "example": "Vous êtes marié ou célibataire ?"
+  },
+  {
+    "id": "french-v076",
+    "program": "french",
+    "week": 6,
+    "word": "la rue",
+    "ipa": "/la ʁy/",
+    "pos": "n.f",
+    "meaning_vi": "đường, phố",
+    "example": "La banque est dans cette rue."
+  },
+  {
+    "id": "french-v077",
+    "program": "french",
+    "week": 6,
+    "word": "la place",
+    "ipa": "/la plas/",
+    "pos": "n.f",
+    "meaning_vi": "quảng trường, chỗ",
+    "example": "Il y a un café sur la place."
+  },
+  {
+    "id": "french-v078",
+    "program": "french",
+    "week": 6,
+    "word": "la gare",
+    "ipa": "/la ɡaʁ/",
+    "pos": "n.f",
+    "meaning_vi": "nhà ga",
+    "example": "Où est la gare, s'il vous plaît ?"
+  },
+  {
+    "id": "french-v079",
+    "program": "french",
+    "week": 6,
+    "word": "l'hôpital",
+    "ipa": "/lopital/",
+    "pos": "n.m",
+    "meaning_vi": "bệnh viện",
+    "example": "L'hôpital est à côté du parc."
+  },
+  {
+    "id": "french-v080",
+    "program": "french",
+    "week": 6,
+    "word": "l'école",
+    "ipa": "/lekɔl/",
+    "pos": "n.f",
+    "meaning_vi": "trường học",
+    "example": "Les enfants vont à l'école."
+  },
+  {
+    "id": "french-v081",
+    "program": "french",
+    "week": 6,
+    "word": "la banque",
+    "ipa": "/la bɑ̃k/",
+    "pos": "n.f",
+    "meaning_vi": "ngân hàng",
+    "example": "La banque ferme à dix-sept heures."
+  },
+  {
+    "id": "french-v082",
+    "program": "french",
+    "week": 6,
+    "word": "la poste",
+    "ipa": "/la pɔst/",
+    "pos": "n.f",
+    "meaning_vi": "bưu điện",
+    "example": "Je vais à la poste."
+  },
+  {
+    "id": "french-v083",
+    "program": "french",
+    "week": 6,
+    "word": "la boulangerie",
+    "ipa": "/la bulɑ̃ʒʁi/",
+    "pos": "n.f",
+    "meaning_vi": "tiệm bánh mì",
+    "example": "La boulangerie est ouverte le dimanche."
+  },
+  {
+    "id": "french-v084",
+    "program": "french",
+    "week": 6,
+    "word": "la pharmacie",
+    "ipa": "/la faʁmasi/",
+    "pos": "n.f",
+    "meaning_vi": "hiệu thuốc",
+    "example": "Il y a une pharmacie près d'ici ?"
+  },
+  {
+    "id": "french-v085",
+    "program": "french",
+    "week": 6,
+    "word": "le supermarché",
+    "ipa": "/lə sypɛʁmaʁʃe/",
+    "pos": "n.m",
+    "meaning_vi": "siêu thị",
+    "example": "Je fais les courses au supermarché."
+  },
+  {
+    "id": "french-v086",
+    "program": "french",
+    "week": 6,
+    "word": "le musée",
+    "ipa": "/lə myze/",
+    "pos": "n.m",
+    "meaning_vi": "bảo tàng",
+    "example": "Le musée est gratuit aujourd'hui."
+  },
+  {
+    "id": "french-v087",
+    "program": "french",
+    "week": 6,
+    "word": "le parc",
+    "ipa": "/lə paʁk/",
+    "pos": "n.m",
+    "meaning_vi": "công viên",
+    "example": "Nous marchons dans le parc."
+  },
+  {
+    "id": "french-v088",
+    "program": "french",
+    "week": 6,
+    "word": "l'église",
+    "ipa": "/leɡliz/",
+    "pos": "n.f",
+    "meaning_vi": "nhà thờ",
+    "example": "L'église est très ancienne."
+  },
+  {
+    "id": "french-v089",
+    "program": "french",
+    "week": 6,
+    "word": "le quartier",
+    "ipa": "/lə kaʁtje/",
+    "pos": "n.m",
+    "meaning_vi": "khu phố",
+    "example": "J'aime mon quartier."
+  },
+  {
+    "id": "french-v090",
+    "program": "french",
+    "week": 6,
+    "word": "près de",
+    "ipa": "/pʁɛ də/",
+    "pos": "prép",
+    "meaning_vi": "gần",
+    "example": "J'habite près de la gare."
+  },
+  {
+    "id": "french-v091",
+    "program": "french",
+    "week": 7,
+    "word": "aller",
+    "ipa": "/ale/",
+    "pos": "v",
+    "meaning_vi": "đi",
+    "example": "Je vais au travail en bus."
+  },
+  {
+    "id": "french-v092",
+    "program": "french",
+    "week": 7,
+    "word": "prendre",
+    "ipa": "/pʁɑ̃dʁ/",
+    "pos": "v",
+    "meaning_vi": "lấy, đi (phương tiện)",
+    "example": "Nous prenons le métro."
+  },
+  {
+    "id": "french-v093",
+    "program": "french",
+    "week": 7,
+    "word": "tourner",
+    "ipa": "/tuʁne/",
+    "pos": "v",
+    "meaning_vi": "rẽ",
+    "example": "Tournez à gauche après la banque."
+  },
+  {
+    "id": "french-v094",
+    "program": "french",
+    "week": 7,
+    "word": "traverser",
+    "ipa": "/tʁavɛʁse/",
+    "pos": "v",
+    "meaning_vi": "băng qua",
+    "example": "Traversez la place."
+  },
+  {
+    "id": "french-v095",
+    "program": "french",
+    "week": 7,
+    "word": "à droite",
+    "ipa": "/a dʁwat/",
+    "pos": "adv",
+    "meaning_vi": "bên phải",
+    "example": "La poste est à droite."
+  },
+  {
+    "id": "french-v096",
+    "program": "french",
+    "week": 7,
+    "word": "à gauche",
+    "ipa": "/a ɡoʃ/",
+    "pos": "adv",
+    "meaning_vi": "bên trái",
+    "example": "Prenez la première rue à gauche."
+  },
+  {
+    "id": "french-v097",
+    "program": "french",
+    "week": 7,
+    "word": "tout droit",
+    "ipa": "/tu dʁwa/",
+    "pos": "adv",
+    "meaning_vi": "đi thẳng",
+    "example": "Continuez tout droit."
+  },
+  {
+    "id": "french-v098",
+    "program": "french",
+    "week": 7,
+    "word": "le bus",
+    "ipa": "/lə bys/",
+    "pos": "n.m",
+    "meaning_vi": "xe buýt",
+    "example": "Le bus arrive dans deux minutes."
+  },
+  {
+    "id": "french-v099",
+    "program": "french",
+    "week": 7,
+    "word": "le métro",
+    "ipa": "/lə metʁo/",
+    "pos": "n.m",
+    "meaning_vi": "tàu điện ngầm",
+    "example": "Le métro est rapide."
+  },
+  {
+    "id": "french-v100",
+    "program": "french",
+    "week": 7,
+    "word": "le train",
+    "ipa": "/lə tʁɛ̃/",
+    "pos": "n.m",
+    "meaning_vi": "tàu hỏa",
+    "example": "Le train part à huit heures."
+  },
+  {
+    "id": "french-v101",
+    "program": "french",
+    "week": 7,
+    "word": "la voiture",
+    "ipa": "/la vwatyʁ/",
+    "pos": "n.f",
+    "meaning_vi": "ô tô",
+    "example": "Ma voiture est rouge."
+  },
+  {
+    "id": "french-v102",
+    "program": "french",
+    "week": 7,
+    "word": "le vélo",
+    "ipa": "/lə velo/",
+    "pos": "n.m",
+    "meaning_vi": "xe đạp",
+    "example": "Elle va à l'école à vélo."
+  },
+  {
+    "id": "french-v103",
+    "program": "french",
+    "week": 7,
+    "word": "l'avion",
+    "ipa": "/lavjɔ̃/",
+    "pos": "n.m",
+    "meaning_vi": "máy bay",
+    "example": "L'avion arrive à midi."
+  },
+  {
+    "id": "french-v104",
+    "program": "french",
+    "week": 7,
+    "word": "à pied",
+    "ipa": "/a pje/",
+    "pos": "adv",
+    "meaning_vi": "đi bộ",
+    "example": "Je vais au bureau à pied."
+  },
+  {
+    "id": "french-v105",
+    "program": "french",
+    "week": 7,
+    "word": "loin de",
+    "ipa": "/lwɛ̃ də/",
+    "pos": "prép",
+    "meaning_vi": "xa",
+    "example": "L'aéroport est loin de la ville."
+  },
+  {
+    "id": "french-v106",
+    "program": "french",
+    "week": 8,
+    "word": "aimer",
+    "ipa": "/eme/",
+    "pos": "v",
+    "meaning_vi": "thích, yêu",
+    "example": "J'aime le café vietnamien."
+  },
+  {
+    "id": "french-v107",
+    "program": "french",
+    "week": 8,
+    "word": "adorer",
+    "ipa": "/adɔʁe/",
+    "pos": "v",
+    "meaning_vi": "rất thích",
+    "example": "Elle adore les chats."
+  },
+  {
+    "id": "french-v108",
+    "program": "french",
+    "week": 8,
+    "word": "détester",
+    "ipa": "/detɛste/",
+    "pos": "v",
+    "meaning_vi": "ghét",
+    "example": "Il déteste le froid."
+  },
+  {
+    "id": "french-v109",
+    "program": "french",
+    "week": 8,
+    "word": "préférer",
+    "ipa": "/pʁefeʁe/",
+    "pos": "v",
+    "meaning_vi": "thích hơn",
+    "example": "Je préfère le thé."
+  },
+  {
+    "id": "french-v110",
+    "program": "french",
+    "week": 8,
+    "word": "jouer",
+    "ipa": "/ʒwe/",
+    "pos": "v",
+    "meaning_vi": "chơi",
+    "example": "Nous jouons au football."
+  },
+  {
+    "id": "french-v111",
+    "program": "french",
+    "week": 8,
+    "word": "chanter",
+    "ipa": "/ʃɑ̃te/",
+    "pos": "v",
+    "meaning_vi": "hát",
+    "example": "Tu chantes très bien."
+  },
+  {
+    "id": "french-v112",
+    "program": "french",
+    "week": 8,
+    "word": "danser",
+    "ipa": "/dɑ̃se/",
+    "pos": "v",
+    "meaning_vi": "nhảy, múa",
+    "example": "Ils dansent toute la nuit."
+  },
+  {
+    "id": "french-v113",
+    "program": "french",
+    "week": 8,
+    "word": "nager",
+    "ipa": "/naʒe/",
+    "pos": "v",
+    "meaning_vi": "bơi",
+    "example": "J'aime nager dans la mer."
+  },
+  {
+    "id": "french-v114",
+    "program": "french",
+    "week": 8,
+    "word": "la musique",
+    "ipa": "/la myzik/",
+    "pos": "n.f",
+    "meaning_vi": "âm nhạc",
+    "example": "J'écoute de la musique le soir."
+  },
+  {
+    "id": "french-v115",
+    "program": "french",
+    "week": 8,
+    "word": "le sport",
+    "ipa": "/lə spɔʁ/",
+    "pos": "n.m",
+    "meaning_vi": "thể thao",
+    "example": "Vous faites du sport ?"
+  },
+  {
+    "id": "french-v116",
+    "program": "french",
+    "week": 8,
+    "word": "le cinéma",
+    "ipa": "/lə sinema/",
+    "pos": "n.m",
+    "meaning_vi": "rạp phim, điện ảnh",
+    "example": "On va au cinéma samedi ?"
+  },
+  {
+    "id": "french-v117",
+    "program": "french",
+    "week": 8,
+    "word": "la lecture",
+    "ipa": "/la lɛktyʁ/",
+    "pos": "n.f",
+    "meaning_vi": "việc đọc sách",
+    "example": "La lecture est mon passe-temps préféré."
+  },
+  {
+    "id": "french-v118",
+    "program": "french",
+    "week": 8,
+    "word": "le voyage",
+    "ipa": "/lə vwajaʒ/",
+    "pos": "n.m",
+    "meaning_vi": "chuyến đi",
+    "example": "Bon voyage !"
+  },
+  {
+    "id": "french-v119",
+    "program": "french",
+    "week": 8,
+    "word": "la photo",
+    "ipa": "/la fɔto/",
+    "pos": "n.f",
+    "meaning_vi": "bức ảnh",
+    "example": "Je prends une photo de la tour."
+  },
+  {
+    "id": "french-v120",
+    "program": "french",
+    "week": 8,
+    "word": "ensemble",
+    "ipa": "/ɑ̃sɑ̃bl/",
+    "pos": "adv",
+    "meaning_vi": "cùng nhau",
+    "example": "Nous étudions ensemble."
+  },
+  {
+    "id": "french-v121",
+    "program": "french",
+    "week": 9,
+    "word": "se lever",
+    "ipa": "/sə l(ə)ve/",
+    "pos": "v",
+    "meaning_vi": "thức dậy, đứng dậy",
+    "example": "Je me lève à six heures."
+  },
+  {
+    "id": "french-v122",
+    "program": "french",
+    "week": 9,
+    "word": "se coucher",
+    "ipa": "/sə kuʃe/",
+    "pos": "v",
+    "meaning_vi": "đi ngủ",
+    "example": "Elle se couche tard."
+  },
+  {
+    "id": "french-v123",
+    "program": "french",
+    "week": 9,
+    "word": "se laver",
+    "ipa": "/sə lave/",
+    "pos": "v",
+    "meaning_vi": "tắm rửa",
+    "example": "Il se lave les mains."
+  },
+  {
+    "id": "french-v124",
+    "program": "french",
+    "week": 9,
+    "word": "s'habiller",
+    "ipa": "/sabije/",
+    "pos": "v",
+    "meaning_vi": "mặc quần áo",
+    "example": "Je m'habille vite le matin."
+  },
+  {
+    "id": "french-v125",
+    "program": "french",
+    "week": 9,
+    "word": "le matin",
+    "ipa": "/lə matɛ̃/",
+    "pos": "n.m",
+    "meaning_vi": "buổi sáng",
+    "example": "Le matin, je bois un café."
+  },
+  {
+    "id": "french-v126",
+    "program": "french",
+    "week": 9,
+    "word": "l'après-midi",
+    "ipa": "/lapʁɛmidi/",
+    "pos": "n.m",
+    "meaning_vi": "buổi chiều",
+    "example": "Je travaille l'après-midi."
+  },
+  {
+    "id": "french-v127",
+    "program": "french",
+    "week": 9,
+    "word": "le soir",
+    "ipa": "/lə swaʁ/",
+    "pos": "n.m",
+    "meaning_vi": "buổi tối",
+    "example": "Le soir, nous regardons un film."
+  },
+  {
+    "id": "french-v128",
+    "program": "french",
+    "week": 9,
+    "word": "la nuit",
+    "ipa": "/la nɥi/",
+    "pos": "n.f",
+    "meaning_vi": "đêm",
+    "example": "Bonne nuit !"
+  },
+  {
+    "id": "french-v129",
+    "program": "french",
+    "week": 9,
+    "word": "l'heure",
+    "ipa": "/lœʁ/",
+    "pos": "n.f",
+    "meaning_vi": "giờ",
+    "example": "Quelle heure est-il ?"
+  },
+  {
+    "id": "french-v130",
+    "program": "french",
+    "week": 9,
+    "word": "midi",
+    "ipa": "/midi/",
+    "pos": "n.m",
+    "meaning_vi": "12 giờ trưa",
+    "example": "On déjeune à midi."
+  },
+  {
+    "id": "french-v131",
+    "program": "french",
+    "week": 9,
+    "word": "minuit",
+    "ipa": "/minɥi/",
+    "pos": "n.m",
+    "meaning_vi": "nửa đêm",
+    "example": "Le dernier métro est à minuit."
+  },
+  {
+    "id": "french-v132",
+    "program": "french",
+    "week": 9,
+    "word": "toujours",
+    "ipa": "/tuʒuʁ/",
+    "pos": "adv",
+    "meaning_vi": "luôn luôn",
+    "example": "Il est toujours à l'heure."
+  },
+  {
+    "id": "french-v133",
+    "program": "french",
+    "week": 9,
+    "word": "souvent",
+    "ipa": "/suvɑ̃/",
+    "pos": "adv",
+    "meaning_vi": "thường",
+    "example": "Je mange souvent au restaurant."
+  },
+  {
+    "id": "french-v134",
+    "program": "french",
+    "week": 9,
+    "word": "parfois",
+    "ipa": "/paʁfwa/",
+    "pos": "adv",
+    "meaning_vi": "đôi khi",
+    "example": "Parfois, je travaille le samedi."
+  },
+  {
+    "id": "french-v135",
+    "program": "french",
+    "week": 9,
+    "word": "tôt",
+    "ipa": "/to/",
+    "pos": "adv",
+    "meaning_vi": "sớm",
+    "example": "Elle se lève tôt."
+  },
+  {
+    "id": "french-v136",
+    "program": "french",
+    "week": 10,
+    "word": "aujourd'hui",
+    "ipa": "/oʒuʁdɥi/",
+    "pos": "adv",
+    "meaning_vi": "hôm nay",
+    "example": "Aujourd'hui, il fait beau."
+  },
+  {
+    "id": "french-v137",
+    "program": "french",
+    "week": 10,
+    "word": "demain",
+    "ipa": "/d(ə)mɛ̃/",
+    "pos": "adv",
+    "meaning_vi": "ngày mai",
+    "example": "À demain !"
+  },
+  {
+    "id": "french-v138",
+    "program": "french",
+    "week": 10,
+    "word": "hier",
+    "ipa": "/jɛʁ/",
+    "pos": "adv",
+    "meaning_vi": "hôm qua",
+    "example": "Hier, j'ai travaillé."
+  },
+  {
+    "id": "french-v139",
+    "program": "french",
+    "week": 10,
+    "word": "la semaine",
+    "ipa": "/la s(ə)mɛn/",
+    "pos": "n.f",
+    "meaning_vi": "tuần",
+    "example": "Je fais du sport trois fois par semaine."
+  },
+  {
+    "id": "french-v140",
+    "program": "french",
+    "week": 10,
+    "word": "le mois",
+    "ipa": "/lə mwa/",
+    "pos": "n.m",
+    "meaning_vi": "tháng",
+    "example": "Le mois de mai a trente et un jours."
+  },
+  {
+    "id": "french-v141",
+    "program": "french",
+    "week": 10,
+    "word": "l'année",
+    "ipa": "/lane/",
+    "pos": "n.f",
+    "meaning_vi": "năm (thời gian)",
+    "example": "Bonne année !"
+  },
+  {
+    "id": "french-v142",
+    "program": "french",
+    "week": 10,
+    "word": "lundi",
+    "ipa": "/lœ̃di/",
+    "pos": "n.m",
+    "meaning_vi": "thứ Hai",
+    "example": "Le cours est le lundi."
+  },
+  {
+    "id": "french-v143",
+    "program": "french",
+    "week": 10,
+    "word": "dimanche",
+    "ipa": "/dimɑ̃ʃ/",
+    "pos": "n.m",
+    "meaning_vi": "Chủ nhật",
+    "example": "Le dimanche, je me repose."
+  },
+  {
+    "id": "french-v144",
+    "program": "french",
+    "week": 10,
+    "word": "le printemps",
+    "ipa": "/lə pʁɛ̃tɑ̃/",
+    "pos": "n.m",
+    "meaning_vi": "mùa xuân",
+    "example": "Au printemps, il y a des fleurs."
+  },
+  {
+    "id": "french-v145",
+    "program": "french",
+    "week": 10,
+    "word": "l'été",
+    "ipa": "/lete/",
+    "pos": "n.m",
+    "meaning_vi": "mùa hè",
+    "example": "En été, il fait chaud."
+  },
+  {
+    "id": "french-v146",
+    "program": "french",
+    "week": 10,
+    "word": "l'automne",
+    "ipa": "/lotɔn/",
+    "pos": "n.m",
+    "meaning_vi": "mùa thu",
+    "example": "J'adore Hanoï en automne."
+  },
+  {
+    "id": "french-v147",
+    "program": "french",
+    "week": 10,
+    "word": "l'hiver",
+    "ipa": "/livɛʁ/",
+    "pos": "n.m",
+    "meaning_vi": "mùa đông",
+    "example": "En hiver, il neige à Montréal."
+  },
+  {
+    "id": "french-v148",
+    "program": "french",
+    "week": 10,
+    "word": "la pluie",
+    "ipa": "/la plɥi/",
+    "pos": "n.f",
+    "meaning_vi": "mưa",
+    "example": "Je n'aime pas la pluie."
+  },
+  {
+    "id": "french-v149",
+    "program": "french",
+    "week": 10,
+    "word": "le soleil",
+    "ipa": "/lə sɔlɛj/",
+    "pos": "n.m",
+    "meaning_vi": "mặt trời, nắng",
+    "example": "Il y a du soleil ce matin."
+  },
+  {
+    "id": "french-v150",
+    "program": "french",
+    "week": 10,
+    "word": "il fait froid",
+    "ipa": "/il fɛ fʁwa/",
+    "pos": "expr",
+    "meaning_vi": "trời lạnh",
+    "example": "Il fait froid en janvier."
+  },
+  {
+    "id": "french-v151",
+    "program": "french",
+    "week": 11,
+    "word": "le pain",
+    "ipa": "/lə pɛ̃/",
+    "pos": "n.m",
+    "meaning_vi": "bánh mì",
+    "example": "J'achète du pain tous les jours."
+  },
+  {
+    "id": "french-v152",
+    "program": "french",
+    "week": 11,
+    "word": "le fromage",
+    "ipa": "/lə fʁɔmaʒ/",
+    "pos": "n.m",
+    "meaning_vi": "phô mai",
+    "example": "La France a beaucoup de fromages."
+  },
+  {
+    "id": "french-v153",
+    "program": "french",
+    "week": 11,
+    "word": "la viande",
+    "ipa": "/la vjɑ̃d/",
+    "pos": "n.f",
+    "meaning_vi": "thịt",
+    "example": "Je ne mange pas de viande."
+  },
+  {
+    "id": "french-v154",
+    "program": "french",
+    "week": 11,
+    "word": "le poisson",
+    "ipa": "/lə pwasɔ̃/",
+    "pos": "n.m",
+    "meaning_vi": "cá",
+    "example": "Le poisson est très frais."
+  },
+  {
+    "id": "french-v155",
+    "program": "french",
+    "week": 11,
+    "word": "le poulet",
+    "ipa": "/lə pulɛ/",
+    "pos": "n.m",
+    "meaning_vi": "thịt gà",
+    "example": "Je voudrais du poulet avec du riz."
+  },
+  {
+    "id": "french-v156",
+    "program": "french",
+    "week": 11,
+    "word": "l'œuf",
+    "ipa": "/lœf/",
+    "pos": "n.m",
+    "meaning_vi": "quả trứng",
+    "example": "Je mange un œuf le matin."
+  },
+  {
+    "id": "french-v157",
+    "program": "french",
+    "week": 11,
+    "word": "le riz",
+    "ipa": "/lə ʁi/",
+    "pos": "n.m",
+    "meaning_vi": "cơm, gạo",
+    "example": "Les Vietnamiens mangent du riz."
+  },
+  {
+    "id": "french-v158",
+    "program": "french",
+    "week": 11,
+    "word": "les légumes",
+    "ipa": "/le leɡym/",
+    "pos": "n.m.pl",
+    "meaning_vi": "rau củ",
+    "example": "Il faut manger des légumes."
+  },
+  {
+    "id": "french-v159",
+    "program": "french",
+    "week": 11,
+    "word": "le fruit",
+    "ipa": "/lə fʁɥi/",
+    "pos": "n.m",
+    "meaning_vi": "trái cây",
+    "example": "La mangue est mon fruit préféré."
+  },
+  {
+    "id": "french-v160",
+    "program": "french",
+    "week": 11,
+    "word": "la pomme",
+    "ipa": "/la pɔm/",
+    "pos": "n.f",
+    "meaning_vi": "quả táo",
+    "example": "Un kilo de pommes, s'il vous plaît."
+  },
+  {
+    "id": "french-v161",
+    "program": "french",
+    "week": 11,
+    "word": "la pomme de terre",
+    "ipa": "/la pɔm də tɛʁ/",
+    "pos": "n.f",
+    "meaning_vi": "khoai tây",
+    "example": "Elle prépare une soupe de pommes de terre."
+  },
+  {
+    "id": "french-v162",
+    "program": "french",
+    "week": 11,
+    "word": "le beurre",
+    "ipa": "/lə bœʁ/",
+    "pos": "n.m",
+    "meaning_vi": "bơ",
+    "example": "Il met du beurre sur son pain."
+  },
+  {
+    "id": "french-v163",
+    "program": "french",
+    "week": 11,
+    "word": "le sucre",
+    "ipa": "/lə sykʁ/",
+    "pos": "n.m",
+    "meaning_vi": "đường (ăn)",
+    "example": "Un café sans sucre, merci."
+  },
+  {
+    "id": "french-v164",
+    "program": "french",
+    "week": 11,
+    "word": "le sel",
+    "ipa": "/lə sɛl/",
+    "pos": "n.m",
+    "meaning_vi": "muối",
+    "example": "Il n'y a pas assez de sel."
+  },
+  {
+    "id": "french-v165",
+    "program": "french",
+    "week": 11,
+    "word": "manger",
+    "ipa": "/mɑ̃ʒe/",
+    "pos": "v",
+    "meaning_vi": "ăn",
+    "example": "Nous mangeons à midi."
+  },
+  {
+    "id": "french-v166",
+    "program": "french",
+    "week": 12,
+    "word": "boire",
+    "ipa": "/bwaʁ/",
+    "pos": "v",
+    "meaning_vi": "uống",
+    "example": "Je bois de l'eau."
+  },
+  {
+    "id": "french-v167",
+    "program": "french",
+    "week": 12,
+    "word": "l'eau",
+    "ipa": "/lo/",
+    "pos": "n.f",
+    "meaning_vi": "nước",
+    "example": "Une bouteille d'eau, s'il vous plaît."
+  },
+  {
+    "id": "french-v168",
+    "program": "french",
+    "week": 12,
+    "word": "le café",
+    "ipa": "/lə kafe/",
+    "pos": "n.m",
+    "meaning_vi": "cà phê, quán cà phê",
+    "example": "Le café est trop chaud."
+  },
+  {
+    "id": "french-v169",
+    "program": "french",
+    "week": 12,
+    "word": "le thé",
+    "ipa": "/lə te/",
+    "pos": "n.m",
+    "meaning_vi": "trà",
+    "example": "Elle boit du thé vert."
+  },
+  {
+    "id": "french-v170",
+    "program": "french",
+    "week": 12,
+    "word": "le lait",
+    "ipa": "/lə lɛ/",
+    "pos": "n.m",
+    "meaning_vi": "sữa",
+    "example": "Je prends mon café avec du lait."
+  },
+  {
+    "id": "french-v171",
+    "program": "french",
+    "week": 12,
+    "word": "le jus d'orange",
+    "ipa": "/lə ʒy dɔʁɑ̃ʒ/",
+    "pos": "n.m",
+    "meaning_vi": "nước cam",
+    "example": "Les enfants boivent du jus d'orange."
+  },
+  {
+    "id": "french-v172",
+    "program": "french",
+    "week": 12,
+    "word": "le vin",
+    "ipa": "/lə vɛ̃/",
+    "pos": "n.m",
+    "meaning_vi": "rượu vang",
+    "example": "Un verre de vin rouge ?"
+  },
+  {
+    "id": "french-v173",
+    "program": "french",
+    "week": 12,
+    "word": "la carte",
+    "ipa": "/la kaʁt/",
+    "pos": "n.f",
+    "meaning_vi": "thực đơn, tấm thẻ",
+    "example": "La carte, s'il vous plaît."
+  },
+  {
+    "id": "french-v174",
+    "program": "french",
+    "week": 12,
+    "word": "l'addition",
+    "ipa": "/ladisjɔ̃/",
+    "pos": "n.f",
+    "meaning_vi": "hóa đơn (nhà hàng)",
+    "example": "L'addition, s'il vous plaît."
+  },
+  {
+    "id": "french-v175",
+    "program": "french",
+    "week": 12,
+    "word": "commander",
+    "ipa": "/kɔmɑ̃de/",
+    "pos": "v",
+    "meaning_vi": "gọi món, đặt hàng",
+    "example": "Vous êtes prêts à commander ?"
+  },
+  {
+    "id": "french-v176",
+    "program": "french",
+    "week": 12,
+    "word": "le petit-déjeuner",
+    "ipa": "/lə p(ə)ti deʒøne/",
+    "pos": "n.m",
+    "meaning_vi": "bữa sáng",
+    "example": "Le petit-déjeuner est à sept heures."
+  },
+  {
+    "id": "french-v177",
+    "program": "french",
+    "week": 12,
+    "word": "le déjeuner",
+    "ipa": "/lə deʒøne/",
+    "pos": "n.m",
+    "meaning_vi": "bữa trưa",
+    "example": "Le déjeuner est prêt."
+  },
+  {
+    "id": "french-v178",
+    "program": "french",
+    "week": 12,
+    "word": "le dîner",
+    "ipa": "/lə dine/",
+    "pos": "n.m",
+    "meaning_vi": "bữa tối",
+    "example": "Il prépare le dîner."
+  },
+  {
+    "id": "french-v179",
+    "program": "french",
+    "week": 12,
+    "word": "l'entrée",
+    "ipa": "/lɑ̃tʁe/",
+    "pos": "n.f",
+    "meaning_vi": "món khai vị, lối vào",
+    "example": "En entrée, je prends une salade."
+  },
+  {
+    "id": "french-v180",
+    "program": "french",
+    "week": 12,
+    "word": "le dessert",
+    "ipa": "/lə desɛʁ/",
+    "pos": "n.m",
+    "meaning_vi": "món tráng miệng",
+    "example": "Comme dessert, une glace, s'il vous plaît."
+  },
+  {
+    "id": "french-v181",
+    "program": "french",
+    "week": 13,
+    "word": "acheter",
+    "ipa": "/aʃte/",
+    "pos": "v",
+    "meaning_vi": "mua",
+    "example": "J'achète une chemise."
+  },
+  {
+    "id": "french-v182",
+    "program": "french",
+    "week": 13,
+    "word": "vendre",
+    "ipa": "/vɑ̃dʁ/",
+    "pos": "v",
+    "meaning_vi": "bán",
+    "example": "Ce magasin vend des livres."
+  },
+  {
+    "id": "french-v183",
+    "program": "french",
+    "week": 13,
+    "word": "payer",
+    "ipa": "/peje/",
+    "pos": "v",
+    "meaning_vi": "trả tiền",
+    "example": "Je paie par carte."
+  },
+  {
+    "id": "french-v184",
+    "program": "french",
+    "week": 13,
+    "word": "coûter",
+    "ipa": "/kute/",
+    "pos": "v",
+    "meaning_vi": "có giá",
+    "example": "Ça coûte combien ?"
+  },
+  {
+    "id": "french-v185",
+    "program": "french",
+    "week": 13,
+    "word": "le prix",
+    "ipa": "/lə pʁi/",
+    "pos": "n.m",
+    "meaning_vi": "giá, giải thưởng",
+    "example": "Quel est le prix de ce sac ?"
+  },
+  {
+    "id": "french-v186",
+    "program": "french",
+    "week": 13,
+    "word": "l'argent",
+    "ipa": "/laʁʒɑ̃/",
+    "pos": "n.m",
+    "meaning_vi": "tiền",
+    "example": "Je n'ai pas assez d'argent."
+  },
+  {
+    "id": "french-v187",
+    "program": "french",
+    "week": 13,
+    "word": "cher, chère",
+    "ipa": "/ʃɛʁ/",
+    "pos": "adj",
+    "meaning_vi": "đắt",
+    "example": "Cette voiture est trop chère."
+  },
+  {
+    "id": "french-v188",
+    "program": "french",
+    "week": 13,
+    "word": "bon marché",
+    "ipa": "/bɔ̃ maʁʃe/",
+    "pos": "adj",
+    "meaning_vi": "rẻ",
+    "example": "Ces chaussures sont bon marché."
+  },
+  {
+    "id": "french-v189",
+    "program": "french",
+    "week": 13,
+    "word": "le magasin",
+    "ipa": "/lə maɡazɛ̃/",
+    "pos": "n.m",
+    "meaning_vi": "cửa hàng",
+    "example": "Le magasin ouvre à neuf heures."
+  },
+  {
+    "id": "french-v190",
+    "program": "french",
+    "week": 13,
+    "word": "le marché",
+    "ipa": "/lə maʁʃe/",
+    "pos": "n.m",
+    "meaning_vi": "chợ",
+    "example": "Elle va au marché le samedi."
+  },
+  {
+    "id": "french-v191",
+    "program": "french",
+    "week": 13,
+    "word": "la carte bancaire",
+    "ipa": "/la kaʁt bɑ̃kɛʁ/",
+    "pos": "n.f",
+    "meaning_vi": "thẻ ngân hàng",
+    "example": "Vous prenez la carte bancaire ?"
+  },
+  {
+    "id": "french-v192",
+    "program": "french",
+    "week": 13,
+    "word": "gratuit, gratuite",
+    "ipa": "/ɡʁatɥi, ɡʁatɥit/",
+    "pos": "adj",
+    "meaning_vi": "miễn phí",
+    "example": "L'entrée est gratuite."
+  },
+  {
+    "id": "french-v193",
+    "program": "french",
+    "week": 13,
+    "word": "combien",
+    "ipa": "/kɔ̃bjɛ̃/",
+    "pos": "adv",
+    "meaning_vi": "bao nhiêu",
+    "example": "C'est combien ?"
+  },
+  {
+    "id": "french-v194",
+    "program": "french",
+    "week": 13,
+    "word": "ouvert, ouverte",
+    "ipa": "/uvɛʁ, uvɛʁt/",
+    "pos": "adj",
+    "meaning_vi": "mở cửa",
+    "example": "La pharmacie est ouverte."
+  },
+  {
+    "id": "french-v195",
+    "program": "french",
+    "week": 13,
+    "word": "fermé, fermée",
+    "ipa": "/fɛʁme/",
+    "pos": "adj",
+    "meaning_vi": "đóng cửa",
+    "example": "Le musée est fermé le lundi."
+  },
+  {
+    "id": "french-v196",
+    "program": "french",
+    "week": 14,
+    "word": "le vêtement",
+    "ipa": "/lə vɛtmɑ̃/",
+    "pos": "n.m",
+    "meaning_vi": "quần áo",
+    "example": "J'achète des vêtements en ligne."
+  },
+  {
+    "id": "french-v197",
+    "program": "french",
+    "week": 14,
+    "word": "la chemise",
+    "ipa": "/la ʃ(ə)miz/",
+    "pos": "n.f",
+    "meaning_vi": "áo sơ mi",
+    "example": "Il porte une chemise blanche."
+  },
+  {
+    "id": "french-v198",
+    "program": "french",
+    "week": 14,
+    "word": "le pantalon",
+    "ipa": "/lə pɑ̃talɔ̃/",
+    "pos": "n.m",
+    "meaning_vi": "quần dài",
+    "example": "Ce pantalon est trop long."
+  },
+  {
+    "id": "french-v199",
+    "program": "french",
+    "week": 14,
+    "word": "la robe",
+    "ipa": "/la ʁɔb/",
+    "pos": "n.f",
+    "meaning_vi": "váy liền",
+    "example": "Ta robe est magnifique."
+  },
+  {
+    "id": "french-v200",
+    "program": "french",
+    "week": 14,
+    "word": "la jupe",
+    "ipa": "/la ʒyp/",
+    "pos": "n.f",
+    "meaning_vi": "chân váy",
+    "example": "Elle cherche une jupe noire."
+  },
+  {
+    "id": "french-v201",
+    "program": "french",
+    "week": 14,
+    "word": "les chaussures",
+    "ipa": "/le ʃosyʁ/",
+    "pos": "n.f.pl",
+    "meaning_vi": "giày",
+    "example": "Mes chaussures sont neuves."
+  },
+  {
+    "id": "french-v202",
+    "program": "french",
+    "week": 14,
+    "word": "le manteau",
+    "ipa": "/lə mɑ̃to/",
+    "pos": "n.m",
+    "meaning_vi": "áo khoác dài",
+    "example": "Mets ton manteau, il fait froid."
+  },
+  {
+    "id": "french-v203",
+    "program": "french",
+    "week": 14,
+    "word": "le chapeau",
+    "ipa": "/lə ʃapo/",
+    "pos": "n.m",
+    "meaning_vi": "mũ",
+    "example": "Il a un chapeau de soleil."
+  },
+  {
+    "id": "french-v204",
+    "program": "french",
+    "week": 14,
+    "word": "porter",
+    "ipa": "/pɔʁte/",
+    "pos": "v",
+    "meaning_vi": "mặc, mang",
+    "example": "Elle porte des lunettes."
+  },
+  {
+    "id": "french-v205",
+    "program": "french",
+    "week": 14,
+    "word": "blanc, blanche",
+    "ipa": "/blɑ̃, blɑ̃ʃ/",
+    "pos": "adj",
+    "meaning_vi": "màu trắng",
+    "example": "La maison est blanche."
+  },
+  {
+    "id": "french-v206",
+    "program": "french",
+    "week": 14,
+    "word": "noir, noire",
+    "ipa": "/nwaʁ/",
+    "pos": "adj",
+    "meaning_vi": "màu đen",
+    "example": "J'ai un chat noir."
+  },
+  {
+    "id": "french-v207",
+    "program": "french",
+    "week": 14,
+    "word": "rouge",
+    "ipa": "/ʁuʒ/",
+    "pos": "adj",
+    "meaning_vi": "màu đỏ",
+    "example": "Elle aime les roses rouges."
+  },
+  {
+    "id": "french-v208",
+    "program": "french",
+    "week": 14,
+    "word": "bleu, bleue",
+    "ipa": "/blø/",
+    "pos": "adj",
+    "meaning_vi": "màu xanh dương",
+    "example": "Le ciel est bleu."
+  },
+  {
+    "id": "french-v209",
+    "program": "french",
+    "week": 14,
+    "word": "vert, verte",
+    "ipa": "/vɛʁ, vɛʁt/",
+    "pos": "adj",
+    "meaning_vi": "màu xanh lá",
+    "example": "Je prends le pull vert."
+  },
+  {
+    "id": "french-v210",
+    "program": "french",
+    "week": 14,
+    "word": "la taille",
+    "ipa": "/la taj/",
+    "pos": "n.f",
+    "meaning_vi": "cỡ, chiều cao",
+    "example": "Quelle est votre taille ?"
+  },
+  {
+    "id": "french-v211",
+    "program": "french",
+    "week": 15,
+    "word": "grand, grande",
+    "ipa": "/ɡʁɑ̃, ɡʁɑ̃d/",
+    "pos": "adj",
+    "meaning_vi": "to, cao",
+    "example": "Mon frère est grand."
+  },
+  {
+    "id": "french-v212",
+    "program": "french",
+    "week": 15,
+    "word": "petit, petite",
+    "ipa": "/p(ə)ti, p(ə)tit/",
+    "pos": "adj",
+    "meaning_vi": "nhỏ, thấp",
+    "example": "J'habite dans un petit appartement."
+  },
+  {
+    "id": "french-v213",
+    "program": "french",
+    "week": 15,
+    "word": "beau, belle",
+    "ipa": "/bo, bɛl/",
+    "pos": "adj",
+    "meaning_vi": "đẹp",
+    "example": "Quelle belle photo !"
+  },
+  {
+    "id": "french-v214",
+    "program": "french",
+    "week": 15,
+    "word": "jeune",
+    "ipa": "/ʒœn/",
+    "pos": "adj",
+    "meaning_vi": "trẻ",
+    "example": "Notre professeur est jeune."
+  },
+  {
+    "id": "french-v215",
+    "program": "french",
+    "week": 15,
+    "word": "vieux, vieille",
+    "ipa": "/vjø, vjɛj/",
+    "pos": "adj",
+    "meaning_vi": "già, cũ",
+    "example": "C'est une vieille maison."
+  },
+  {
+    "id": "french-v216",
+    "program": "french",
+    "week": 15,
+    "word": "gentil, gentille",
+    "ipa": "/ʒɑ̃ti, ʒɑ̃tij/",
+    "pos": "adj",
+    "meaning_vi": "tốt bụng",
+    "example": "Vous êtes très gentil."
+  },
+  {
+    "id": "french-v217",
+    "program": "french",
+    "week": 15,
+    "word": "sympathique",
+    "ipa": "/sɛ̃patik/",
+    "pos": "adj",
+    "meaning_vi": "dễ mến",
+    "example": "Mes voisins sont sympathiques."
+  },
+  {
+    "id": "french-v218",
+    "program": "french",
+    "week": 15,
+    "word": "drôle",
+    "ipa": "/dʁol/",
+    "pos": "adj",
+    "meaning_vi": "hài hước",
+    "example": "Ce film est drôle."
+  },
+  {
+    "id": "french-v219",
+    "program": "french",
+    "week": 15,
+    "word": "timide",
+    "ipa": "/timid/",
+    "pos": "adj",
+    "meaning_vi": "nhút nhát",
+    "example": "Elle est un peu timide."
+  },
+  {
+    "id": "french-v220",
+    "program": "french",
+    "week": 15,
+    "word": "intelligent, intelligente",
+    "ipa": "/ɛ̃teliʒɑ̃, ɛ̃teliʒɑ̃t/",
+    "pos": "adj",
+    "meaning_vi": "thông minh",
+    "example": "Ta fille est intelligente."
+  },
+  {
+    "id": "french-v221",
+    "program": "french",
+    "week": 15,
+    "word": "les cheveux",
+    "ipa": "/le ʃ(ə)vø/",
+    "pos": "n.m.pl",
+    "meaning_vi": "tóc",
+    "example": "Elle a les cheveux longs."
+  },
+  {
+    "id": "french-v222",
+    "program": "french",
+    "week": 15,
+    "word": "les yeux",
+    "ipa": "/lezjø/",
+    "pos": "n.m.pl",
+    "meaning_vi": "đôi mắt",
+    "example": "Il a les yeux bleus."
+  },
+  {
+    "id": "french-v223",
+    "program": "french",
+    "week": 15,
+    "word": "blond, blonde",
+    "ipa": "/blɔ̃, blɔ̃d/",
+    "pos": "adj",
+    "meaning_vi": "tóc vàng",
+    "example": "Sa sœur est blonde."
+  },
+  {
+    "id": "french-v224",
+    "program": "french",
+    "week": 15,
+    "word": "brun, brune",
+    "ipa": "/bʁœ̃, bʁyn/",
+    "pos": "adj",
+    "meaning_vi": "tóc nâu sẫm",
+    "example": "Je suis brun."
+  },
+  {
+    "id": "french-v225",
+    "program": "french",
+    "week": 15,
+    "word": "mince",
+    "ipa": "/mɛ̃s/",
+    "pos": "adj",
+    "meaning_vi": "mảnh mai",
+    "example": "Il est grand et mince."
+  },
+  {
+    "id": "french-v226",
+    "program": "french",
+    "week": 16,
+    "word": "la maison",
+    "ipa": "/la mɛzɔ̃/",
+    "pos": "n.f",
+    "meaning_vi": "ngôi nhà",
+    "example": "Notre maison a un jardin."
+  },
+  {
+    "id": "french-v227",
+    "program": "french",
+    "week": 16,
+    "word": "l'appartement",
+    "ipa": "/lapaʁtəmɑ̃/",
+    "pos": "n.m",
+    "meaning_vi": "căn hộ",
+    "example": "L'appartement est au troisième étage."
+  },
+  {
+    "id": "french-v228",
+    "program": "french",
+    "week": 16,
+    "word": "la chambre",
+    "ipa": "/la ʃɑ̃bʁ/",
+    "pos": "n.f",
+    "meaning_vi": "phòng ngủ",
+    "example": "Ma chambre est petite mais claire."
+  },
+  {
+    "id": "french-v229",
+    "program": "french",
+    "week": 16,
+    "word": "la cuisine",
+    "ipa": "/la kɥizin/",
+    "pos": "n.f",
+    "meaning_vi": "nhà bếp, việc nấu ăn",
+    "example": "Papa est dans la cuisine."
+  },
+  {
+    "id": "french-v230",
+    "program": "french",
+    "week": 16,
+    "word": "la salle de bains",
+    "ipa": "/la sal də bɛ̃/",
+    "pos": "n.f",
+    "meaning_vi": "phòng tắm",
+    "example": "La salle de bains est à gauche."
+  },
+  {
+    "id": "french-v231",
+    "program": "french",
+    "week": 16,
+    "word": "le salon",
+    "ipa": "/lə salɔ̃/",
+    "pos": "n.m",
+    "meaning_vi": "phòng khách",
+    "example": "Nous regardons la télé dans le salon."
+  },
+  {
+    "id": "french-v232",
+    "program": "french",
+    "week": 16,
+    "word": "les toilettes",
+    "ipa": "/le twalɛt/",
+    "pos": "n.f.pl",
+    "meaning_vi": "nhà vệ sinh",
+    "example": "Où sont les toilettes ?"
+  },
+  {
+    "id": "french-v233",
+    "program": "french",
+    "week": 16,
+    "word": "l'étage",
+    "ipa": "/letaʒ/",
+    "pos": "n.m",
+    "meaning_vi": "tầng",
+    "example": "J'habite au deuxième étage."
+  },
+  {
+    "id": "french-v234",
+    "program": "french",
+    "week": 16,
+    "word": "l'ascenseur",
+    "ipa": "/lasɑ̃sœʁ/",
+    "pos": "n.m",
+    "meaning_vi": "thang máy",
+    "example": "L'ascenseur ne marche pas."
+  },
+  {
+    "id": "french-v235",
+    "program": "french",
+    "week": 16,
+    "word": "le loyer",
+    "ipa": "/lə lwaje/",
+    "pos": "n.m",
+    "meaning_vi": "tiền thuê nhà",
+    "example": "Le loyer est de six cents euros."
+  },
+  {
+    "id": "french-v236",
+    "program": "french",
+    "week": 16,
+    "word": "louer",
+    "ipa": "/lwe/",
+    "pos": "v",
+    "meaning_vi": "thuê, cho thuê",
+    "example": "Je veux louer un studio."
+  },
+  {
+    "id": "french-v237",
+    "program": "french",
+    "week": 16,
+    "word": "le jardin",
+    "ipa": "/lə ʒaʁdɛ̃/",
+    "pos": "n.m",
+    "meaning_vi": "khu vườn",
+    "example": "Il y a des arbres dans le jardin."
+  },
+  {
+    "id": "french-v238",
+    "program": "french",
+    "week": 16,
+    "word": "la porte",
+    "ipa": "/la pɔʁt/",
+    "pos": "n.f",
+    "meaning_vi": "cửa ra vào",
+    "example": "Fermez la porte, s'il vous plaît."
+  },
+  {
+    "id": "french-v239",
+    "program": "french",
+    "week": 16,
+    "word": "la fenêtre",
+    "ipa": "/la f(ə)nɛtʁ/",
+    "pos": "n.f",
+    "meaning_vi": "cửa sổ",
+    "example": "J'ouvre la fenêtre."
+  },
+  {
+    "id": "french-v240",
+    "program": "french",
+    "week": 16,
+    "word": "clair, claire",
+    "ipa": "/klɛʁ/",
+    "pos": "adj",
+    "meaning_vi": "sáng, rõ",
+    "example": "Le salon est très clair."
+  },
+  {
+    "id": "french-v241",
+    "program": "french",
+    "week": 17,
+    "word": "la table",
+    "ipa": "/la tabl/",
+    "pos": "n.f",
+    "meaning_vi": "cái bàn",
+    "example": "Les clés sont sur la table."
+  },
+  {
+    "id": "french-v242",
+    "program": "french",
+    "week": 17,
+    "word": "la chaise",
+    "ipa": "/la ʃɛz/",
+    "pos": "n.f",
+    "meaning_vi": "cái ghế",
+    "example": "Il y a quatre chaises."
+  },
+  {
+    "id": "french-v243",
+    "program": "french",
+    "week": 17,
+    "word": "le lit",
+    "ipa": "/lə li/",
+    "pos": "n.m",
+    "meaning_vi": "cái giường",
+    "example": "Le chat dort sur le lit."
+  },
+  {
+    "id": "french-v244",
+    "program": "french",
+    "week": 17,
+    "word": "le canapé",
+    "ipa": "/lə kanape/",
+    "pos": "n.m",
+    "meaning_vi": "ghế sofa",
+    "example": "Ce canapé est confortable."
+  },
+  {
+    "id": "french-v245",
+    "program": "french",
+    "week": 17,
+    "word": "l'armoire",
+    "ipa": "/laʁmwaʁ/",
+    "pos": "n.f",
+    "meaning_vi": "tủ quần áo",
+    "example": "Mes robes sont dans l'armoire."
+  },
+  {
+    "id": "french-v246",
+    "program": "french",
+    "week": 17,
+    "word": "la lampe",
+    "ipa": "/la lɑ̃p/",
+    "pos": "n.f",
+    "meaning_vi": "cái đèn",
+    "example": "La lampe est à côté du lit."
+  },
+  {
+    "id": "french-v247",
+    "program": "french",
+    "week": 17,
+    "word": "le réfrigérateur",
+    "ipa": "/lə ʁefʁiʒeʁatœʁ/",
+    "pos": "n.m",
+    "meaning_vi": "tủ lạnh",
+    "example": "Le lait est dans le réfrigérateur."
+  },
+  {
+    "id": "french-v248",
+    "program": "french",
+    "week": 17,
+    "word": "la clé",
+    "ipa": "/la kle/",
+    "pos": "n.f",
+    "meaning_vi": "chìa khóa",
+    "example": "J'ai perdu ma clé."
+  },
+  {
+    "id": "french-v249",
+    "program": "french",
+    "week": 17,
+    "word": "sur",
+    "ipa": "/syʁ/",
+    "pos": "prép",
+    "meaning_vi": "trên",
+    "example": "Le livre est sur la chaise."
+  },
+  {
+    "id": "french-v250",
+    "program": "french",
+    "week": 17,
+    "word": "sous",
+    "ipa": "/su/",
+    "pos": "prép",
+    "meaning_vi": "dưới",
+    "example": "Le chien est sous la table."
+  },
+  {
+    "id": "french-v251",
+    "program": "french",
+    "week": 17,
+    "word": "devant",
+    "ipa": "/d(ə)vɑ̃/",
+    "pos": "prép",
+    "meaning_vi": "phía trước",
+    "example": "Je t'attends devant le cinéma."
+  },
+  {
+    "id": "french-v252",
+    "program": "french",
+    "week": 17,
+    "word": "derrière",
+    "ipa": "/dɛʁjɛʁ/",
+    "pos": "prép",
+    "meaning_vi": "phía sau",
+    "example": "Le jardin est derrière la maison."
+  },
+  {
+    "id": "french-v253",
+    "program": "french",
+    "week": 17,
+    "word": "ranger",
+    "ipa": "/ʁɑ̃ʒe/",
+    "pos": "v",
+    "meaning_vi": "dọn dẹp, sắp xếp",
+    "example": "Range ta chambre !"
+  },
+  {
+    "id": "french-v254",
+    "program": "french",
+    "week": 17,
+    "word": "nettoyer",
+    "ipa": "/netwaje/",
+    "pos": "v",
+    "meaning_vi": "lau chùi",
+    "example": "Je nettoie la cuisine."
+  },
+  {
+    "id": "french-v255",
+    "program": "french",
+    "week": 17,
+    "word": "devoir",
+    "ipa": "/d(ə)vwaʁ/",
+    "pos": "v",
+    "meaning_vi": "phải",
+    "example": "Je dois partir maintenant."
+  },
+  {
+    "id": "french-v256",
+    "program": "french",
+    "week": 18,
+    "word": "la tête",
+    "ipa": "/la tɛt/",
+    "pos": "n.f",
+    "meaning_vi": "đầu",
+    "example": "J'ai mal à la tête."
+  },
+  {
+    "id": "french-v257",
+    "program": "french",
+    "week": 18,
+    "word": "la main",
+    "ipa": "/la mɛ̃/",
+    "pos": "n.f",
+    "meaning_vi": "bàn tay",
+    "example": "Lave-toi les mains."
+  },
+  {
+    "id": "french-v258",
+    "program": "french",
+    "week": 18,
+    "word": "le bras",
+    "ipa": "/lə bʁa/",
+    "pos": "n.m",
+    "meaning_vi": "cánh tay",
+    "example": "Il s'est cassé le bras."
+  },
+  {
+    "id": "french-v259",
+    "program": "french",
+    "week": 18,
+    "word": "la jambe",
+    "ipa": "/la ʒɑ̃b/",
+    "pos": "n.f",
+    "meaning_vi": "chân",
+    "example": "Elle a mal à la jambe."
+  },
+  {
+    "id": "french-v260",
+    "program": "french",
+    "week": 18,
+    "word": "le dos",
+    "ipa": "/lə do/",
+    "pos": "n.m",
+    "meaning_vi": "lưng",
+    "example": "J'ai mal au dos."
+  },
+  {
+    "id": "french-v261",
+    "program": "french",
+    "week": 18,
+    "word": "le ventre",
+    "ipa": "/lə vɑ̃tʁ/",
+    "pos": "n.m",
+    "meaning_vi": "bụng",
+    "example": "L'enfant a mal au ventre."
+  },
+  {
+    "id": "french-v262",
+    "program": "french",
+    "week": 18,
+    "word": "la gorge",
+    "ipa": "/la ɡɔʁʒ/",
+    "pos": "n.f",
+    "meaning_vi": "cổ họng",
+    "example": "J'ai mal à la gorge."
+  },
+  {
+    "id": "french-v263",
+    "program": "french",
+    "week": 18,
+    "word": "malade",
+    "ipa": "/malad/",
+    "pos": "adj",
+    "meaning_vi": "ốm",
+    "example": "Je suis malade aujourd'hui."
+  },
+  {
+    "id": "french-v264",
+    "program": "french",
+    "week": 18,
+    "word": "avoir mal à",
+    "ipa": "/avwaʁ mal a/",
+    "pos": "expr",
+    "meaning_vi": "bị đau ở",
+    "example": "Où avez-vous mal ?"
+  },
+  {
+    "id": "french-v265",
+    "program": "french",
+    "week": 18,
+    "word": "la fièvre",
+    "ipa": "/la fjɛvʁ/",
+    "pos": "n.f",
+    "meaning_vi": "cơn sốt",
+    "example": "Elle a de la fièvre."
+  },
+  {
+    "id": "french-v266",
+    "program": "french",
+    "week": 18,
+    "word": "le médicament",
+    "ipa": "/lə medikamɑ̃/",
+    "pos": "n.m",
+    "meaning_vi": "thuốc",
+    "example": "Prenez ce médicament le soir."
+  },
+  {
+    "id": "french-v267",
+    "program": "french",
+    "week": 18,
+    "word": "le rendez-vous",
+    "ipa": "/lə ʁɑ̃devu/",
+    "pos": "n.m",
+    "meaning_vi": "cuộc hẹn",
+    "example": "J'ai rendez-vous chez le médecin."
+  },
+  {
+    "id": "french-v268",
+    "program": "french",
+    "week": 18,
+    "word": "la santé",
+    "ipa": "/la sɑ̃te/",
+    "pos": "n.f",
+    "meaning_vi": "sức khỏe",
+    "example": "Le sport est bon pour la santé."
+  },
+  {
+    "id": "french-v269",
+    "program": "french",
+    "week": 18,
+    "word": "se reposer",
+    "ipa": "/sə ʁ(ə)poze/",
+    "pos": "v",
+    "meaning_vi": "nghỉ ngơi",
+    "example": "Vous devez vous reposer."
+  },
+  {
+    "id": "french-v270",
+    "program": "french",
+    "week": 18,
+    "word": "fatigué, fatiguée",
+    "ipa": "/fatiɡe/",
+    "pos": "adj",
+    "meaning_vi": "mệt",
+    "example": "Je suis très fatiguée ce soir."
+  },
+  {
+    "id": "french-v271",
+    "program": "french",
+    "week": 19,
+    "word": "faire",
+    "ipa": "/fɛʁ/",
+    "pos": "v",
+    "meaning_vi": "làm",
+    "example": "Qu'est-ce que tu fais ?"
+  },
+  {
+    "id": "french-v272",
+    "program": "french",
+    "week": 19,
+    "word": "vouloir",
+    "ipa": "/vulwaʁ/",
+    "pos": "v",
+    "meaning_vi": "muốn",
+    "example": "Je veux apprendre le français."
+  },
+  {
+    "id": "french-v273",
+    "program": "french",
+    "week": 19,
+    "word": "pouvoir",
+    "ipa": "/puvwaʁ/",
+    "pos": "v",
+    "meaning_vi": "có thể",
+    "example": "Vous pouvez m'aider ?"
+  },
+  {
+    "id": "french-v274",
+    "program": "french",
+    "week": 19,
+    "word": "savoir",
+    "ipa": "/savwaʁ/",
+    "pos": "v",
+    "meaning_vi": "biết",
+    "example": "Je ne sais pas."
+  },
+  {
+    "id": "french-v275",
+    "program": "french",
+    "week": 19,
+    "word": "voir",
+    "ipa": "/vwaʁ/",
+    "pos": "v",
+    "meaning_vi": "nhìn thấy, gặp",
+    "example": "Je vois mes amis le samedi."
+  },
+  {
+    "id": "french-v276",
+    "program": "french",
+    "week": 19,
+    "word": "mettre",
+    "ipa": "/mɛtʁ/",
+    "pos": "v",
+    "meaning_vi": "đặt, để, mặc",
+    "example": "Mets les verres sur la table."
+  },
+  {
+    "id": "french-v277",
+    "program": "french",
+    "week": 19,
+    "word": "partir",
+    "ipa": "/paʁtiʁ/",
+    "pos": "v",
+    "meaning_vi": "rời đi",
+    "example": "Le train part dans cinq minutes."
+  },
+  {
+    "id": "french-v278",
+    "program": "french",
+    "week": 19,
+    "word": "sortir",
+    "ipa": "/sɔʁtiʁ/",
+    "pos": "v",
+    "meaning_vi": "đi ra ngoài",
+    "example": "On sort ce soir ?"
+  },
+  {
+    "id": "french-v279",
+    "program": "french",
+    "week": 19,
+    "word": "dormir",
+    "ipa": "/dɔʁmiʁ/",
+    "pos": "v",
+    "meaning_vi": "ngủ",
+    "example": "Le bébé dort."
+  },
+  {
+    "id": "french-v280",
+    "program": "french",
+    "week": 19,
+    "word": "attendre",
+    "ipa": "/atɑ̃dʁ/",
+    "pos": "v",
+    "meaning_vi": "chờ",
+    "example": "J'attends le bus."
+  },
+  {
+    "id": "french-v281",
+    "program": "french",
+    "week": 19,
+    "word": "donner",
+    "ipa": "/dɔne/",
+    "pos": "v",
+    "meaning_vi": "đưa, cho",
+    "example": "Donnez-moi votre numéro, s'il vous plaît."
+  },
+  {
+    "id": "french-v282",
+    "program": "french",
+    "week": 19,
+    "word": "trouver",
+    "ipa": "/tʁuve/",
+    "pos": "v",
+    "meaning_vi": "tìm thấy, thấy rằng",
+    "example": "Je ne trouve pas mon sac."
+  },
+  {
+    "id": "french-v283",
+    "program": "french",
+    "week": 19,
+    "word": "finir",
+    "ipa": "/finiʁ/",
+    "pos": "v",
+    "meaning_vi": "kết thúc, làm xong",
+    "example": "Je finis à dix-huit heures."
+  },
+  {
+    "id": "french-v284",
+    "program": "french",
+    "week": 19,
+    "word": "choisir",
+    "ipa": "/ʃwaziʁ/",
+    "pos": "v",
+    "meaning_vi": "chọn",
+    "example": "Choisissez la bonne réponse."
+  },
+  {
+    "id": "french-v285",
+    "program": "french",
+    "week": 19,
+    "word": "commencer",
+    "ipa": "/kɔmɑ̃se/",
+    "pos": "v",
+    "meaning_vi": "bắt đầu",
+    "example": "Le film commence à vingt heures."
+  },
+  {
+    "id": "french-v286",
+    "program": "french",
+    "week": 20,
+    "word": "apprendre",
+    "ipa": "/apʁɑ̃dʁ/",
+    "pos": "v",
+    "meaning_vi": "học",
+    "example": "J'apprends dix mots par jour."
+  },
+  {
+    "id": "french-v287",
+    "program": "french",
+    "week": 20,
+    "word": "lire",
+    "ipa": "/liʁ/",
+    "pos": "v",
+    "meaning_vi": "đọc",
+    "example": "Elle lit un roman."
+  },
+  {
+    "id": "french-v288",
+    "program": "french",
+    "week": 20,
+    "word": "écrire",
+    "ipa": "/ekʁiʁ/",
+    "pos": "v",
+    "meaning_vi": "viết",
+    "example": "Écrivez votre nom ici."
+  },
+  {
+    "id": "french-v289",
+    "program": "french",
+    "week": 20,
+    "word": "écouter",
+    "ipa": "/ekute/",
+    "pos": "v",
+    "meaning_vi": "nghe",
+    "example": "Écoutez et répétez."
+  },
+  {
+    "id": "french-v290",
+    "program": "french",
+    "week": 20,
+    "word": "le cours",
+    "ipa": "/lə kuʁ/",
+    "pos": "n.m",
+    "meaning_vi": "buổi học, khóa học",
+    "example": "Le cours de français est intéressant."
+  },
+  {
+    "id": "french-v291",
+    "program": "french",
+    "week": 20,
+    "word": "l'examen",
+    "ipa": "/lɛɡzamɛ̃/",
+    "pos": "n.m",
+    "meaning_vi": "kỳ thi",
+    "example": "L'examen est en juin."
+  },
+  {
+    "id": "french-v292",
+    "program": "french",
+    "week": 20,
+    "word": "l'université",
+    "ipa": "/lynivɛʁsite/",
+    "pos": "n.f",
+    "meaning_vi": "trường đại học",
+    "example": "Il étudie à l'université."
+  },
+  {
+    "id": "french-v293",
+    "program": "french",
+    "week": 20,
+    "word": "la bibliothèque",
+    "ipa": "/la biblijɔtɛk/",
+    "pos": "n.f",
+    "meaning_vi": "thư viện",
+    "example": "Je travaille à la bibliothèque."
+  },
+  {
+    "id": "french-v294",
+    "program": "french",
+    "week": 20,
+    "word": "les devoirs",
+    "ipa": "/le d(ə)vwaʁ/",
+    "pos": "n.m.pl",
+    "meaning_vi": "bài tập về nhà",
+    "example": "Tu as fini tes devoirs ?"
+  },
+  {
+    "id": "french-v295",
+    "program": "french",
+    "week": 20,
+    "word": "le mot",
+    "ipa": "/lə mo/",
+    "pos": "n.m",
+    "meaning_vi": "từ",
+    "example": "Je ne connais pas ce mot."
+  },
+  {
+    "id": "french-v296",
+    "program": "french",
+    "week": 20,
+    "word": "la phrase",
+    "ipa": "/la fʁaz/",
+    "pos": "n.f",
+    "meaning_vi": "câu",
+    "example": "Lisez la phrase à voix haute."
+  },
+  {
+    "id": "french-v297",
+    "program": "french",
+    "week": 20,
+    "word": "la réponse",
+    "ipa": "/la ʁepɔ̃s/",
+    "pos": "n.f",
+    "meaning_vi": "câu trả lời",
+    "example": "C'est la bonne réponse."
+  },
+  {
+    "id": "french-v298",
+    "program": "french",
+    "week": 20,
+    "word": "facile",
+    "ipa": "/fasil/",
+    "pos": "adj",
+    "meaning_vi": "dễ",
+    "example": "Cet exercice est facile."
+  },
+  {
+    "id": "french-v299",
+    "program": "french",
+    "week": 20,
+    "word": "difficile",
+    "ipa": "/difisil/",
+    "pos": "adj",
+    "meaning_vi": "khó",
+    "example": "La prononciation est difficile."
+  },
+  {
+    "id": "french-v300",
+    "program": "french",
+    "week": 20,
+    "word": "réussir",
+    "ipa": "/ʁeysiʁ/",
+    "pos": "v",
+    "meaning_vi": "thành công, thi đỗ",
+    "example": "Elle a réussi son examen."
+  },
+  {
+    "id": "french-v301",
+    "program": "french",
+    "week": 21,
+    "word": "le bureau",
+    "ipa": "/lə byʁo/",
+    "pos": "n.m",
+    "meaning_vi": "văn phòng, bàn làm việc",
+    "example": "Il arrive au bureau à huit heures."
+  },
+  {
+    "id": "french-v302",
+    "program": "french",
+    "week": 21,
+    "word": "le collègue, la collègue",
+    "ipa": "/lə kɔlɛɡ, la kɔlɛɡ/",
+    "pos": "n",
+    "meaning_vi": "đồng nghiệp",
+    "example": "Je déjeune avec mes collègues."
+  },
+  {
+    "id": "french-v303",
+    "program": "french",
+    "week": 21,
+    "word": "la réunion",
+    "ipa": "/la ʁeynjɔ̃/",
+    "pos": "n.f",
+    "meaning_vi": "cuộc họp",
+    "example": "La réunion commence à dix heures."
+  },
+  {
+    "id": "french-v304",
+    "program": "french",
+    "week": 21,
+    "word": "l'ordinateur",
+    "ipa": "/lɔʁdinatœʁ/",
+    "pos": "n.m",
+    "meaning_vi": "máy tính",
+    "example": "Mon ordinateur est en panne."
+  },
+  {
+    "id": "french-v305",
+    "program": "french",
+    "week": 21,
+    "word": "le dossier",
+    "ipa": "/lə dosje/",
+    "pos": "n.m",
+    "meaning_vi": "hồ sơ",
+    "example": "Le dossier est sur votre bureau."
+  },
+  {
+    "id": "french-v306",
+    "program": "french",
+    "week": 21,
+    "word": "le stage",
+    "ipa": "/lə staʒ/",
+    "pos": "n.m",
+    "meaning_vi": "kỳ thực tập",
+    "example": "Je cherche un stage à Paris."
+  },
+  {
+    "id": "french-v307",
+    "program": "french",
+    "week": 21,
+    "word": "l'équipe",
+    "ipa": "/lekip/",
+    "pos": "n.f",
+    "meaning_vi": "đội, nhóm",
+    "example": "Notre équipe est internationale."
+  },
+  {
+    "id": "french-v308",
+    "program": "french",
+    "week": 21,
+    "word": "le salaire",
+    "ipa": "/lə salɛʁ/",
+    "pos": "n.m",
+    "meaning_vi": "lương",
+    "example": "Le salaire est correct."
+  },
+  {
+    "id": "french-v309",
+    "program": "french",
+    "week": 21,
+    "word": "gagner",
+    "ipa": "/ɡaɲe/",
+    "pos": "v",
+    "meaning_vi": "kiếm (tiền), thắng",
+    "example": "Il gagne deux mille euros par mois."
+  },
+  {
+    "id": "french-v310",
+    "program": "french",
+    "week": 21,
+    "word": "envoyer",
+    "ipa": "/ɑ̃vwaje/",
+    "pos": "v",
+    "meaning_vi": "gửi",
+    "example": "J'envoie un message à ma directrice."
+  },
+  {
+    "id": "french-v311",
+    "program": "french",
+    "week": 21,
+    "word": "recevoir",
+    "ipa": "/ʁəs(ə)vwaʁ/",
+    "pos": "v",
+    "meaning_vi": "nhận",
+    "example": "Vous avez reçu mon message ?"
+  },
+  {
+    "id": "french-v312",
+    "program": "french",
+    "week": 21,
+    "word": "aider",
+    "ipa": "/ede/",
+    "pos": "v",
+    "meaning_vi": "giúp đỡ",
+    "example": "Je peux vous aider ?"
+  },
+  {
+    "id": "french-v313",
+    "program": "french",
+    "week": 21,
+    "word": "occupé, occupée",
+    "ipa": "/ɔkype/",
+    "pos": "adj",
+    "meaning_vi": "bận",
+    "example": "Je suis occupé ce matin."
+  },
+  {
+    "id": "french-v314",
+    "program": "french",
+    "week": 21,
+    "word": "libre",
+    "ipa": "/libʁ/",
+    "pos": "adj",
+    "meaning_vi": "rảnh, tự do",
+    "example": "Tu es libre samedi ?"
+  },
+  {
+    "id": "french-v315",
+    "program": "french",
+    "week": 21,
+    "word": "la pause",
+    "ipa": "/la poz/",
+    "pos": "n.f",
+    "meaning_vi": "giờ nghỉ",
+    "example": "On fait une pause ?"
+  },
+  {
+    "id": "french-v316",
+    "program": "french",
+    "week": 22,
+    "word": "voyager",
+    "ipa": "/vwajaʒe/",
+    "pos": "v",
+    "meaning_vi": "đi du lịch",
+    "example": "Nous voyageons en Europe."
+  },
+  {
+    "id": "french-v317",
+    "program": "french",
+    "week": 22,
+    "word": "visiter",
+    "ipa": "/vizite/",
+    "pos": "v",
+    "meaning_vi": "tham quan",
+    "example": "J'ai visité le Louvre."
+  },
+  {
+    "id": "french-v318",
+    "program": "french",
+    "week": 22,
+    "word": "réserver",
+    "ipa": "/ʁezɛʁve/",
+    "pos": "v",
+    "meaning_vi": "đặt trước",
+    "example": "Je voudrais réserver une chambre."
+  },
+  {
+    "id": "french-v319",
+    "program": "french",
+    "week": 22,
+    "word": "l'hôtel",
+    "ipa": "/lotɛl/",
+    "pos": "n.m",
+    "meaning_vi": "khách sạn",
+    "example": "L'hôtel est près de la plage."
+  },
+  {
+    "id": "french-v320",
+    "program": "french",
+    "week": 22,
+    "word": "le billet",
+    "ipa": "/lə bijɛ/",
+    "pos": "n.m",
+    "meaning_vi": "vé, tờ tiền",
+    "example": "J'ai acheté deux billets de train."
+  },
+  {
+    "id": "french-v321",
+    "program": "french",
+    "week": 22,
+    "word": "le passeport",
+    "ipa": "/lə paspɔʁ/",
+    "pos": "n.m",
+    "meaning_vi": "hộ chiếu",
+    "example": "Votre passeport, s'il vous plaît."
+  },
+  {
+    "id": "french-v322",
+    "program": "french",
+    "week": 22,
+    "word": "la valise",
+    "ipa": "/la valiz/",
+    "pos": "n.f",
+    "meaning_vi": "va li",
+    "example": "Ma valise est trop lourde."
+  },
+  {
+    "id": "french-v323",
+    "program": "french",
+    "week": 22,
+    "word": "l'aéroport",
+    "ipa": "/laeʁɔpɔʁ/",
+    "pos": "n.m",
+    "meaning_vi": "sân bay",
+    "example": "Je prends un taxi pour l'aéroport."
+  },
+  {
+    "id": "french-v324",
+    "program": "french",
+    "week": 22,
+    "word": "le séjour",
+    "ipa": "/lə seʒuʁ/",
+    "pos": "n.m",
+    "meaning_vi": "chuyến lưu trú",
+    "example": "Bon séjour à Lyon !"
+  },
+  {
+    "id": "french-v325",
+    "program": "french",
+    "week": 22,
+    "word": "le départ",
+    "ipa": "/lə depaʁ/",
+    "pos": "n.m",
+    "meaning_vi": "sự khởi hành",
+    "example": "Le départ est à sept heures."
+  },
+  {
+    "id": "french-v326",
+    "program": "french",
+    "week": 22,
+    "word": "l'arrivée",
+    "ipa": "/laʁive/",
+    "pos": "n.f",
+    "meaning_vi": "sự đến nơi",
+    "example": "L'arrivée est prévue à midi."
+  },
+  {
+    "id": "french-v327",
+    "program": "french",
+    "week": 22,
+    "word": "le plan",
+    "ipa": "/lə plɑ̃/",
+    "pos": "n.m",
+    "meaning_vi": "bản đồ (thành phố), kế hoạch",
+    "example": "Vous avez un plan de la ville ?"
+  },
+  {
+    "id": "french-v328",
+    "program": "french",
+    "week": 22,
+    "word": "le touriste, la touriste",
+    "ipa": "/lə tuʁist, la tuʁist/",
+    "pos": "n",
+    "meaning_vi": "khách du lịch",
+    "example": "Il y a beaucoup de touristes en été."
+  },
+  {
+    "id": "french-v329",
+    "program": "french",
+    "week": 22,
+    "word": "le souvenir",
+    "ipa": "/lə suv(ə)niʁ/",
+    "pos": "n.m",
+    "meaning_vi": "quà lưu niệm, kỷ niệm",
+    "example": "J'ai acheté des souvenirs."
+  },
+  {
+    "id": "french-v330",
+    "program": "french",
+    "week": 22,
+    "word": "perdre",
+    "ipa": "/pɛʁdʁ/",
+    "pos": "v",
+    "meaning_vi": "mất, thua",
+    "example": "J'ai perdu mon billet."
+  },
+  {
+    "id": "french-v331",
+    "program": "french",
+    "week": 23,
+    "word": "les vacances",
+    "ipa": "/le vakɑ̃s/",
+    "pos": "n.f.pl",
+    "meaning_vi": "kỳ nghỉ",
+    "example": "Bonnes vacances !"
+  },
+  {
+    "id": "french-v332",
+    "program": "french",
+    "week": 23,
+    "word": "la mer",
+    "ipa": "/la mɛʁ/",
+    "pos": "n.f",
+    "meaning_vi": "biển",
+    "example": "La mer est calme ce matin."
+  },
+  {
+    "id": "french-v333",
+    "program": "french",
+    "week": 23,
+    "word": "la plage",
+    "ipa": "/la plaʒ/",
+    "pos": "n.f",
+    "meaning_vi": "bãi biển",
+    "example": "Nous sommes allés à la plage."
+  },
+  {
+    "id": "french-v334",
+    "program": "french",
+    "week": 23,
+    "word": "la montagne",
+    "ipa": "/la mɔ̃taɲ/",
+    "pos": "n.f",
+    "meaning_vi": "núi",
+    "example": "En hiver, ils vont à la montagne."
+  },
+  {
+    "id": "french-v335",
+    "program": "french",
+    "week": 23,
+    "word": "la campagne",
+    "ipa": "/la kɑ̃paɲ/",
+    "pos": "n.f",
+    "meaning_vi": "nông thôn",
+    "example": "Mes grands-parents vivent à la campagne."
+  },
+  {
+    "id": "french-v336",
+    "program": "french",
+    "week": 23,
+    "word": "la forêt",
+    "ipa": "/la fɔʁɛ/",
+    "pos": "n.f",
+    "meaning_vi": "khu rừng",
+    "example": "On a marché dans la forêt."
+  },
+  {
+    "id": "french-v337",
+    "program": "french",
+    "week": 23,
+    "word": "le lac",
+    "ipa": "/lə lak/",
+    "pos": "n.m",
+    "meaning_vi": "hồ",
+    "example": "Le lac est au centre de la ville."
+  },
+  {
+    "id": "french-v338",
+    "program": "french",
+    "week": 23,
+    "word": "l'île",
+    "ipa": "/lil/",
+    "pos": "n.f",
+    "meaning_vi": "hòn đảo",
+    "example": "Phu Quoc est une belle île."
+  },
+  {
+    "id": "french-v339",
+    "program": "french",
+    "week": 23,
+    "word": "l'arbre",
+    "ipa": "/laʁbʁ/",
+    "pos": "n.m",
+    "meaning_vi": "cái cây",
+    "example": "Il lit sous un arbre."
+  },
+  {
+    "id": "french-v340",
+    "program": "french",
+    "week": 23,
+    "word": "la fleur",
+    "ipa": "/la flœʁ/",
+    "pos": "n.f",
+    "meaning_vi": "bông hoa",
+    "example": "J'offre des fleurs à ma mère."
+  },
+  {
+    "id": "french-v341",
+    "program": "french",
+    "week": 23,
+    "word": "rester",
+    "ipa": "/ʁɛste/",
+    "pos": "v",
+    "meaning_vi": "ở lại",
+    "example": "Je suis resté une semaine à Nice."
+  },
+  {
+    "id": "french-v342",
+    "program": "french",
+    "week": 23,
+    "word": "rentrer",
+    "ipa": "/ʁɑ̃tʁe/",
+    "pos": "v",
+    "meaning_vi": "trở về nhà",
+    "example": "Elle est rentrée hier soir."
+  },
+  {
+    "id": "french-v343",
+    "program": "french",
+    "week": 23,
+    "word": "arriver",
+    "ipa": "/aʁive/",
+    "pos": "v",
+    "meaning_vi": "đến nơi",
+    "example": "Nous sommes arrivés à minuit."
+  },
+  {
+    "id": "french-v344",
+    "program": "french",
+    "week": 23,
+    "word": "marcher",
+    "ipa": "/maʁʃe/",
+    "pos": "v",
+    "meaning_vi": "đi bộ, hoạt động (máy móc)",
+    "example": "J'aime marcher le long du lac."
+  },
+  {
+    "id": "french-v345",
+    "program": "french",
+    "week": 23,
+    "word": "calme",
+    "ipa": "/kalm/",
+    "pos": "adj",
+    "meaning_vi": "yên tĩnh",
+    "example": "C'est un village très calme."
+  },
+  {
+    "id": "french-v346",
+    "program": "french",
+    "week": 24,
+    "word": "le téléphone portable",
+    "ipa": "/lə telefɔn pɔʁtabl/",
+    "pos": "n.m",
+    "meaning_vi": "điện thoại di động",
+    "example": "J'ai oublié mon téléphone portable."
+  },
+  {
+    "id": "french-v347",
+    "program": "french",
+    "week": 24,
+    "word": "le message",
+    "ipa": "/lə mesaʒ/",
+    "pos": "n.m",
+    "meaning_vi": "tin nhắn",
+    "example": "Laissez un message après le bip."
+  },
+  {
+    "id": "french-v348",
+    "program": "french",
+    "week": 24,
+    "word": "le courriel",
+    "ipa": "/lə kuʁjɛl/",
+    "pos": "n.m",
+    "meaning_vi": "email",
+    "example": "Je réponds à vos courriels ce soir."
+  },
+  {
+    "id": "french-v349",
+    "program": "french",
+    "week": 24,
+    "word": "le site",
+    "ipa": "/lə sit/",
+    "pos": "n.m",
+    "meaning_vi": "trang web, địa điểm",
+    "example": "Regardez les horaires sur le site."
+  },
+  {
+    "id": "french-v350",
+    "program": "french",
+    "week": 24,
+    "word": "le mot de passe",
+    "ipa": "/lə mo də pas/",
+    "pos": "n.m",
+    "meaning_vi": "mật khẩu",
+    "example": "J'ai changé mon mot de passe."
+  },
+  {
+    "id": "french-v351",
+    "program": "french",
+    "week": 24,
+    "word": "l'écran",
+    "ipa": "/lekʁɑ̃/",
+    "pos": "n.m",
+    "meaning_vi": "màn hình",
+    "example": "L'écran est cassé."
+  },
+  {
+    "id": "french-v352",
+    "program": "french",
+    "week": 24,
+    "word": "la lettre",
+    "ipa": "/la lɛtʁ/",
+    "pos": "n.f",
+    "meaning_vi": "lá thư, chữ cái",
+    "example": "J'ai reçu une lettre de France."
+  },
+  {
+    "id": "french-v353",
+    "program": "french",
+    "week": 24,
+    "word": "appeler",
+    "ipa": "/aple/",
+    "pos": "v",
+    "meaning_vi": "gọi, gọi điện",
+    "example": "Je t'appelle demain."
+  },
+  {
+    "id": "french-v354",
+    "program": "french",
+    "week": 24,
+    "word": "répondre",
+    "ipa": "/ʁepɔ̃dʁ/",
+    "pos": "v",
+    "meaning_vi": "trả lời",
+    "example": "Il ne répond pas au téléphone."
+  },
+  {
+    "id": "french-v355",
+    "program": "french",
+    "week": 24,
+    "word": "télécharger",
+    "ipa": "/teleʃaʁʒe/",
+    "pos": "v",
+    "meaning_vi": "tải về",
+    "example": "J'ai téléchargé l'application."
+  },
+  {
+    "id": "french-v356",
+    "program": "french",
+    "week": 24,
+    "word": "partager",
+    "ipa": "/paʁtaʒe/",
+    "pos": "v",
+    "meaning_vi": "chia sẻ",
+    "example": "Elle partage ses photos avec nous."
+  },
+  {
+    "id": "french-v357",
+    "program": "french",
+    "week": 24,
+    "word": "regarder",
+    "ipa": "/ʁ(ə)ɡaʁde/",
+    "pos": "v",
+    "meaning_vi": "xem, nhìn",
+    "example": "Je viens de regarder un film."
+  },
+  {
+    "id": "french-v358",
+    "program": "french",
+    "week": 24,
+    "word": "les nouvelles",
+    "ipa": "/le nuvɛl/",
+    "pos": "n.f.pl",
+    "meaning_vi": "tin tức",
+    "example": "Tu as des nouvelles de Paul ?"
+  },
+  {
+    "id": "french-v359",
+    "program": "french",
+    "week": 24,
+    "word": "utile",
+    "ipa": "/ytil/",
+    "pos": "adj",
+    "meaning_vi": "hữu ích",
+    "example": "Ce site est très utile."
+  },
+  {
+    "id": "french-v360",
+    "program": "french",
+    "week": 24,
+    "word": "rapide",
+    "ipa": "/ʁapid/",
+    "pos": "adj",
+    "meaning_vi": "nhanh",
+    "example": "La connexion est rapide."
+  },
+  {
+    "id": "french-v361",
+    "program": "french",
+    "week": 25,
+    "word": "la fête",
+    "ipa": "/la fɛt/",
+    "pos": "n.f",
+    "meaning_vi": "bữa tiệc, ngày lễ",
+    "example": "On fait une fête samedi soir."
+  },
+  {
+    "id": "french-v362",
+    "program": "french",
+    "week": 25,
+    "word": "l'anniversaire",
+    "ipa": "/lanivɛʁsɛʁ/",
+    "pos": "n.m",
+    "meaning_vi": "sinh nhật",
+    "example": "Joyeux anniversaire !"
+  },
+  {
+    "id": "french-v363",
+    "program": "french",
+    "week": 25,
+    "word": "le cadeau",
+    "ipa": "/lə kado/",
+    "pos": "n.m",
+    "meaning_vi": "món quà",
+    "example": "Merci pour le cadeau."
+  },
+  {
+    "id": "french-v364",
+    "program": "french",
+    "week": 25,
+    "word": "inviter",
+    "ipa": "/ɛ̃vite/",
+    "pos": "v",
+    "meaning_vi": "mời",
+    "example": "Je t'invite à mon anniversaire."
+  },
+  {
+    "id": "french-v365",
+    "program": "french",
+    "week": 25,
+    "word": "offrir",
+    "ipa": "/ɔfʁiʁ/",
+    "pos": "v",
+    "meaning_vi": "tặng",
+    "example": "Il offre un livre à sa sœur."
+  },
+  {
+    "id": "french-v366",
+    "program": "french",
+    "week": 25,
+    "word": "le gâteau",
+    "ipa": "/lə ɡato/",
+    "pos": "n.m",
+    "meaning_vi": "bánh ngọt",
+    "example": "Le gâteau était délicieux."
+  },
+  {
+    "id": "french-v367",
+    "program": "french",
+    "week": 25,
+    "word": "heureux, heureuse",
+    "ipa": "/øʁø, øʁøz/",
+    "pos": "adj",
+    "meaning_vi": "hạnh phúc",
+    "example": "Elle est heureuse à Paris."
+  },
+  {
+    "id": "french-v368",
+    "program": "french",
+    "week": 25,
+    "word": "triste",
+    "ipa": "/tʁist/",
+    "pos": "adj",
+    "meaning_vi": "buồn",
+    "example": "Pourquoi es-tu triste ?"
+  },
+  {
+    "id": "french-v369",
+    "program": "french",
+    "week": 25,
+    "word": "content, contente",
+    "ipa": "/kɔ̃tɑ̃, kɔ̃tɑ̃t/",
+    "pos": "adj",
+    "meaning_vi": "vui, hài lòng",
+    "example": "Je suis contente de te voir."
+  },
+  {
+    "id": "french-v370",
+    "program": "french",
+    "week": 25,
+    "word": "en colère",
+    "ipa": "/ɑ̃ kɔlɛʁ/",
+    "pos": "expr",
+    "meaning_vi": "tức giận",
+    "example": "Mon chef était en colère."
+  },
+  {
+    "id": "french-v371",
+    "program": "french",
+    "week": 25,
+    "word": "avoir peur",
+    "ipa": "/avwaʁ pœʁ/",
+    "pos": "expr",
+    "meaning_vi": "sợ",
+    "example": "J'ai peur des chiens."
+  },
+  {
+    "id": "french-v372",
+    "program": "french",
+    "week": 25,
+    "word": "rire",
+    "ipa": "/ʁiʁ/",
+    "pos": "v",
+    "meaning_vi": "cười",
+    "example": "Cette histoire me fait rire."
+  },
+  {
+    "id": "french-v373",
+    "program": "french",
+    "week": 25,
+    "word": "pleurer",
+    "ipa": "/plœʁe/",
+    "pos": "v",
+    "meaning_vi": "khóc",
+    "example": "Le bébé pleure."
+  },
+  {
+    "id": "french-v374",
+    "program": "french",
+    "week": 25,
+    "word": "félicitations",
+    "ipa": "/felisitasjɔ̃/",
+    "pos": "expr",
+    "meaning_vi": "chúc mừng",
+    "example": "Félicitations pour ton examen !"
+  },
+  {
+    "id": "french-v375",
+    "program": "french",
+    "week": 25,
+    "word": "la surprise",
+    "ipa": "/la syʁpʁiz/",
+    "pos": "n.f",
+    "meaning_vi": "điều bất ngờ",
+    "example": "Quelle bonne surprise !"
+  }
+]

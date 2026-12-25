@@ -2,7 +2,7 @@ import type { Track } from '../content/schema.ts';
 
 export type Role = 'learner' | 'admin';
 export type EnrollmentStatus = 'pending' | 'approved' | 'rejected' | 'revoked';
-export type CourseId = 'toeic' | 'ielts' | 'on-tap-11';
+export type CourseId = 'toeic' | 'ielts' | 'french' | 'on-tap-11';
 
 export interface Course {
   id: CourseId;

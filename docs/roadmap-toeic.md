@@ -1,12 +1,12 @@
 # Lộ trình TOEIC Listening & Reading – 12 tuần
 
-> File này được sinh tự động bởi `npm run generate:roadmap` từ `scripts/roadmap-specs.ts`. Không sửa tay.
+> File này được sinh tự động bởi `npm run generate:roadmap` từ `scripts/*-specs.ts`. Không sửa tay.
 
 Ba nhánh dùng chung khung tuần: A (dưới 400, mục tiêu 550), B (400–600, mục tiêu 750), C (trên 600, mục tiêu 850+). Các nhánh chỉ khác nhau ở độ khó và khối lượng bài.
 
 **Tài liệu:** Đề mẫu chính thức trên ets.org/toeic; sách luyện đề ETS bạn đang có (dùng cho bài thi thử).
 
-**Thời lượng:** 5 ngày học chính mỗi tuần, 120–180 phút/ngày. Thứ 7 là buổi hoạt động nhóm, có thể bỏ qua. Chủ nhật nghỉ. Thi thử full test vào Thứ 7 của tuần 4, 8, 12.
+**Thời lượng:** 5 ngày học chính mỗi tuần, 120–180 phút/ngày. Thứ 7 là buổi hoạt động nhóm, có thể bỏ qua nếu không có bài thi thử. Chủ nhật nghỉ. Thi thử vào Thứ 7 của tuần 4, 8, 12.
 
 Nhiệm vụ ghi *làm trên web* có nút **Làm ngay** trên trang Hôm nay: bấm vào là mở đúng phần luyện tập trong ngân hàng câu hỏi, làm đủ số câu (hoặc nộp bài mini test) thì nhiệm vụ tự được tích. Ngày thi thử mở đề thi thử trên web của tuần đó nếu có.
 

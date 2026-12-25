@@ -19,7 +19,7 @@ Kết luận áp dụng:
 - Bài test đầu vào chấm tự động ngay lập tức (giống Prep) và cho phép bỏ qua nếu đã có điểm thi thật.
 - Không tự host đề thi thử full test. Trang Điểm thi thử dẫn link tới nguồn chính thức (ETS, British Council), người học tự nhập điểm vào web.
 - Flashcard dùng 4 mức chấm Again / Hard / Good / Easy giống Anki.
-- Bảng xếp hạng xếp theo streak và % hoàn thành giống Duolingo, nhưng chỉ so sánh giữa những người cùng khóa, tách riêng TOEIC và IELTS.
+- Bảng xếp hạng xếp theo streak và % hoàn thành giống Duolingo, nhưng chỉ so sánh giữa những người cùng khóa, tách riêng TOEIC, IELTS và tiếng Pháp.
 
 ## 2. Stack
 
@@ -40,7 +40,7 @@ Kết luận áp dụng:
 3. Bấm "Đăng ký khóa này". Yêu cầu ở trạng thái chờ duyệt cho tới khi admin duyệt.
 4. Admin duyệt (có thể gán luôn nhánh A/B/C và ngày bắt đầu). Người học thấy nút "Vào học".
 5. Khóa TOEIC/IELTS chưa có nhánh: nhập điểm thi thật hoặc làm bài test đầu vào (Listening đọc bằng TTS). Hệ thống xếp nhánh theo `scoring.json`, ngày bắt đầu là thứ Hai gần nhất.
-6. Hằng ngày vào trang Hôm nay, tick nhiệm vụ đã làm; ôn flashcard; nhập điểm thi thử ở tuần 4, 8, 12.
+6. Hằng ngày vào trang Hôm nay, tick nhiệm vụ đã làm; ôn flashcard; nhập điểm thi thử ở các tuần có đề (TOEIC: 4, 8, 12; IELTS: gần như mọi tuần từ tuần 8; tiếng Pháp: 13 và 26).
 7. Khóa Ôn tập 11: luyện từng chủ đề (chấm ngay, xem lời giải), thi thử có bấm giờ, ôn lại câu sai và câu đã đánh dấu.
 8. Admin xem tiến độ từng người: % hoàn thành, streak, tiến độ theo tuần, kết quả test, điểm thi thử, flashcard, kết quả Ôn tập 11 theo môn.
 
@@ -50,7 +50,9 @@ Kết luận áp dụng:
 
 - **Khóa học** (`/khoa-hoc`): thẻ từng khóa, trạng thái đăng ký, nút vào học hoặc xem trước.
 - **Đăng nhập / Đăng ký / Đổi mật khẩu** (`/dang-nhap`, `/dang-ky`, `/doi-mat-khau`).
-- **TOEIC, IELTS** (`/c/toeic/...`, `/c/ielts/...`): Hôm nay, Lộ trình 12 tuần, Bài test, Flashcard, Điểm thi thử (biểu đồ + link đề chính thức), Xếp hạng trong khóa.
+- **TOEIC, IELTS** (`/c/toeic/...`, `/c/ielts/...`): Hôm nay, Lộ trình (TOEIC 12 tuần, IELTS 26 tuần), Bài test, Flashcard, Điểm thi thử (biểu đồ + link đề chính thức), Xếp hạng trong khóa.
+- **Tiếng Pháp** (`/c/french/...`): Hôm nay, Lộ trình (26 tuần, kèm danh sách sách trong `content/books/french.json`), Tiến bộ, Flashcard, Điểm thi thử (DELF, thang 100), Xếp hạng. Chỉ có một nhánh, lưu là nhánh A; không có bài test đầu vào và ngân hàng câu hỏi. Nhiệm vụ có thể kèm link ra trang luyện miễn phí (trường `link`).
+- **Tuần và chủ đề của IELTS:** mỗi chủ đề kéo dài 2 tuần lộ trình. Trường `unit` trong file tuần cho biết chủ đề (1–12); flashcard, đề Writing và bộ Speaking đánh số theo chủ đề này. Tuần `light` là tuần nghỉ hoặc tuần thi, không cần buổi nhóm.
 - **Xem trước** (`/xem-truoc/:program/...`): lộ trình và bài test, không lưu kết quả.
 - **Làm ngay** (`/c/:program/luyen/nv/:taskId`): nhiệm vụ lộ trình có trường `practice` (khai báo trong `scripts/roadmap-specs.ts`) hiện nút Làm ngay trên trang Hôm nay và Lộ trình. Có 3 loại:
   - `practice`: làm `count` câu có một trong các `tags`, tag hẹp của tuần trước rồi đến tag rộng (Part, kỹ năng); câu chưa thuộc lên trước. Làm đủ số câu thì nhiệm vụ tự được tích.
@@ -58,7 +60,7 @@ Kết luận áp dụng:
   - `mock`: đề thi thử trên web của tuần đó (nếu có). Nộp bài thì nhiệm vụ thi thử của tuần tự được tích.
 
   Câu trả lời và bài thi mở từ nhiệm vụ lưu kèm `task_id`, nên tiến độ không mất khi tải lại trang hay đổi máy. Việc tích tự động do database làm (`task_progress.source = 'auto'`); học viên không tự ghi được dòng `auto`. `validate-content` kiểm tra mọi tag tồn tại và ngân hàng có đủ câu cho mỗi nhiệm vụ.
-- **Viết & Nói (chỉ IELTS)** (`/c/ielts/viet-noi`): đề Writing theo tuần (`content/prompts/ielts-writing.json`, 24 đề Task 1 và Task 2; biểu đồ Task 1 vẽ từ số liệu: đường, cột, tròn, bảng, quy trình, bản đồ), bộ câu hỏi Speaking (`content/prompts/ielts-speaking.json`, Part 1–3), bài của tôi, và chấm chéo.
+- **Viết & Nói (chỉ IELTS)** (`/c/ielts/viet-noi`): đề Writing theo chủ đề (`content/prompts/ielts-writing.json`, 24 đề Task 1 và Task 2; biểu đồ Task 1 vẽ từ số liệu: đường, cột, tròn, bảng, quy trình, bản đồ), bộ câu hỏi Speaking (`content/prompts/ielts-speaking.json`, Part 1–3), bài của tôi, và chấm chéo.
   - `viet/:promptId`: soạn bài có đồng hồ (chạy khi tab đang mở) và đếm từ theo đúng cách database đếm; bản nháp lưu trong trình duyệt.
   - `noi/:setId`: ghi âm từng câu bằng MediaRecorder (webm hoặc mp4 trên Safari); Part 2 có 1 phút chuẩn bị và tự dừng sau 2 phút; có thể nghe câu hỏi bằng giọng đọc của trình duyệt.
   - `bai/:id`: bài viết hoặc bản ghi (link ký 1 giờ), bật/tắt chia sẻ, nhận xét của bạn cùng khóa, và form chấm 4 tiêu chí IELTS (`src/content/rubrics.ts`) cho người chưa chấm.

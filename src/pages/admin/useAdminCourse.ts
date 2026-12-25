@@ -4,6 +4,7 @@ import type { CourseId } from '../../lib/types.ts';
 export const ADMIN_COURSES: { id: CourseId; label: string }[] = [
   { id: 'toeic', label: 'TOEIC' },
   { id: 'ielts', label: 'IELTS' },
+  { id: 'french', label: 'Tiếng Pháp' },
   { id: 'on-tap-11', label: 'Ôn tập 11' },
 ];
 

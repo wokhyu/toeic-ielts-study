@@ -1,7 +1,15 @@
 import { z } from 'zod';
 
-export const programSchema = z.enum(['toeic', 'ielts']);
+export const programSchema = z.enum(['toeic', 'ielts', 'french']);
 export type Program = z.infer<typeof programSchema>;
+
+/** Programs with a question bank, an entry test and three tracks; French has none of these. */
+export const testedPrograms = ['toeic', 'ielts'] as const;
+export type TestedProgram = (typeof testedPrograms)[number];
+
+/** Length of the longest roadmap. The database checks week numbers against the same limit. */
+export const MAX_WEEKS = 26;
+const weekNumber = z.number().int().min(1).max(MAX_WEEKS);
 
 export const trackSchema = z.enum(['A', 'B', 'C']);
 export type Track = z.infer<typeof trackSchema>;
@@ -9,7 +17,7 @@ export type Track = z.infer<typeof trackSchema>;
 export const voiceSchema = z.enum(['en-US', 'en-GB', 'en-AU']);
 
 export const placementQuestionSchema = z.object({
-  program: programSchema,
+  program: z.enum(testedPrograms),
   section: z.enum(['listening', 'reading']),
   part: z.string().min(1),
   id: z.string().regex(/^(toeic|ielts)-[lr]-\d{2}$/),
@@ -116,20 +124,32 @@ export const practiceLinkSchema = z.discriminatedUnion('kind', [
 ]);
 export type PracticeLink = z.infer<typeof practiceLinkSchema>;
 
+/** A free page on another site that a task uses. */
+export const taskResourceSchema = z.object({ label: z.string().min(1), url: z.url({ protocol: /^https$/ }) });
+export type TaskResource = z.infer<typeof taskResourceSchema>;
+
 export const taskSchema = z.object({
-  id: z.string().regex(/^(toeic|ielts)-w\d{1,2}d\d+t\d+$/),
+  id: z.string().regex(/^(toeic|ielts|french)-w\d{1,2}d\d+t\d+$/),
   skill: z.enum(ieltsSkills),
   track: z.enum(['A', 'B', 'C', 'all']),
   title: z.string().min(1),
   minutes: z.number().int().positive(),
   group_activity: z.boolean(),
   practice: practiceLinkSchema.optional(),
+  link: taskResourceSchema.optional(),
 });
 export type Task = z.infer<typeof taskSchema>;
 
 export const weekSchema = z.object({
   program: programSchema,
-  week: z.number().int().min(1).max(12),
+  week: weekNumber,
+  /**
+   * Content week for vocabulary, Writing prompts and Speaking sets, when it
+   * differs from `week`: an IELTS topic lasts two weeks. Read it with unitOf().
+   */
+  unit: weekNumber.optional(),
+  /** A rest or exam week: short days and no group session. */
+  light: z.boolean().optional(),
   phase: z.string().min(1),
   focus: z.record(z.string(), z.string()),
   days: z
@@ -145,9 +165,10 @@ export const weekSchema = z.object({
 export type Week = z.infer<typeof weekSchema>;
 
 export const vocabCardSchema = z.object({
-  id: z.string().regex(/^(toeic|ielts)-v\d{3}$/),
+  id: z.string().regex(/^(toeic|ielts|french)-v\d{3}$/),
   program: programSchema,
-  week: z.number().int().min(1).max(12),
+  /** Content week: see `unit` in weekSchema. */
+  week: weekNumber,
   word: z.string().min(1),
   ipa: z.string().min(1),
   pos: z.string().min(1),
@@ -157,6 +178,15 @@ export const vocabCardSchema = z.object({
 export type VocabCard = z.infer<typeof vocabCardSchema>;
 
 export const vocabDeckSchema = z.array(vocabCardSchema);
+
+export const bookSchema = z.object({
+  title: z.string().min(1),
+  publisher: z.string().min(1),
+  role: z.string().min(1),
+  use: z.string().min(1),
+});
+export type Book = z.infer<typeof bookSchema>;
+export const bookListSchema = z.array(bookSchema).min(1);
 
 /* ------------------------------------------------------------ IELTS Writing and Speaking prompts */
 

@@ -1,14 +1,36 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { ScoreTrend } from '../../components/charts/ScoreTrend.tsx';
 import { Button, Card, EmptyState, ErrorBox, Field, inputClass, Spinner } from '../../components/ui.tsx';
+import { roadmaps } from '../../content/index.ts';
+import type { Program } from '../../content/schema.ts';
 import { formatDateVN, todayVN } from '../../lib/dates.ts';
+import { weekRanges } from '../../lib/week-ranges.ts';
 import { ieltsOverall, targetScore } from '../../lib/scores.ts';
 import { db, errorMessage } from '../../lib/supabase.ts';
 import type { MockScore } from '../../lib/types.ts';
 import { unwrap, useAsync } from '../../lib/useAsync.ts';
 import { useRoadmap } from './context.ts';
 
-const SOURCES = {
+/** What one part of the test may score, and how the total is built. */
+const RULES: Record<Program, { valid(n: number): boolean; hint: string; total(parts: number[]): number }> = {
+  toeic: {
+    valid: (n) => n >= 5 && n <= 495,
+    hint: 'Mỗi phần TOEIC từ 5 đến 495.',
+    total: (parts) => parts.reduce((a, b) => a + b, 0),
+  },
+  ielts: {
+    valid: (n) => n >= 0 && n <= 9 && (n * 2) % 1 === 0,
+    hint: 'Mỗi band IELTS từ 0 đến 9, bước 0.5.',
+    total: ieltsOverall,
+  },
+  french: {
+    valid: (n) => n >= 0 && n <= 25 && (n * 2) % 1 === 0,
+    hint: 'Mỗi phần DELF từ 0 đến 25, bước 0.5. Phần chưa thi thì nhập 0.',
+    total: (parts) => parts.reduce((a, b) => a + b, 0),
+  },
+};
+
+const SOURCES: Record<Program, { label: string; url: string }> = {
   toeic: {
     label: 'Đề mẫu chính thức của ETS',
     url: 'https://www.ets.org/toeic/test-takers/sample-questions.html',
@@ -16,6 +38,10 @@ const SOURCES = {
   ielts: {
     label: 'Đề luyện miễn phí của British Council',
     url: 'https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic',
+  },
+  french: {
+    label: 'Đề mẫu DELF A1 của France Éducation international',
+    url: 'https://www.france-education-international.fr/diplome/delf-tout-public/niveau-a1/exemples-sujets',
   },
 };
 
@@ -33,24 +59,23 @@ export function ScoresPage() {
     program === 'toeic'
       ? (['listening', 'reading'] as const)
       : (['listening', 'reading', 'writing', 'speaking'] as const);
-  const [form, setForm] = useState<Record<string, string>>({ week: '4', taken_at: todayVN() });
+  const testWeeks = roadmaps[program].filter((w) => w.days.some((d) => d.mock_test)).map((w) => w.week);
+  const [form, setForm] = useState<Record<string, string>>({
+    week: String(testWeeks[0] ?? ''),
+    taken_at: todayVN(),
+  });
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setSaveError(null);
     const nums = fields.map((f) => Number((form[f] ?? '').replace(',', '.')));
-    const valid =
-      program === 'toeic'
-        ? nums.every((n) => Number.isFinite(n) && n >= 5 && n <= 495)
-        : nums.every((n) => Number.isFinite(n) && n >= 0 && n <= 9 && (n * 2) % 1 === 0);
-    if (!valid) {
-      setSaveError(
-        program === 'toeic' ? 'Mỗi phần TOEIC từ 5 đến 495.' : 'Mỗi band IELTS từ 0 đến 9, bước 0.5.',
-      );
+    const rules = RULES[program];
+    if (!nums.every((n) => Number.isFinite(n) && rules.valid(n))) {
+      setSaveError(rules.hint);
       return;
     }
-    const total = program === 'toeic' ? nums[0] + nums[1] : ieltsOverall(nums);
+    const total = rules.total(nums);
     const row = Object.fromEntries(fields.map((f, i) => [f, nums[i]]));
     const { error: err } = await db()
       .from('mock_scores')
@@ -80,7 +105,7 @@ export function ScoresPage() {
     <div className="space-y-4">
       <Card>
         <p className="text-sm">
-          Làm đề full test vào Thứ 7 tuần 4, 8, 12 rồi nhập điểm ở đây. Nguồn đề:{' '}
+          Làm đề thi thử vào Thứ 7 các tuần {weekRanges(testWeeks)} rồi nhập điểm ở đây. Nguồn đề:{' '}
           <a
             className="text-brand-ink underline"
             href={SOURCES[program].url}
@@ -100,9 +125,9 @@ export function ScoresPage() {
                 onChange={(e) => setForm({ ...form, week: e.target.value })}
               >
                 <option value="">Không theo tuần</option>
-                {Array.from({ length: 12 }, (_, i) => (
-                  <option key={i} value={i + 1}>
-                    Tuần {i + 1}
+                {roadmaps[program].map((w) => (
+                  <option key={w.week} value={w.week}>
+                    Tuần {w.week}
                   </option>
                 ))}
               </select>
@@ -143,7 +168,9 @@ export function ScoresPage() {
         <ErrorBox message={error} />
       ) : rows.length === 0 ? (
         <EmptyState title="Chưa có điểm thi thử nào" mood="thinking">
-          Làm đề thi thử trên web hoặc nhập điểm đề ngoài ở form phía trên. Biểu đồ tiến bộ sẽ hiện ở đây.
+          {program === 'french'
+            ? 'Nhập điểm đề mẫu DELF ở form phía trên. Biểu đồ tiến bộ sẽ hiện ở đây.'
+            : 'Làm đề thi thử trên web hoặc nhập điểm đề ngoài ở form phía trên. Biểu đồ tiến bộ sẽ hiện ở đây.'}
         </EmptyState>
       ) : (
         <>

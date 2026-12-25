@@ -1,0 +1,151 @@
+{
+  "program": "french",
+  "week": 26,
+  "phase": "Giai đoạn 3: Hoàn thiện A1",
+  "focus": {
+    "book": "Ôn lại 8 dossier",
+    "grammar": "Ôn chủ điểm còn sai nhiều nhất",
+    "vocab": "Ôn toàn bộ",
+    "goal": "Nói 2 phút về bản thân, gia đình và sở thích",
+    "sound": "Đọc to một đoạn hội thoại đã học",
+    "milestone": "MỐC 2: thi thử DELF A1 đủ 4 kỹ năng. Cần từ 50/100, mỗi phần từ 5/25."
+  },
+  "days": [
+    {
+      "day": 1,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w26d1t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn toàn bộ thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 15,
+          "group_activity": false
+        },
+        {
+          "id": "french-w26d1t2",
+          "skill": "reading",
+          "track": "all",
+          "title": "Cosmopolite 1, ôn Dossier 1 đến 4: đọc lại phần tóm tắt",
+          "minutes": 30,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w26d2t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w26d2t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, ôn Dossier 1 đến 4: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w26d3t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w26d3t2",
+          "skill": "listening",
+          "track": "all",
+          "title": "Cosmopolite 1, ôn Dossier 5 đến 8: nghe lại các hội thoại",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w26d4t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w26d4t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Cosmopolite 1, ôn Dossier 5 đến 8: làm hết bài tập, tự chấm bằng đáp án và ghi lỗi vào sổ",
+          "minutes": 25,
+          "group_activity": false
+        },
+        {
+          "id": "french-w26d4t3",
+          "skill": "speaking",
+          "track": "all",
+          "title": "Phát âm: đọc to một đoạn hội thoại đã học. Nói theo audio 5 lần, ghi âm lần cuối",
+          "minutes": 10,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "mock_test": false,
+      "tasks": [
+        {
+          "id": "french-w26d5t1",
+          "skill": "vocab",
+          "track": "all",
+          "title": "Ôn thẻ đến hạn trên Flashcard, đọc to từng từ",
+          "minutes": 10,
+          "group_activity": false
+        },
+        {
+          "id": "french-w26d5t2",
+          "skill": "grammar",
+          "track": "all",
+          "title": "Grammaire essentielle: làm lại bài của 2 chủ điểm sai nhiều nhất",
+          "minutes": 35,
+          "group_activity": false
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "mock_test": true,
+      "tasks": [
+        {
+          "id": "french-w26d6t1",
+          "skill": "mock",
+          "track": "all",
+          "title": "MỐC 2: thi thử DELF A1, đề mẫu 2: Nghe, Đọc, Viết, Nói (bấm giờ theo đề). Nhập điểm vào trang Điểm thi thử",
+          "minutes": 90,
+          "group_activity": false,
+          "link": {
+            "label": "Đề mẫu DELF A1 (France Éducation international)",
+            "url": "https://www.france-education-international.fr/diplome/delf-tout-public/niveau-a1/exemples-sujets"
+          }
+        }
+      ]
+    }
+  ]
+}

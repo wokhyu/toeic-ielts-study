@@ -59,6 +59,8 @@ export function ProgressPage({
   const { progress: p, fresh } = data;
   const t = p.totals;
   const roadmap = course !== 'on-tap-11';
+  // French has no question bank, so there are no answers to measure.
+  const hasBank = course !== 'french';
   const base = bankBase(course);
 
   const pick = (r: { n: number; correct: number; n_30d: number; correct_30d: number }) =>
@@ -124,20 +126,24 @@ export function ProgressPage({
           icon={<IconCalendar />}
           tone="butter"
         />
-        <StatTile
-          label={win === '30d' ? 'Độ chính xác 30 ngày' : 'Độ chính xác'}
-          value={answers > 0 ? `${percent(correct, answers)}%` : '—'}
-          note={`${correct}/${answers} câu đúng`}
-          icon={<IconTarget />}
-          tone="brand"
-        />
-        <StatTile
-          label="Thời gian mỗi câu"
-          value={formatDuration(t.median_time_ms)}
-          note="trung vị, khi luyện tập"
-          icon={<IconClock />}
-          tone="lilac"
-        />
+        {hasBank && (
+          <>
+            <StatTile
+              label={win === '30d' ? 'Độ chính xác 30 ngày' : 'Độ chính xác'}
+              value={answers > 0 ? `${percent(correct, answers)}%` : '—'}
+              note={`${correct}/${answers} câu đúng`}
+              icon={<IconTarget />}
+              tone="brand"
+            />
+            <StatTile
+              label="Thời gian mỗi câu"
+              value={formatDuration(t.median_time_ms)}
+              note="trung vị, khi luyện tập"
+              icon={<IconClock />}
+              tone="lilac"
+            />
+          </>
+        )}
       </div>
 
       {own && t.due_reviews > 0 && (
@@ -163,15 +169,17 @@ export function ProgressPage({
         <Heatmap data={p.heatmap} today={p.today} />
       </Card>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-ink-soft">Tính độ chính xác trong:</span>
-        <Chip active={win === '30d'} onClick={() => setWin('30d')}>
-          30 ngày qua
-        </Chip>
-        <Chip active={win === 'all'} onClick={() => setWin('all')}>
-          Từ trước tới nay
-        </Chip>
-      </div>
+      {hasBank && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-ink-soft">Tính độ chính xác trong:</span>
+          <Chip active={win === '30d'} onClick={() => setWin('30d')}>
+            30 ngày qua
+          </Chip>
+          <Chip active={win === 'all'} onClick={() => setWin('all')}>
+            Từ trước tới nay
+          </Chip>
+        </div>
+      )}
 
       {weak.length > 0 && (
         <Card>

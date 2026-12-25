@@ -15,7 +15,12 @@ import { db } from '../../lib/supabase.ts';
 import type { AdminUserRow, CourseId } from '../../lib/types.ts';
 import { unwrap, useAsync } from '../../lib/useAsync.ts';
 
-const COURSE_LABEL: Record<CourseId, string> = { toeic: 'TOEIC', ielts: 'IELTS', 'on-tap-11': 'Ôn tập 11' };
+const COURSE_LABEL: Record<CourseId, string> = {
+  toeic: 'TOEIC',
+  ielts: 'IELTS',
+  french: 'Tiếng Pháp',
+  'on-tap-11': 'Ôn tập 11',
+};
 
 /**
  * Detailed analysis of one learner for the admin: the learner's own progress

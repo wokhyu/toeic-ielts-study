@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Cosmopolite 1 (A1)",
+    "publisher": "Hachette FLE",
+    "role": "Giáo trình chính",
+    "use": "Lộ trình đi theo sách này: mỗi dossier học trong 3 tuần. Sách có trang luyện DELF cuối mỗi dossier, kèm tập lời thoại và đáp án nên tự học được. Mua thêm cuốn bài tập (cahier d’activités) nếu muốn làm nhiều hơn."
+  },
+  {
+    "title": "Grammaire essentielle du français A1",
+    "publisher": "Didier, bộ 100% FLE",
+    "role": "Ngữ pháp",
+    "use": "Dùng vào Thứ 6 hằng tuần. Mở mục lục, tìm chủ điểm ngữ pháp của tuần rồi học lý thuyết và làm bài."
+  },
+  {
+    "title": "Vocabulaire essentiel du français A1",
+    "publisher": "Didier, bộ 100% FLE",
+    "role": "Từ vựng, không bắt buộc",
+    "use": "Flashcard trên web đã có 375 từ. Dùng sách này khi muốn thêm từ và bài nghe theo chủ đề."
+  },
+  {
+    "title": "Vocabulaire en dialogues, niveau débutant",
+    "publisher": "CLE International",
+    "role": "Hội thoại, không bắt buộc",
+    "use": "Mỗi bài là một đoạn hội thoại theo tình huống, hợp để luyện nghe và nói theo."
+  },
+  {
+    "title": "Easy French Step-by-Step",
+    "publisher": "McGraw-Hill",
+    "role": "Giải thích bằng tiếng Anh, không bắt buộc",
+    "use": "Đọc khi phần ngữ pháp trong sách tiếng Pháp khó hiểu. Lời giải thích bằng tiếng Anh nên cũng là một bài đọc tiếng Anh."
+  },
+  {
+    "title": "Le Nouveau Taxi ! 1",
+    "publisher": "Hachette FLE",
+    "role": "Thay cho Cosmopolite 1",
+    "use": "Chỉ cần nếu bạn đã có sẵn cuốn này. Khi đó học theo chủ điểm của tuần thay vì theo số dossier."
+  }
+]

@@ -1,14 +1,16 @@
 {
   "program": "ielts",
   "week": 1,
-  "phase": "Giai đoạn 1: Nền tảng",
+  "phase": "Giai đoạn 1: Vá nền",
   "focus": {
     "listening": "Section 1: điền form và ghi chú",
     "reading": "Skimming, scanning và True/False/Not Given",
     "writing": "Task 1: biểu đồ đường (mở bài và overview)",
+    "writing_load": "3 đoạn, chưa cần cả bài",
     "speaking": "Part 1: bản thân và quê hương",
     "vocab": "Giáo dục",
-    "grammar": "Câu đơn, câu ghép, câu phức"
+    "grammar": "Câu đơn, câu ghép, câu phức",
+    "milestone": "Đo đầu vào: làm 1 đề đầy đủ, nhập điểm 4 kỹ năng."
   },
   "days": [
     {
@@ -183,7 +185,7 @@
           "id": "ielts-w1d2t4",
           "skill": "writing",
           "track": "B",
-          "title": "Viết bài hoàn chỉnh Task 1: biểu đồ đường (mở bài và overview), không giới hạn thời gian",
+          "title": "Viết 3 đoạn cho Task 1: biểu đồ đường (mở bài và overview), chưa cần cả bài",
           "minutes": 40,
           "group_activity": false,
           "practice": {
@@ -472,7 +474,7 @@
           "id": "ielts-w1d5t4",
           "skill": "mock",
           "track": "all",
-          "title": "Chữa mini test, ghi lỗi theo dạng câu hỏi",
+          "title": "Chữa bài test, ghi lỗi theo dạng câu hỏi",
           "minutes": 30,
           "group_activity": false
         },
@@ -499,23 +501,35 @@
     },
     {
       "day": 6,
-      "mock_test": false,
+      "mock_test": true,
       "tasks": [
         {
           "id": "ielts-w1d6t1",
           "skill": "speaking",
           "track": "all",
-          "title": "Mock Speaking nhóm: mỗi người thi Part 1–3 trong 12 phút, các bạn còn lại chấm",
-          "minutes": 60,
+          "title": "Mock Speaking với bạn trong nhóm: thi Part 1–3 trong 12 phút, chấm chéo",
+          "minutes": 15,
           "group_activity": true
         },
         {
           "id": "ielts-w1d6t2",
           "skill": "writing",
           "track": "all",
-          "title": "Ôn sổ lỗi Writing và từ vựng tuần, viết lại 3 câu hay nhất",
-          "minutes": 30,
+          "title": "Ôn sổ lỗi Writing và từ vựng tuần",
+          "minutes": 15,
           "group_activity": false
+        },
+        {
+          "id": "ielts-w1d6t3",
+          "skill": "mock",
+          "track": "all",
+          "title": "Đo đầu vào (nếu chưa làm trước khi bắt đầu): 1 đề mẫu đầy đủ, bấm giờ, audio chỉ nghe một lần. Nhập điểm vào trang Điểm thi thử",
+          "minutes": 150,
+          "group_activity": false,
+          "link": {
+            "label": "Đề mẫu trên ielts.org",
+            "url": "https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test"
+          }
         }
       ]
     }

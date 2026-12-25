@@ -3,7 +3,7 @@ import { IconArrowLeft, IconPencil } from '../../components/icons.tsx';
 import { buttonClass } from '../../components/styles.ts';
 import { Badge, Card, EmptyState } from '../../components/ui.tsx';
 import { roadmaps, speakingSets, writingPrompts } from '../../content/index.ts';
-import { findTask } from '../../lib/roadmap.ts';
+import { findTask, unitOf } from '../../lib/roadmap.ts';
 import { IELTS_BASE } from './data.ts';
 
 /** `viet-noi/nv/:taskId`: where a Writing, Speaking or review task's "Làm ngay" button lands. */
@@ -16,9 +16,10 @@ export function ProductiveTaskPage() {
   if (!found || (kind !== 'writing' && kind !== 'speaking' && kind !== 'review')) {
     return <EmptyState title="Không tìm thấy nhiệm vụ này" mood="thinking" />;
   }
+  const unit = unitOf(roadmaps.ielts, found.week);
   if (kind === 'review') return <Navigate to={`${IELTS_BASE}/viet-noi?tab=cham-cheo&${nv}`} replace />;
   if (kind === 'speaking') {
-    const set = speakingSets.find((s) => s.week === found.week);
+    const set = speakingSets.find((s) => s.week === unit);
     return set ? (
       <Navigate to={`${IELTS_BASE}/noi/${set.id}?${nv}`} replace />
     ) : (
@@ -26,7 +27,7 @@ export function ProductiveTaskPage() {
     );
   }
 
-  const prompts = writingPrompts.filter((p) => p.week === found.week);
+  const prompts = writingPrompts.filter((p) => p.week === unit);
   return (
     <div className="space-y-4">
       <Link

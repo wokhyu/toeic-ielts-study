@@ -19,6 +19,7 @@ import { percent } from '../../lib/streak.ts';
 import { db, errorMessage } from '../../lib/supabase.ts';
 import { useRoadmap, useTaskProgress } from './context.ts';
 import { TaskList } from './TaskList.tsx';
+import { WeekFocus } from './WeekFocus.tsx';
 import { TodaySuggestions } from './TodaySuggestions.tsx';
 import { useTaskLinks } from './useTaskLinks.ts';
 
@@ -31,7 +32,8 @@ export function TodayPage() {
   const links = useTaskLinks(program, !preview);
   const today = todayVN();
   const startDate = savedStart ?? (preview ? nextMonday(today) : null);
-  const pos = startDate ? positionOn(startDate, today) : null;
+  const totalWeeks = roadmaps[program].length;
+  const pos = startDate ? positionOn(startDate, today, totalWeeks) : null;
   const [week, setWeek] = useState(pos?.week ?? 1);
   const [day, setDay] = useState(pos && pos.status === 'in_progress' ? pos.day : 1);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -42,7 +44,8 @@ export function TodayPage() {
   const setStart = async (date: string) => {
     const { error: err } = await db()
       .from('enrollments')
-      .update({ start_date: date })
+      // French has no entry test to set the track, so starting the course does.
+      .update(program === 'french' ? { start_date: date, track: 'A' } : { start_date: date })
       .eq('course_id', program);
     if (err) setSaveError(errorMessage(err));
     await refresh();
@@ -59,7 +62,7 @@ export function TodayPage() {
           </Button>
         }
       >
-        Chọn ngày bắt đầu lộ trình 12 tuần, nên là một ngày thứ Hai.
+        Chọn ngày bắt đầu lộ trình {totalWeeks} tuần, nên là một ngày thứ Hai.
         {saveError && <ErrorBox message={saveError} />}
       </EmptyState>
     );
@@ -85,7 +88,7 @@ export function TodayPage() {
         <Card variant="hero" className="flex items-center gap-3">
           <Mascot mood="cheer" size={56} decorative />
           <p className="text-sm">
-            Bạn đã đi hết 12 tuần, giỏi quá! Xem lại các tuần bên dưới hoặc ở tab Lộ trình.
+            Bạn đã đi hết {totalWeeks} tuần, giỏi quá! Xem lại các tuần bên dưới hoặc ở tab Lộ trình.
           </p>
         </Card>
       )}
@@ -129,14 +132,7 @@ export function TodayPage() {
             </p>
           </div>
         </div>
-        <dl className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
-          {Object.entries(w.focus).map(([k, v]) => (
-            <div key={k}>
-              <dt className="inline font-medium capitalize text-ink-soft">{k}: </dt>
-              <dd className="inline text-ink-soft">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <WeekFocus focus={w.focus} className="mt-3" />
       </Card>
 
       <Card>
@@ -160,7 +156,13 @@ export function TodayPage() {
           />
         )}
         {day === 6 && (
-          <p className="mt-3 text-xs text-ink-muted">Thứ 7 là buổi học nhóm, có thể bỏ qua nếu bận.</p>
+          <p className="mt-3 text-xs text-ink-muted">
+            {w.days[5].mock_test
+              ? 'Thứ 7 tuần này có bài thi thử. Nếu bận, dời sang Chủ nhật, đừng bỏ.'
+              : program === 'french'
+                ? 'Thứ 7 là buổi nói và ôn tập, có thể bỏ qua nếu bận.'
+                : 'Thứ 7 là buổi học nhóm, có thể bỏ qua nếu bận.'}
+          </p>
         )}
         {error && <ErrorBox message={error} />}
       </Card>

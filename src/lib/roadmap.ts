@@ -1,19 +1,31 @@
-import type { Task, Track, Week } from '../content/schema.ts';
+import type { Program, Task, Track, Week } from '../content/schema.ts';
 import { daysBetween } from './dates.ts';
 import { bankBase } from './types.ts';
+import { weekRanges } from './week-ranges.ts';
 
 export interface StudyPosition {
-  week: number; // 1..12
+  week: number; // 1..number of weeks in the roadmap
   day: number; // 1..7, 7 = Sunday (rest)
   status: 'not_started' | 'in_progress' | 'finished';
 }
 
-/** Where the learner is in the 12-week plan, given the Monday they started. */
-export function positionOn(startDate: string, today: string): StudyPosition {
+/** Where the learner is in a roadmap of `totalWeeks` weeks, given the Monday they started. */
+export function positionOn(startDate: string, today: string, totalWeeks: number): StudyPosition {
   const diff = daysBetween(startDate, today);
   if (diff < 0) return { week: 1, day: 1, status: 'not_started' };
-  if (diff >= 12 * 7) return { week: 12, day: 7, status: 'finished' };
+  if (diff >= totalWeeks * 7) return { week: totalWeeks, day: 7, status: 'finished' };
   return { week: Math.floor(diff / 7) + 1, day: (diff % 7) + 1, status: 'in_progress' };
+}
+
+/** The content week (vocabulary, Writing prompts, Speaking set) of a roadmap week. */
+export function unitOf(weeks: Week[], week: number): number {
+  return weeks.find((w) => w.week === week)?.unit ?? week;
+}
+
+/** "Tuần 5" or "Tuần 3–4": the roadmap weeks that use one content week. */
+export function unitLabel(weeks: Week[], unit: number): string {
+  const used = weeks.filter((w) => (w.unit ?? w.week) === unit).map((w) => w.week);
+  return `Tuần ${weekRanges(used.length > 0 ? used : [unit])}`;
 }
 
 export function tasksFor(week: Week, day: number, track: Track): Task[] {
@@ -61,7 +73,7 @@ export function mockTaskFor(weeks: Week[], week: number): Task | undefined {
 }
 
 /** Where a task's "Làm ngay" button goes. */
-export function taskHref(program: 'toeic' | 'ielts', task: Task): string {
+export function taskHref(program: Program, task: Task): string {
   const kind = task.practice?.kind;
   if (kind === 'writing' || kind === 'speaking' || kind === 'review')
     return `/c/${program}/viet-noi/nv/${task.id}`;
