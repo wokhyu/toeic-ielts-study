@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { speak, speakScript, speechSupported, stopSpeaking } from '../lib/speech.ts';
-import { Button } from './ui.tsx';
+import { IconPlay, IconStop } from './icons.tsx';
+import { Button, selectClass } from './ui.tsx';
 
 const Unsupported = () => (
   <span className="text-xs text-ink-muted">Trình duyệt không hỗ trợ đọc. Hãy dùng Chrome hoặc Edge.</span>
@@ -11,7 +12,7 @@ export function SpeakButton({ text, lang, label = 'Nghe' }: { text: string; lang
   if (!speechSupported) return <Unsupported />;
   return (
     <Button variant="secondary" onClick={() => speak(text, lang)}>
-      ▶ {label}
+      <IconPlay size={16} /> {label}
     </Button>
   );
 }
@@ -72,28 +73,24 @@ export function ListenPlayer({
     <div className="flex flex-wrap items-center gap-2">
       {playing ? (
         <Button variant="secondary" onClick={stop}>
-          ■ Dừng
+          <IconStop size={16} /> Dừng
         </Button>
       ) : (
         <Button variant="secondary" onClick={play} disabled={left === 0}>
-          ▶ {plays > 0 && left === null ? 'Nghe lại' : 'Nghe'}
+          <IconPlay size={16} /> {plays > 0 && left === null ? 'Nghe lại' : 'Nghe'}
         </Button>
       )}
       {left === null ? (
-        <label className="flex items-center gap-1 text-xs text-ink-soft">
+        <label className="flex items-center gap-2 text-sm text-ink-soft">
           Tốc độ
-          <select
-            className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 text-ink"
-            value={rate}
-            onChange={(e) => setRate(Number(e.target.value))}
-          >
+          <select className={selectClass} value={rate} onChange={(e) => setRate(Number(e.target.value))}>
             <option value={0.8}>Chậm</option>
             <option value={0.95}>Vừa</option>
             <option value={1.05}>Như thi thật</option>
           </select>
         </label>
       ) : (
-        <span className="text-xs text-ink-soft">
+        <span className="text-sm text-ink-soft">
           {left > 0 ? `Còn ${left} lượt nghe` : 'Đã hết lượt nghe'}
         </span>
       )}

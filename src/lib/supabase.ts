@@ -19,7 +19,23 @@ export function db(): SupabaseClient {
 /** Base URL of the public bucket holding on-tap-11 formula images. */
 export const otMediaBase = url ? `${url.replace(/\/$/, '')}/storage/v1/object/public/ot-media/` : '/media/';
 
+/** Technical failures, said as what happened and what to do next. */
+const PLAIN_WORDS: [RegExp, string][] = [
+  [
+    /failed to fetch|networkerror|network request failed|load failed/i,
+    'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+  ],
+  [/\bjwt\b|not signed in|refresh token/i, 'Phiên đăng nhập đã hết hạn. Đăng nhập lại để học tiếp.'],
+  [/statement timeout/i, 'Máy chủ trả lời quá lâu. Đợi một lát rồi thử lại.'],
+  [
+    /not enrolled|row-level security|permission denied|admin only/i,
+    'Tài khoản của bạn chưa có quyền làm việc này.',
+  ],
+  [/admins cannot remove their own admin role/i, 'Bạn không tự bỏ quyền quản trị của mình được.'],
+  [/attempt not found/i, 'Không tìm thấy bài thi này.'],
+];
+
 export function errorMessage(e: unknown): string {
-  if (e && typeof e === 'object' && 'message' in e) return String((e as { message: unknown }).message);
-  return String(e);
+  const raw = e && typeof e === 'object' && 'message' in e ? String(e.message) : String(e);
+  return PLAIN_WORDS.find(([pattern]) => pattern.test(raw))?.[1] ?? raw;
 }

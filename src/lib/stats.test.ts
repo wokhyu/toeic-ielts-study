@@ -50,7 +50,7 @@ describe('formatDuration', () => {
     expect(formatDuration(45_000)).toBe('45 giây');
     expect(formatDuration(80_000)).toBe('1 phút 20 giây');
     expect(formatDuration(120_000)).toBe('2 phút');
-    expect(formatDuration(null)).toBe('—');
+    expect(formatDuration(null)).toBe('–');
   });
 });
 

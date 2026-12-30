@@ -9,6 +9,8 @@ export interface AuthState {
   courses: Course[];
   enrollments: Enrollment[];
   isAdmin: boolean;
+  /** Why the account could not be loaded; what was loaded before stays in place. */
+  error: string | null;
   enrollmentFor(course: CourseId): Enrollment | undefined;
   refresh(): Promise<void>;
   signOut(): Promise<void>;

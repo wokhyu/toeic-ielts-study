@@ -1,22 +1,39 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Mascot } from '../../components/art/Mascot.tsx';
 import { Confetti } from '../../components/effects.tsx';
-import { IconArrowLeft, IconUsers } from '../../components/icons.tsx';
-import { Badge, Button, Card, EmptyState, ErrorBox, InfoHint, Spinner } from '../../components/ui.tsx';
+import { useFeedback } from '../../components/feedback-context.ts';
+import { FocusHeader } from '../../components/FocusHeader.tsx';
+import { IconChevronDown } from '../../components/icons.tsx';
+import { buttonClass } from '../../components/styles.ts';
+import {
+  Badge,
+  Button,
+  Card,
+  checkClass,
+  EmptyState,
+  ErrorBox,
+  InfoHint,
+  inputClass,
+  PageSkeleton,
+  selectClass,
+} from '../../components/ui.tsx';
 import { BAND_GUIDE, SPEAKING_CRITERIA, writingCriteria, type Criterion } from '../../content/rubrics.ts';
+import type { WritingPrompt } from '../../content/schema.ts';
 import { useAuth } from '../../lib/auth-context.ts';
-import { formatDateVN } from '../../lib/dates.ts';
+import { formatDateVN, toDateVN } from '../../lib/dates.ts';
 import { clock, formatBand, ieltsRound } from '../../lib/ielts.ts';
 import { db, errorMessage } from '../../lib/supabase.ts';
 import { unwrap, useAsync } from '../../lib/useAsync.ts';
+import { useFocusWhen } from '../../lib/useFocusWhen.ts';
 import {
   IELTS_BASE,
   listSubmissions,
   loadReviews,
   promptTitle,
   speakingSet,
+  testPart,
   writingPrompt,
+  type PeerReview,
   type Submission,
 } from './data.ts';
 import { AiFeedback } from './AiFeedback.tsx';
@@ -28,7 +45,9 @@ export function SubmissionPage() {
   const [params] = useSearchParams();
   const reviewTask = params.get('nv');
   const { session } = useAuth();
+  const { toast } = useFeedback();
   const me = session?.user.id;
+  const [sent, setSent] = useState(0);
 
   const load = useCallback(async () => {
     const [submission, summary, reviews] = await Promise.all([
@@ -55,11 +74,19 @@ export function SubmissionPage() {
   }, [id]);
   const { data, loading, error, reload } = useAsync(load);
 
-  if (loading) return <Spinner />;
-  if (error) return <ErrorBox message={error} />;
+  // A refresh after sharing or reviewing keeps the page in place.
+  if (loading && data?.row.id !== id) return <PageSkeleton />;
+  if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) {
     return (
-      <EmptyState title="Không xem được bài này">
+      <EmptyState
+        title="Không xem được bài này"
+        action={
+          <Link to={`${IELTS_BASE}/viet-noi`} className={buttonClass('primary')}>
+            Về trang Viết & Nói
+          </Link>
+        }
+      >
         Bài không tồn tại, hoặc chủ bài chưa chia sẻ với bạn cùng khóa.
       </EmptyState>
     );
@@ -68,141 +95,223 @@ export function SubmissionPage() {
   const { row, author, reviews, urls } = data;
   const mine = row.user_id === me;
   const reviewed = reviews.some((r) => r.reviewer_id === me);
-  const peerOverall = reviews.length
-    ? ieltsRound(reviews.reduce((s, r) => s + Number(r.overall), 0) / reviews.length)
-    : null;
   const prompt = row.kind === 'writing' ? writingPrompt(row.prompt_id) : undefined;
-  const set = row.kind === 'speaking' ? speakingSet(row.prompt_id) : undefined;
   const criteria = row.kind === 'writing' ? writingCriteria(prompt?.task ?? 2) : SPEAKING_CRITERIA;
+  const canReview = !mine && row.shared && !reviewed;
 
   return (
-    <div className="space-y-4">
-      <Link
+    <>
+      <FocusHeader
         to={`${IELTS_BASE}/viet-noi?tab=${mine ? 'cua-toi' : 'cham-cheo'}`}
-        className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
-      >
-        <IconArrowLeft size={15} /> Viết & Nói
-      </Link>
-
-      <Card className="space-y-3">
-        <div className="flex flex-wrap items-start gap-2">
-          <div className="mr-auto">
-            <p className="text-xs text-ink-muted">
-              {mine ? 'Bài của bạn' : author} · {formatDateVN(row.created_at.slice(0, 10))}
-            </p>
-            <h1 className="text-lg font-semibold text-ink">{promptTitle(row.kind, row.prompt_id)}</h1>
-          </div>
-          {peerOverall !== null && (
-            <Badge color="blue">
-              <IconUsers size={12} /> band bạn chấm {formatBand(peerOverall)}
-            </Badge>
-          )}
-          {mine && <ShareToggle row={row} onChanged={reload} />}
+        back="Viết & Nói"
+        title={promptTitle(row.kind, row.prompt_id)}
+        note={`${testPart(row.kind, row.prompt_id)}, ${mine ? 'bài của bạn' : `bài của ${author}`}, nộp ngày ${formatDateVN(toDateVN(row.created_at))}`}
+      />
+      <div className="relative grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <Confetti fire={sent} />
+        <div className="space-y-4">
+          <Card className="space-y-4">
+            {prompt && <PromptDetails prompt={prompt} />}
+            {row.kind === 'writing' ? <Essay row={row} /> : <Recordings row={row} urls={urls} />}
+          </Card>
+          {mine && row.kind === 'writing' && <AiFeedback submissionId={row.id} task={prompt?.task ?? 2} />}
         </div>
 
-        {prompt && (
-          <details className="rounded-2xl bg-subtle p-3 text-sm">
-            <summary className="cursor-pointer font-medium text-ink">Đề bài</summary>
-            <p className="mt-2 whitespace-pre-line text-ink">{prompt.prompt}</p>
-            {prompt.visuals?.map((v, i) => (
-              <div key={i} className="mt-3">
-                <WritingVisual visual={v} />
-              </div>
-            ))}
-          </details>
-        )}
+        <div className="space-y-4">
+          {mine && <Sharing row={row} onChanged={reload} />}
+          {canReview && (
+            <ReviewForm
+              submissionId={row.id}
+              criteria={criteria}
+              taskId={reviewTask}
+              onDone={() => {
+                setSent((n) => n + 1);
+                toast(`Đã gửi nhận xét cho ${author}`);
+                reload();
+              }}
+            />
+          )}
+          <Reviews reviews={reviews} criteria={criteria} me={me} mine={mine} shared={row.shared} />
+        </div>
+      </div>
+    </>
+  );
+}
 
-        {row.kind === 'writing' ? (
-          <>
-            <p className="text-xs text-ink-muted">
-              {row.word_count} từ{row.seconds ? ` · viết trong ${clock(row.seconds)}` : ''}
-            </p>
-            <div className="rounded-2xl bg-surface p-4 leading-relaxed whitespace-pre-wrap text-ink ring-1 ring-line">
-              {row.text}
-            </div>
-          </>
-        ) : (
-          <ol className="space-y-3">
-            {row.audio.map((a, i) => (
-              <li key={a.path} className="space-y-1">
-                <p className="text-sm text-ink">
-                  <Badge>Part {a.part}</Badge> {a.part === 2 && set ? set.part2.cue : a.question}
-                </p>
-                {urls[i] ? (
-                  <audio controls preload="none" src={urls[i] ?? undefined} className="h-9 w-full max-w-md" />
-                ) : (
-                  <p className="text-xs text-ink-muted">Không tải được bản ghi.</p>
-                )}
-              </li>
-            ))}
-            {row.audio.length === 0 && <p className="text-sm text-ink-muted">Bài này chưa có bản ghi nào.</p>}
-          </ol>
-        )}
-      </Card>
+function PromptDetails({ prompt }: { prompt: WritingPrompt }) {
+  return (
+    <details className="group rounded-2xl bg-subtle text-sm">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
+        Đề bài
+        <IconChevronDown className="text-ink-muted transition group-open:rotate-180" />
+      </summary>
+      <div className="space-y-4 px-4 pb-4">
+        <p lang="en" className="whitespace-pre-line text-ink">
+          {prompt.prompt}
+        </p>
+        {prompt.visuals?.map((v, i) => (
+          <WritingVisual key={i} visual={v} />
+        ))}
+      </div>
+    </details>
+  );
+}
 
-      {mine && row.kind === 'writing' && <AiFeedback submissionId={row.id} task={prompt?.task ?? 2} />}
-
-      <section className="space-y-2">
-        <h2 className="font-semibold text-ink">Nhận xét của bạn cùng khóa ({reviews.length})</h2>
-        {reviews.length === 0 ? (
-          <p className="text-sm text-ink-muted">
-            {mine
-              ? row.shared
-                ? 'Chưa có ai chấm. Bài đang được chia sẻ nên bạn cùng khóa sẽ thấy trong mục Chấm chéo.'
-                : 'Bài chưa được chia sẻ nên chưa ai chấm được.'
-              : 'Chưa có ai chấm bài này.'}
-          </p>
-        ) : (
-          reviews.map((r) => (
-            <Card key={r.id} className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="font-medium text-ink">{r.reviewer_id === me ? 'Bạn' : r.reviewer}</span>
-                <span className="text-xs text-ink-muted">{formatDateVN(r.created_at.slice(0, 10))}</span>
-                <span className="ml-auto">
-                  <Badge color="blue">band {formatBand(r.overall)}</Badge>
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {criteria.map((c) => (
-                  <Badge key={c.code}>
-                    {c.code} {formatBand(r.scores[c.code])}
-                  </Badge>
-                ))}
-              </div>
-              <p className="text-sm whitespace-pre-wrap text-ink">{r.comment}</p>
-            </Card>
-          ))
-        )}
-      </section>
-
-      {!mine && row.shared && !reviewed && (
-        <ReviewForm submissionId={row.id} criteria={criteria} taskId={reviewTask} onDone={reload} />
-      )}
+function Essay({ row }: { row: Submission }) {
+  return (
+    <div>
+      <p lang="en" className="max-w-prose leading-relaxed whitespace-pre-wrap text-ink">
+        {row.text}
+      </p>
+      <p className="mt-4 text-xs text-ink-muted tabular-nums">
+        {row.word_count} từ{row.seconds ? `, viết trong ${clock(row.seconds)}` : ''}
+      </p>
     </div>
   );
 }
 
-function ShareToggle({ row, onChanged }: { row: Submission; onChanged(): void }) {
+function Recordings({ row, urls }: { row: Submission; urls: (string | null)[] }) {
+  const set = speakingSet(row.prompt_id);
+  if (row.audio.length === 0) {
+    return <p className="text-sm text-ink-soft">Bài này chưa có bản ghi nào.</p>;
+  }
+  return (
+    <ol className="space-y-5">
+      {row.audio.map((a, i) => {
+        const question = a.part === 2 && set ? set.part2.cue : a.question;
+        return (
+          <li key={a.path}>
+            <p className="flex items-start gap-2 text-sm text-ink">
+              <Badge>Part {a.part}</Badge>
+              <span lang="en">{question}</span>
+            </p>
+            {urls[i] ? (
+              <audio
+                controls
+                preload="none"
+                src={urls[i] ?? undefined}
+                aria-label={`Bản ghi: ${question}`}
+                className="mt-2 h-11 w-full max-w-md"
+              />
+            ) : (
+              <p className="mt-1 text-xs text-bad-ink">Không tải được bản ghi này.</p>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Sharing({ row, onChanged }: { row: Submission; onChanged(): void }) {
+  const { toast } = useFeedback();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const toggle = async () => {
+  const change = async (shared: boolean) => {
     setBusy(true);
-    const { error: err } = await db().from('submissions').update({ shared: !row.shared }).eq('id', row.id);
+    const { error } = await db().from('submissions').update({ shared }).eq('id', row.id);
     setBusy(false);
-    if (err) setError(errorMessage(err));
-    else onChanged();
+    if (error) {
+      toast(`Chưa lưu được. ${errorMessage(error)}`, { tone: 'error' });
+      return;
+    }
+    toast(shared ? 'Đã chia sẻ với bạn cùng khóa' : 'Đã tắt chia sẻ');
+    onChanged();
   };
   return (
-    <div className="text-right">
-      <Button size="sm" variant={row.shared ? 'ghost' : 'soft'} onClick={() => void toggle()} disabled={busy}>
-        {row.shared ? 'Đang chia sẻ · tắt' : 'Chia sẻ để được chấm chéo'}
-      </Button>
-      {error && <p className="text-xs text-bad-ink">{error}</p>}
-    </div>
+    <Card>
+      <label className="flex cursor-pointer items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          className={checkClass}
+          checked={row.shared}
+          disabled={busy}
+          onChange={(e) => void change(e.target.checked)}
+        />
+        <span>
+          <span className="font-medium text-ink">Chia sẻ để được chấm chéo</span>
+          <span className="mt-0.5 block text-ink-soft">
+            {row.shared
+              ? 'Bạn cùng khóa đang thấy bài này trong mục Chấm chéo.'
+              : 'Chỉ mình bạn xem được bài này.'}
+          </span>
+        </span>
+      </label>
+    </Card>
+  );
+}
+
+function Reviews({
+  reviews,
+  criteria,
+  me,
+  mine,
+  shared,
+}: {
+  reviews: PeerReview[];
+  criteria: Criterion[];
+  me: string | undefined;
+  mine: boolean;
+  shared: boolean;
+}) {
+  // The form goes away once it is sent; the review then stands under this heading.
+  const heading = useFocusWhen<HTMLHeadingElement>(reviews.some((r) => r.reviewer_id === me));
+  // With one review its own band says it all.
+  const overall =
+    reviews.length > 1
+      ? ieltsRound(reviews.reduce((s, r) => s + Number(r.overall), 0) / reviews.length)
+      : null;
+  return (
+    <Card>
+      <h2
+        ref={heading}
+        tabIndex={-1}
+        className="flex items-baseline justify-between gap-2 font-semibold text-ink focus:outline-none"
+      >
+        Bạn cùng khóa nhận xét
+        {overall !== null && (
+          <span className="shrink-0 text-sm font-normal text-ink-soft">
+            Trung bình <b className="text-lg text-ink tabular-nums">{formatBand(overall)}</b>
+          </span>
+        )}
+      </h2>
+      {reviews.length === 0 ? (
+        <p className="mt-1 text-sm text-ink-soft">
+          {!mine
+            ? 'Chưa có ai chấm bài này.'
+            : shared
+              ? 'Chưa có ai chấm. Rủ một bạn vào mục Chấm chéo nhé.'
+              : 'Bật chia sẻ ở trên để bạn cùng khóa chấm được.'}
+        </p>
+      ) : (
+        <ul className="mt-1 divide-y divide-line">
+          {reviews.map((r) => (
+            <li key={r.id} className="space-y-2 py-3 last:pb-0">
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="min-w-0">
+                  <span className="font-medium text-ink">{r.reviewer_id === me ? 'Bạn' : r.reviewer}</span>
+                  <span className="ml-2 text-xs text-ink-muted">{formatDateVN(toDateVN(r.created_at))}</span>
+                </span>
+                <Badge color="blue">Band {formatBand(r.overall)}</Badge>
+              </div>
+              <p className="text-sm whitespace-pre-wrap text-ink">{r.comment}</p>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-ink-soft">
+                {criteria.map((c) => (
+                  <div key={c.code} className="flex justify-between gap-2">
+                    <dt className="truncate">{c.name_vi}</dt>
+                    <dd className="font-medium text-ink tabular-nums">{formatBand(r.scores[c.code])}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 
 const BANDS = Array.from({ length: 17 }, (_, i) => 1 + i * 0.5);
+const MIN_COMMENT = 10;
 
 function ReviewForm({
   submissionId,
@@ -219,11 +328,8 @@ function ReviewForm({
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(0);
-  const complete = criteria.every((c) => scores[c.code] !== undefined) && comment.trim().length >= 10;
-  const preview = complete
-    ? ieltsRound(criteria.reduce((s, c) => s + scores[c.code], 0) / criteria.length)
-    : null;
+  const scored = criteria.filter((c) => scores[c.code] !== undefined).length;
+  const complete = scored === criteria.length && comment.trim().length >= MIN_COMMENT;
 
   const submit = async () => {
     setBusy(true);
@@ -232,45 +338,41 @@ function ReviewForm({
       .from('peer_reviews')
       .insert({ submission_id: submissionId, scores, comment: comment.trim(), task_id: taskId });
     setBusy(false);
-    if (err) {
-      setError(errorMessage(err));
-      return;
-    }
-    setSent((n) => n + 1);
-    onDone();
+    if (err) setError(errorMessage(err));
+    else onDone();
   };
 
   return (
-    <Card className="relative space-y-4">
-      <Confetti fire={sent} />
-      <div className="flex items-center gap-3">
-        <Mascot mood="thinking" size={48} decorative />
-        <div>
-          <h2 className="font-semibold text-ink">Chấm bài này</h2>
-          <p className="text-sm text-ink-soft">Chọn band cho từng tiêu chí, rồi viết nhận xét cụ thể.</p>
-        </div>
+    <Card>
+      <h2 className="flex items-center gap-2 font-semibold text-ink">
+        Chấm bài này
         <InfoHint label="thang band">
-          <ul className="space-y-1">
+          <span className="block space-y-1">
             {BAND_GUIDE.map((g) => (
-              <li key={g.band}>
+              <span key={g.band} className="block">
                 <b>Band {g.band}:</b> {g.text}
-              </li>
+              </span>
             ))}
-          </ul>
+          </span>
         </InfoHint>
-      </div>
-      <div className="grid gap-3 md:grid-cols-2">
+      </h2>
+      <div className="mt-2 divide-y divide-line">
         {criteria.map((c) => (
-          <label key={c.code} className="block space-y-1 rounded-2xl bg-subtle p-3">
-            <span className="block text-sm font-medium text-ink">{c.name}</span>
-            <span className="block text-xs text-ink-muted">{c.hint}</span>
+          <label key={c.code} className="flex items-start gap-3 py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-ink">{c.name_vi}</span>
+              <span lang="en" className="block text-xs text-ink-muted">
+                {c.name}
+              </span>
+              <span className="mt-1 block text-xs text-ink-soft">{c.hint}</span>
+            </span>
             <select
-              className="mt-1 w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-ink"
+              className={`${selectClass} w-24 shrink-0`}
               value={scores[c.code] ?? ''}
               onChange={(e) => setScores((s) => ({ ...s, [c.code]: Number(e.target.value) }))}
             >
               <option value="" disabled>
-                Chọn band
+                Band
               </option>
               {BANDS.map((b) => (
                 <option key={b} value={b}>
@@ -281,21 +383,38 @@ function ReviewForm({
           </label>
         ))}
       </div>
-      <label className="block space-y-1">
-        <span className="text-sm font-medium text-ink">Nhận xét</span>
+      <label className="mt-2 block">
+        <span className="mb-1 block text-sm font-medium text-ink">Nhận xét</span>
         <textarea
-          className="min-h-28 w-full rounded-2xl border border-line-strong bg-surface p-3 text-sm text-ink"
+          className={`${inputClass} min-h-28`}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           placeholder="Một điểm làm tốt, một điểm nên sửa, kèm ví dụ trong bài."
         />
       </label>
-      {error && <ErrorBox message={error} />}
-      <div className="flex flex-wrap items-center gap-3">
+      {error && (
+        <div className="mt-3">
+          <ErrorBox message={error} />
+        </div>
+      )}
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="text-sm text-ink-soft">
+          {complete ? (
+            <>
+              Band tổng{' '}
+              <b className="text-ink tabular-nums">
+                {formatBand(ieltsRound(criteria.reduce((s, c) => s + scores[c.code], 0) / criteria.length))}
+              </b>
+            </>
+          ) : scored < criteria.length ? (
+            `Đã chọn ${scored}/${criteria.length} band`
+          ) : (
+            'Viết thêm vài chữ nhận xét'
+          )}
+        </p>
         <Button onClick={() => void submit()} disabled={!complete || busy}>
-          Gửi nhận xét
+          {busy ? 'Đang gửi…' : 'Gửi nhận xét'}
         </Button>
-        {preview !== null && <span className="text-sm text-ink-soft">Band tổng: {formatBand(preview)}</span>}
       </div>
     </Card>
   );

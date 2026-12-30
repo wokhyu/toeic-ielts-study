@@ -1,14 +1,20 @@
 import { useCallback, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ScoreTrend } from '../../components/charts/ScoreTrend.tsx';
-import { Button, Card, EmptyState, ErrorBox, Field, inputClass, Spinner } from '../../components/ui.tsx';
+import { Dialog } from '../../components/Dialog.tsx';
+import { useFeedback } from '../../components/feedback-context.ts';
+import { IconExternal, IconPlus, IconTrash } from '../../components/icons.tsx';
+import { buttonClass, iconButtonClass } from '../../components/styles.ts';
+import { Button, Card, EmptyState, ErrorBox, Field, inputClass, PageSkeleton } from '../../components/ui.tsx';
 import { roadmaps } from '../../content/index.ts';
 import type { Program } from '../../content/schema.ts';
 import { formatDateVN, todayVN } from '../../lib/dates.ts';
-import { weekRanges } from '../../lib/week-ranges.ts';
+import { positionOn } from '../../lib/roadmap.ts';
 import { ieltsOverall, targetScore } from '../../lib/scores.ts';
 import { db, errorMessage } from '../../lib/supabase.ts';
 import type { MockScore } from '../../lib/types.ts';
 import { unwrap, useAsync } from '../../lib/useAsync.ts';
+import { weekRanges } from '../../lib/week-ranges.ts';
 import { useRoadmap } from './context.ts';
 
 /** What one part of the test may score, and how the total is built. */
@@ -45,9 +51,23 @@ const SOURCES: Record<Program, { label: string; url: string }> = {
   },
 };
 
+type Part = 'listening' | 'reading' | 'writing' | 'speaking';
+const PARTS: Record<Program, Part[]> = {
+  toeic: ['listening', 'reading'],
+  ielts: ['listening', 'reading', 'writing', 'speaking'],
+  french: ['listening', 'reading', 'writing', 'speaking'],
+};
+const PART_LABEL: Record<Part, string> = {
+  listening: 'Listening',
+  reading: 'Reading',
+  writing: 'Writing',
+  speaking: 'Speaking',
+};
+
 export function ScoresPage() {
   const { program, preview, track } = useRoadmap();
-  const target = targetScore(program, track);
+  const { toast } = useFeedback();
+  const [adding, setAdding] = useState(false);
   const load = useCallback(async () => {
     if (preview) return [] as MockScore[];
     return unwrap(
@@ -55,28 +75,219 @@ export function ScoresPage() {
     ) as MockScore[];
   }, [program, preview]);
   const { data, loading, error, reload } = useAsync(load);
-  const fields =
-    program === 'toeic'
-      ? (['listening', 'reading'] as const)
-      : (['listening', 'reading', 'writing', 'speaking'] as const);
+  const parts = PARTS[program];
   const testWeeks = roadmaps[program].filter((w) => w.days.some((d) => d.mock_test)).map((w) => w.week);
-  const [form, setForm] = useState<Record<string, string>>({
-    week: String(testWeeks[0] ?? ''),
-    taken_at: todayVN(),
-  });
-  const [saveError, setSaveError] = useState<string | null>(null);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setSaveError(null);
-    const nums = fields.map((f) => Number((form[f] ?? '').replace(',', '.')));
-    const rules = RULES[program];
-    if (!nums.every((n) => Number.isFinite(n) && rules.valid(n))) {
-      setSaveError(rules.hint);
+  if (loading && !data) return <PageSkeleton />;
+  if (error) return <ErrorBox message={error} onRetry={reload} />;
+  const rows = data ?? [];
+  const newestFirst = [...rows].reverse();
+
+  const remove = async (row: MockScore) => {
+    const { error: err } = await db().from('mock_scores').delete().eq('id', row.id);
+    if (err) {
+      toast(`Chưa xóa được. ${errorMessage(err)}`, { tone: 'error' });
       return;
     }
-    const total = rules.total(nums);
-    const row = Object.fromEntries(fields.map((f, i) => [f, nums[i]]));
+    reload();
+    toast(`Đã xóa điểm ngày ${formatDateVN(row.taken_at)}`, {
+      action: { label: 'Hoàn tác', onClick: () => void restore(row) },
+    });
+  };
+  const restore = async (row: MockScore) => {
+    const { error: err } = await db()
+      .from('mock_scores')
+      .insert({
+        course_id: row.course_id,
+        week: row.week,
+        taken_at: row.taken_at,
+        total: row.total,
+        ...Object.fromEntries(parts.map((p) => [p, row[p]])),
+      });
+    if (err) toast(`Chưa khôi phục được. ${errorMessage(err)}`, { tone: 'error' });
+    reload();
+  };
+
+  return (
+    <div className="space-y-4">
+      {rows.length === 0 ? (
+        <EmptyState
+          title="Chưa có điểm thi thử nào"
+          mood="thinking"
+          action={
+            !preview && (
+              <div className="flex flex-wrap justify-center gap-2">
+                {program !== 'french' && (
+                  <Link to={`/c/${program}/luyen/thi-thu`} className={buttonClass('primary')}>
+                    Thi thử trên web
+                  </Link>
+                )}
+                <Button
+                  variant={program === 'french' ? 'primary' : 'secondary'}
+                  onClick={() => setAdding(true)}
+                >
+                  Nhập điểm đề ngoài
+                </Button>
+              </div>
+            )
+          }
+        >
+          {program === 'french'
+            ? 'Làm một đề mẫu DELF rồi nhập điểm, biểu đồ tiến bộ sẽ hiện ở đây.'
+            : 'Thi thử trên web thì điểm tự lưu. Làm đề ở ngoài thì nhập điểm vào đây để vẽ biểu đồ tiến bộ.'}
+        </EmptyState>
+      ) : (
+        <>
+          <Card>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="font-semibold text-ink">Điểm qua từng lần thi</h2>
+              <Button size="sm" onClick={() => setAdding(true)}>
+                <IconPlus size={16} /> Nhập điểm
+              </Button>
+            </div>
+            <ScoreTrend program={program} rows={rows} target={targetScore(program, track)} />
+          </Card>
+          <Card className="overflow-hidden !p-0">
+            <table className="hidden w-full text-left text-sm sm:table">
+              <thead className="border-b border-line text-ink-muted">
+                <tr>
+                  <th className="py-3 pr-2 pl-5 font-medium">Ngày</th>
+                  <th className="px-2 font-medium">Tuần</th>
+                  {parts.map((p) => (
+                    <th key={p} className="px-2 text-right font-medium">
+                      {PART_LABEL[p]}
+                    </th>
+                  ))}
+                  <th className="px-2 text-right font-medium">Tổng</th>
+                  <th className="w-44">
+                    <span className="sr-only">Nguồn điểm</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line tabular-nums">
+                {newestFirst.map((r) => (
+                  <tr key={r.id}>
+                    <td className="py-2 pr-2 pl-5">{formatDateVN(r.taken_at)}</td>
+                    <td className="px-2">{r.week ?? '–'}</td>
+                    {parts.map((p) => (
+                      <td key={p} className="px-2 text-right">
+                        {r[p] ?? '–'}
+                      </td>
+                    ))}
+                    <td className="px-2 text-right text-base font-semibold text-ink">{r.total}</td>
+                    <td className="h-13 pr-3 text-right">
+                      <Source row={r} onRemove={() => void remove(r)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className="divide-y divide-line sm:hidden">
+              {newestFirst.map((r) => (
+                <li key={r.id} className="flex items-center gap-3 py-2.5 pr-2 pl-4">
+                  <span className="w-14 shrink-0 text-xl font-semibold text-ink tabular-nums">{r.total}</span>
+                  <span className="min-w-0 flex-1 text-sm">
+                    <span className="block text-ink">
+                      {formatDateVN(r.taken_at)}
+                      {r.week !== null && `, tuần ${r.week}`}
+                    </span>
+                    <span className="flex flex-wrap gap-x-3 text-xs text-ink-muted tabular-nums">
+                      {parts.map((p) => (
+                        <span key={p}>
+                          {PART_LABEL[p]} {r[p] ?? '–'}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                  <Source row={r} onRemove={() => void remove(r)} />
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </>
+      )}
+
+      <p className="px-1 text-sm text-ink-soft">
+        Lịch thi thử: Thứ 7 các tuần {weekRanges(testWeeks)}. Cần đề làm thêm thì có{' '}
+        <a
+          className="font-medium text-brand-ink underline underline-offset-2"
+          href={SOURCES[program].url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {SOURCES[program].label} <IconExternal size={13} className="inline align-[-1px]" />
+          <span className="sr-only"> (mở tab mới)</span>
+        </a>
+        .
+      </p>
+
+      <Dialog open={adding} onClose={() => setAdding(false)} title="Nhập điểm thi thử">
+        <ScoreForm
+          testWeeks={testWeeks}
+          onSaved={() => {
+            setAdding(false);
+            reload();
+          }}
+        />
+      </Dialog>
+    </div>
+  );
+}
+
+function Source({ row, onRemove }: { row: MockScore; onRemove(): void }) {
+  if (row.source === 'mock_test') {
+    return (
+      <Link
+        to={`/c/${row.course_id}/luyen/ket-qua/${row.attempt_id}`}
+        className={buttonClass('ghost', 'sm', '!text-brand-ink')}
+      >
+        Xem bài
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      aria-label={`Xóa điểm ngày ${formatDateVN(row.taken_at)}`}
+      title="Xóa"
+      className={`inline-grid ${iconButtonClass}`}
+    >
+      <IconTrash size={18} />
+    </button>
+  );
+}
+
+function ScoreForm({ testWeeks, onSaved }: { testWeeks: number[]; onSaved(): void }) {
+  const { program, startDate } = useRoadmap();
+  const { toast } = useFeedback();
+  const parts = PARTS[program];
+  const rules = RULES[program];
+  // Most often it is the latest scheduled test that gets entered.
+  const [form, setForm] = useState<Record<string, string>>(() => {
+    const today = todayVN();
+    const current = startDate ? positionOn(startDate, today, roadmaps[program].length).week : 0;
+    return { week: String(testWeeks.filter((w) => w <= current).at(-1) ?? ''), taken_at: today };
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const nums = parts.map((p) => {
+    const raw = (form[p] ?? '').trim().replace(',', '.');
+    return raw === '' ? Number.NaN : Number(raw);
+  });
+  const total = nums.every((n) => Number.isFinite(n) && rules.valid(n)) ? rules.total(nums) : null;
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (total === null) {
+      setError(rules.hint);
+      const wrong = nums.findIndex((n) => !Number.isFinite(n) || !rules.valid(n));
+      e.currentTarget.querySelectorAll('input')[wrong]?.select();
+      return;
+    }
+    setBusy(true);
+    setError(null);
     const { error: err } = await db()
       .from('mock_scores')
       .insert({
@@ -84,141 +295,73 @@ export function ScoresPage() {
         week: form.week ? Number(form.week) : null,
         taken_at: form.taken_at,
         total,
-        ...row,
+        ...Object.fromEntries(parts.map((p, i) => [p, nums[i]])),
       });
-    if (err) setSaveError(errorMessage(err));
-    else {
-      setForm({ week: '', taken_at: todayVN() });
-      reload();
+    setBusy(false);
+    if (err) {
+      setError(errorMessage(err));
+      return;
     }
+    toast(`Đã lưu ${total} điểm`);
+    onSaved();
   };
 
-  const remove = async (id: number) => {
-    const { error: err } = await db().from('mock_scores').delete().eq('id', id);
-    if (err) setSaveError(errorMessage(err));
-    reload();
+  const set = (key: string) => (e: { target: { value: string } }) => {
+    setError(null);
+    setForm((f) => ({ ...f, [key]: e.target.value }));
   };
-
-  const rows = data ?? [];
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <p className="text-sm">
-          Làm đề thi thử vào Thứ 7 các tuần {weekRanges(testWeeks)} rồi nhập điểm ở đây. Nguồn đề:{' '}
-          <a
-            className="text-brand-ink underline"
-            href={SOURCES[program].url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {SOURCES[program].label}
-          </a>
-          .
-        </p>
-        {!preview && (
-          <form className="mt-4 grid gap-3 sm:grid-cols-3" onSubmit={(e) => void submit(e)}>
-            <Field label="Tuần">
-              <select
-                className={inputClass}
-                value={form.week}
-                onChange={(e) => setForm({ ...form, week: e.target.value })}
-              >
-                <option value="">Không theo tuần</option>
-                {roadmaps[program].map((w) => (
-                  <option key={w.week} value={w.week}>
-                    Tuần {w.week}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Ngày thi">
-              <input
-                type="date"
-                className={inputClass}
-                value={form.taken_at}
-                onChange={(e) => setForm({ ...form, taken_at: e.target.value })}
-              />
-            </Field>
-            {fields.map((f) => (
-              <Field key={f} label={f[0].toUpperCase() + f.slice(1)}>
-                <input
-                  className={inputClass}
-                  inputMode="decimal"
-                  value={form[f] ?? ''}
-                  onChange={(e) => setForm({ ...form, [f]: e.target.value })}
-                />
-              </Field>
+    <form onSubmit={(e) => void submit(e)}>
+      <div className="grid grid-cols-2 gap-3">
+        {parts.map((p) => (
+          <Field key={p} label={PART_LABEL[p]}>
+            <input
+              className={inputClass}
+              inputMode="decimal"
+              autoComplete="off"
+              required
+              value={form[p] ?? ''}
+              onChange={set(p)}
+            />
+          </Field>
+        ))}
+        <Field label="Ngày thi">
+          <input
+            type="date"
+            className={inputClass}
+            required
+            max={todayVN()}
+            value={form.taken_at}
+            onChange={set('taken_at')}
+          />
+        </Field>
+        <Field label="Tuần">
+          <select className={inputClass} value={form.week} onChange={set('week')}>
+            <option value="">Không theo tuần</option>
+            {roadmaps[program].map((w) => (
+              <option key={w.week} value={w.week}>
+                Tuần {w.week}
+              </option>
             ))}
-            <div className="flex items-end sm:col-span-3">
-              <Button type="submit">Lưu điểm</Button>
-            </div>
-          </form>
-        )}
-        {saveError && (
-          <div className="mt-3">
-            <ErrorBox message={saveError} />
-          </div>
-        )}
-      </Card>
-
-      {loading ? (
-        <Spinner />
-      ) : error ? (
-        <ErrorBox message={error} />
-      ) : rows.length === 0 ? (
-        <EmptyState title="Chưa có điểm thi thử nào" mood="thinking">
-          {program === 'french'
-            ? 'Nhập điểm đề mẫu DELF ở form phía trên. Biểu đồ tiến bộ sẽ hiện ở đây.'
-            : 'Làm đề thi thử trên web hoặc nhập điểm đề ngoài ở form phía trên. Biểu đồ tiến bộ sẽ hiện ở đây.'}
-        </EmptyState>
+          </select>
+        </Field>
+      </div>
+      {total !== null ? (
+        <p className="mt-3 text-sm text-ink-soft">
+          {program === 'ielts' ? 'Overall' : 'Tổng'} <b className="text-lg text-ink tabular-nums">{total}</b>
+        </p>
       ) : (
-        <>
-          <Card>
-            <ScoreTrend program={program} rows={rows} target={target} />
-          </Card>
-          <Card className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="text-ink-muted">
-                <tr>
-                  <th className="p-2">Ngày</th>
-                  <th className="p-2">Tuần</th>
-                  {fields.map((f) => (
-                    <th key={f} className="p-2 capitalize">
-                      {f}
-                    </th>
-                  ))}
-                  <th className="p-2">Tổng</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-line">
-                    <td className="p-2">{formatDateVN(r.taken_at)}</td>
-                    <td className="p-2">{r.week ?? '—'}</td>
-                    {fields.map((f) => (
-                      <td key={f} className="p-2">
-                        {r[f] ?? '—'}
-                      </td>
-                    ))}
-                    <td className="p-2 font-semibold">{r.total}</td>
-                    <td className="p-2 text-right">
-                      {r.source === 'mock_test' ? (
-                        <span className="text-xs text-ink-muted">Chấm trên web</span>
-                      ) : (
-                        <Button variant="ghost" onClick={() => void remove(r.id)}>
-                          Xóa
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        </>
+        !error && <p className="mt-3 text-sm text-ink-soft">{rules.hint}</p>
       )}
-    </div>
+      {error && (
+        <div className="mt-3">
+          <ErrorBox message={error} />
+        </div>
+      )}
+      <Button type="submit" className="mt-4 w-full" disabled={busy}>
+        {busy ? 'Đang lưu…' : 'Lưu điểm'}
+      </Button>
+    </form>
   );
 }

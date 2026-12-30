@@ -2,22 +2,31 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Mascot } from '../../components/art/Mascot.tsx';
 import { Confetti } from '../../components/effects.tsx';
-import { IconArrowLeft, IconClock } from '../../components/icons.tsx';
+import { FocusHeader } from '../../components/FocusHeader.tsx';
+import { IconClock } from '../../components/icons.tsx';
 import { buttonClass } from '../../components/styles.ts';
-import { Badge, Button, Card, EmptyState, ErrorBox, ProgressBar, Spinner } from '../../components/ui.tsx';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorBox,
+  PageSkeleton,
+  ProgressBar,
+} from '../../components/ui.tsx';
 import { tagLabel } from '../../content/bank.ts';
 import { roadmaps } from '../../content/index.ts';
 import type { PracticeLink, Program, Task } from '../../content/schema.ts';
 import { useAuth } from '../../lib/auth-context.ts';
+import { DAY_NAMES } from '../../lib/dates.ts';
 import { findTask, taskWeek } from '../../lib/roadmap.ts';
 import { percent } from '../../lib/streak.ts';
 import { db, errorMessage } from '../../lib/supabase.ts';
 import { unwrap, useAsync } from '../../lib/useAsync.ts';
 import { useBank } from './context.ts';
 import { idsFrom, loadMockTests, loadQuestions, type OtQuestion, type Reveal } from './data.ts';
-import { PracticeCard } from './PracticePage.tsx';
+import { PracticeCard } from './PracticeCard.tsx';
 
-const DAY_NAMES = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 const BATCH = 20;
 
 type LinkOf<K extends PracticeLink['kind']> = Extract<PracticeLink, { kind: K }>;
@@ -32,24 +41,29 @@ export function TaskPracticePage() {
 
   if (!program || !found || !link) {
     return (
-      <EmptyState title="Không tìm thấy nhiệm vụ này" mood="thinking">
-        Nhiệm vụ có thể đã đổi tên hoặc không có phần luyện tập trên web.
+      <EmptyState
+        title="Không tìm thấy việc này"
+        mood="thinking"
+        action={
+          <Link to={program ? `/c/${program}/hom-nay` : '/khoa-hoc'} className={buttonClass('primary')}>
+            Về trang Hôm nay
+          </Link>
+        }
+      >
+        Việc này có thể đã đổi tên hoặc không có phần luyện tập trên web.
       </EmptyState>
     );
   }
   const home = `/c/${program}/hom-nay`;
 
   return (
-    <div className="space-y-4">
-      <div>
-        <Link to={home} className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline">
-          <IconArrowLeft size={15} /> Hôm nay
-        </Link>
-        <p className="mt-2 text-xs font-medium tracking-wide text-ink-muted uppercase">
-          Tuần {found.week} · {DAY_NAMES[found.day - 1]}
-        </p>
-        <h1 className="text-lg font-semibold text-ink">{found.task.title}</h1>
-      </div>
+    <div className="mx-auto max-w-4xl">
+      <FocusHeader
+        to={home}
+        back="trang Hôm nay"
+        title={found.task.title}
+        note={`${DAY_NAMES[found.day - 1]}, tuần ${found.week}`}
+      />
       {link.kind === 'practice' ? (
         <TaskDrill key={taskId} task={found.task} link={link} program={program} home={home} />
       ) : link.kind === 'exam' ? (
@@ -120,30 +134,32 @@ function TaskDrill({
     setDone(r.task.done);
   };
 
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    void fetchBatch();
+  };
+
   const next = () => {
     setShown((n) => n + 1);
-    if (pos + 1 < queue.length) {
-      setPos(pos + 1);
-      return;
-    }
-    setLoading(true);
-    void fetchBatch();
+    if (pos + 1 < queue.length) setPos(pos + 1);
+    else load();
   };
 
   const q = queue[pos];
   const shownCount = Math.min(answered, link.count);
 
   return (
-    <>
-      <Card variant="soft" className="relative space-y-2">
+    <div className="space-y-4">
+      <Card variant="soft" className="relative space-y-3">
         <Confetti fire={celebrate} pieces={30} />
         {done ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Mascot mood="cheer" size={56} decorative />
-            <div className="mr-auto">
-              <p className="font-semibold text-ok-ink">Xong nhiệm vụ rồi!</p>
+            <div className="min-w-0 flex-1 basis-48">
+              <p className="font-semibold text-ok-ink">Xong việc này rồi!</p>
               <p className="text-sm text-ink-soft">
-                Nhiệm vụ đã được tích trên trang Hôm nay. Muốn luyện thêm thì cứ làm tiếp bên dưới.
+                Trang Hôm nay đã tích sẵn. Muốn luyện thêm thì cứ làm tiếp bên dưới.
               </p>
             </div>
             <Link to={home} className={buttonClass('primary', 'sm')}>
@@ -156,9 +172,9 @@ function TaskDrill({
               <span className="text-ink">
                 Đã làm <b className="tabular-nums">{shownCount}</b>/{link.count} câu
               </span>
-              <span className="text-xs text-ink-muted">Đủ {link.count} câu thì nhiệm vụ tự được tích</span>
+              <span className="text-xs text-ink-muted">Đủ {link.count} câu thì việc này tự được tích</span>
             </div>
-            <ProgressBar value={percent(shownCount, link.count)} label="Tiến độ nhiệm vụ" />
+            <ProgressBar value={percent(shownCount, link.count)} label="Số câu đã làm" />
           </>
         )}
         <div className="flex flex-wrap gap-1">
@@ -167,24 +183,26 @@ function TaskDrill({
           ))}
         </div>
       </Card>
-      {error && <ErrorBox message={error} />}
-      {loading ? (
-        <Spinner />
+      {error ? (
+        <ErrorBox message={error} onRetry={load} />
+      ) : loading ? (
+        <PageSkeleton />
       ) : !q ? (
         <EmptyState title="Phần này chưa có câu hỏi">
-          Bé Cú đang soạn thêm. Bạn quay lại trang Hôm nay và tự tích nhiệm vụ khi đã làm bằng sách nhé.
+          Bé Cú đang soạn thêm. Bạn quay lại trang Hôm nay và tự tích khi đã làm bằng sách nhé.
         </EmptyState>
       ) : (
         <PracticeCard
           key={`${q.id}:${shown}`}
           q={q}
           index={shown}
+          follows={shown > 1}
           onNext={next}
           task={task.id}
           onResult={onResult}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -220,7 +238,7 @@ function TaskExam({ task, link }: { task: Task; link: LinkOf<'exam'> }) {
       (!last.deadline_at || new Date(last.deadline_at).getTime() > Date.now());
     return { last, open };
   }, [task.id, userId]);
-  const { data, loading, error } = useAsync(load);
+  const { data, loading, error, reload } = useAsync(load);
   const last = data?.last ?? null;
 
   const start = async () => {
@@ -235,8 +253,8 @@ function TaskExam({ task, link }: { task: Task; link: LinkOf<'exam'> }) {
     else navigate(`${base}/thi-thu/${id}`);
   };
 
-  if (loading) return <Spinner />;
-  if (error) return <ErrorBox message={error} />;
+  if (loading) return <PageSkeleton />;
+  if (error) return <ErrorBox message={error} onRetry={reload} />;
 
   return (
     <Card className="space-y-4">
@@ -245,7 +263,7 @@ function TaskExam({ task, link }: { task: Task; link: LinkOf<'exam'> }) {
         <div>
           <p className="font-semibold text-ink">Mini test có bấm giờ</p>
           <p className="flex items-center gap-1 text-sm text-ink-soft">
-            <IconClock size={14} /> {link.minutes} phút · hết giờ bài tự nộp
+            <IconClock size={14} /> {link.minutes} phút, hết giờ bài tự nộp
           </p>
         </div>
       </div>
@@ -253,12 +271,12 @@ function TaskExam({ task, link }: { task: Task; link: LinkOf<'exam'> }) {
         {link.parts.map((p) => (
           <li key={p.label} className="rounded-2xl bg-subtle p-3 text-sm">
             <span className="font-medium text-ink">{p.label}</span>
-            <span className="text-ink-soft"> · {p.count} câu</span>
+            <span className="ml-2 text-ink-soft">{p.count} câu</span>
           </li>
         ))}
       </ul>
       <p className="text-sm text-ink-soft">
-        Câu hỏi lấy ngẫu nhiên từ ngân hàng, giữ nguyên từng đoạn hội thoại và bài đọc. Nộp bài xong, nhiệm vụ
+        Câu hỏi lấy ngẫu nhiên từ ngân hàng, giữ nguyên từng đoạn hội thoại và bài đọc. Nộp bài xong, việc này
         tự được tích và các câu sai vào mục Ôn lại.
       </p>
       {startError && <ErrorBox message={startError} />}
@@ -289,13 +307,13 @@ function TaskMock({ task, program }: { task: Task; program: Program }) {
     async () => (await loadMockTests(program)).find((m) => m.week === week) ?? null,
     [program, week],
   );
-  const { data: mock, loading, error } = useAsync(load);
+  const { data: mock, loading, error, reload } = useAsync(load);
   const [busy, setBusy] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const scores = `/c/${program}/diem-thi-thu`;
 
-  if (loading) return <Spinner />;
-  if (error) return <ErrorBox message={error} />;
+  if (loading) return <PageSkeleton />;
+  if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!mock) {
     return (
       <EmptyState
@@ -307,7 +325,7 @@ function TaskMock({ task, program }: { task: Task; program: Program }) {
           </Link>
         }
       >
-        Cả nhóm làm đề trong sách cùng giờ, rồi nhập điểm ở trang Điểm thi thử và tự tích nhiệm vụ.
+        Cả nhóm làm đề trong sách cùng giờ, rồi nhập điểm ở trang Điểm thi thử và tự tích việc này.
       </EmptyState>
     );
   }
@@ -328,17 +346,17 @@ function TaskMock({ task, program }: { task: Task; program: Program }) {
         <div>
           <p className="font-semibold text-ink">{mock.title}</p>
           <p className="flex items-center gap-1 text-sm text-ink-soft">
-            <IconClock size={14} /> {mock.minutes} phút · {mock.sections.map((s) => s.label).join(' + ')}
+            <IconClock size={14} /> {mock.minutes} phút, gồm {mock.sections.map((s) => s.label).join(' và ')}
           </p>
         </div>
       </div>
       <p className="text-sm text-ink-soft">
-        Nộp bài xong, điểm quy đổi được lưu vào trang Điểm thi thử và nhiệm vụ tự được tích. Đề trên web là
+        Nộp bài xong, điểm quy đổi được lưu vào trang Điểm thi thử và việc này tự được tích. Đề trên web là
         bản rút gọn để ước lượng điểm; nếu cả nhóm làm full test trong sách, hãy{' '}
         <Link to={scores} className="font-medium text-brand-ink hover:underline">
           nhập điểm
         </Link>{' '}
-        và tự tích nhiệm vụ.
+        và tự tích việc này.
       </p>
       {startError && <ErrorBox message={startError} />}
       <Button onClick={() => void start()} disabled={busy}>

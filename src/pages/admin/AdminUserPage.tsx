@@ -1,245 +1,215 @@
-import { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import {
-  Badge,
-  Button,
-  Card,
-  ErrorBox,
-  inputClass,
-  PageHeader,
-  ProgressBar,
-  Spinner,
-} from '../../components/ui.tsx';
-import { isProgram, roadmaps, trackInfo, vocab } from '../../content/index.ts';
-import type { Program, Track } from '../../content/schema.ts';
+import { useCallback, useId, useState, type FormEvent } from 'react';
+import { useLocation, useParams } from 'react-router-dom';
+import { Dialog } from '../../components/Dialog.tsx';
+import { useFeedback } from '../../components/feedback-context.ts';
+import { FocusHeader } from '../../components/FocusHeader.tsx';
+import { Badge, Button, Card, ErrorBox, Field, inputClass, PageSkeleton } from '../../components/ui.tsx';
+import { isProgram } from '../../content/index.ts';
+import type { Track } from '../../content/schema.ts';
 import { useAuth } from '../../lib/auth-context.ts';
-import { formatDateVN, todayVN, toDateVN } from '../../lib/dates.ts';
-import { allTasks, positionOn, weekCompletion } from '../../lib/roadmap.ts';
-import { toTen } from '../../lib/scores.ts';
-import { currentStreak, percent } from '../../lib/streak.ts';
+import { formatDateVN, toDateVN } from '../../lib/dates.ts';
 import { db, errorMessage } from '../../lib/supabase.ts';
 import {
   STATUS_LABEL,
   type AdminUserRow,
+  type Course,
   type CourseId,
   type EnrollmentStatus,
-  type FlashcardReview,
-  type MockScore,
-  type PlacementResult,
 } from '../../lib/types.ts';
-import { unwrap, useAsync } from '../../lib/useAsync.ts';
+import { useAsync } from '../../lib/useAsync.ts';
+import { loadLearner } from './learner-detail.ts';
 import { LearnerInsights } from './LearnerInsights.tsx';
+import { ADMIN_COURSES } from './useAdminCourse.ts';
 
-interface Detail {
-  user: AdminUserRow;
-  tasks: { course_id: string; task_id: string; completed_at: string }[];
-  placements: PlacementResult[];
-  mocks: MockScore[];
-  cards: FlashcardReview[];
-  ot: {
-    seen: number;
-    correct: number;
-    lastSeen: string | null;
-    bySubject: { name: string; seen: number; correct: number }[];
-    attempts: { id: number; submitted_at: string; score: number; max_score: number }[];
-  };
+type EnrollmentRow = AdminUserRow['enrollments'][number];
+
+const STATUS_COLOR: Record<EnrollmentStatus, 'green' | 'yellow' | 'red' | 'gray'> = {
+  approved: 'green',
+  pending: 'yellow',
+  rejected: 'red',
+  revoked: 'gray',
+};
+
+/** The course chosen in the list the admin came from, e.g. "/admin/hoc-vien?khoa=ielts". */
+function courseIn(path: string): CourseId | null {
+  const id = new URLSearchParams(path.split('?')[1]).get('khoa');
+  return ADMIN_COURSES.find((c) => c.id === id)?.id ?? null;
 }
 
-async function loadDetail(userId: string): Promise<Detail> {
-  const users = unwrap(await db().rpc('admin_list_users')) as AdminUserRow[];
-  const user = users.find((u) => u.id === userId);
-  if (!user) throw new Error('Không tìm thấy người dùng');
-
-  const [tasks, placements, mocks, cards, stats, attempts] = await Promise.all([
-    db().from('task_progress').select('course_id, task_id, completed_at').eq('user_id', userId),
-    db().from('placement_results').select('*').eq('user_id', userId).order('taken_at', { ascending: false }),
-    db().from('mock_scores').select('*').eq('user_id', userId).order('taken_at'),
-    db().from('flashcard_reviews').select('*').eq('user_id', userId),
-    db().from('ot_question_stats').select('question_id, seen, correct, last_seen_at').eq('user_id', userId),
-    db()
-      .from('ot_attempts')
-      .select('id, submitted_at, score, max_score')
-      .eq('user_id', userId)
-      .eq('course_id', 'on-tap-11')
-      .not('submitted_at', 'is', null)
-      .order('submitted_at', { ascending: false })
-      .limit(20),
-  ]);
-
-  const statRows = unwrap(stats) as {
-    question_id: number;
-    seen: number;
-    correct: number;
-    last_seen_at: string | null;
-  }[];
-  const bySubject = new Map<string, { name: string; seen: number; correct: number }>();
-  if (statRows.length > 0) {
-    // Map each answered question to its subject: question -> topic -> chapter -> subject.
-    const ids = statRows.map((s) => s.question_id);
-    const [qs, topics, chapters, subjects] = await Promise.all([
-      db().from('ot_questions').select('id, topic_id').in('id', ids).eq('course_id', 'on-tap-11'),
-      db().from('ot_topics').select('id, chapter_id'),
-      db().from('ot_chapters').select('id, subject_id'),
-      db().from('ot_subjects').select('id, name'),
-    ]);
-    const topicOf = new Map(
-      (unwrap(qs) as { id: number; topic_id: number }[]).map((q) => [q.id, q.topic_id]),
-    );
-    const chapterOf = new Map(
-      (unwrap(topics) as { id: number; chapter_id: number }[]).map((t) => [t.id, t.chapter_id]),
-    );
-    const subjectOf = new Map(
-      (unwrap(chapters) as { id: number; subject_id: number }[]).map((c) => [c.id, c.subject_id]),
-    );
-    const subjectName = new Map(
-      (unwrap(subjects) as { id: number; name: string }[]).map((s) => [s.id, s.name]),
-    );
-    for (const s of statRows) {
-      const name =
-        subjectName.get(subjectOf.get(chapterOf.get(topicOf.get(s.question_id) ?? -1) ?? -1) ?? -1) ?? 'Khác';
-      const agg = bySubject.get(name) ?? { name, seen: 0, correct: 0 };
-      agg.seen += 1;
-      if (s.correct > 0) agg.correct += 1;
-      bySubject.set(name, agg);
-    }
-  }
-
-  return {
-    user,
-    tasks: unwrap(tasks) as Detail['tasks'],
-    placements: unwrap(placements) as PlacementResult[],
-    mocks: unwrap(mocks) as MockScore[],
-    cards: unwrap(cards) as FlashcardReview[],
-    ot: {
-      seen: statRows.length,
-      correct: statRows.filter((s) => s.correct > 0).length,
-      lastSeen:
-        statRows
-          .map((s) => s.last_seen_at)
-          .filter(Boolean)
-          .sort()
-          .pop() ?? null,
-      bySubject: [...bySubject.values()],
-      attempts: unwrap(attempts) as Detail['ot']['attempts'],
-    },
-  };
-}
-
+/** One account: its courses, how the learner is doing, and the admin right. */
 export function AdminUserPage() {
   const userId = useParams().userId ?? '';
+  // The list the admin came from, so the arrow leads back to it.
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/admin/hoc-vien';
   const { courses, session } = useAuth();
-  const load = useCallback(() => loadDetail(userId), [userId]);
-  const { data, loading, error, reload } = useAsync(load);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const { toast } = useFeedback();
+  const load = useCallback(() => loadLearner(userId), [userId]);
+  const { data, error, reload } = useAsync(load);
+  const [editing, setEditing] = useState<CourseId | null>(null);
 
-  if (loading) return <Spinner />;
-  if (error) return <ErrorBox message={error} />;
-  if (!data) return null;
+  if (error) return <ErrorBox message={error} onRetry={reload} />;
+  // After a change the page stays in place while it reloads.
+  if (data?.user.id !== userId) return <PageSkeleton />;
   const { user } = data;
 
-  const setRole = async (role: 'learner' | 'admin') => {
-    const { error: err } = await db().rpc('admin_set_role', { p_user: userId, p_role: role });
-    if (err) setActionError(errorMessage(err));
+  const save = async (course: Course, values: EnrollmentValues): Promise<string | null> => {
+    const program = isProgram(course.id);
+    const { error: err } = await db().rpc('admin_set_enrollment', {
+      p_user: userId,
+      p_course: course.id,
+      p_status: values.status,
+      // French is a single path, stored as track A.
+      p_track: course.id === 'french' ? 'A' : program && values.track ? values.track : null,
+      p_start_date: program && values.start ? values.start : null,
+    });
+    if (err) return errorMessage(err);
+    setEditing(null);
+    toast(`${course.title}: ${STATUS_LABEL[values.status].toLowerCase()}`);
     reload();
+    return null;
+  };
+  const approve = async (course: Course, row: EnrollmentRow) => {
+    const failed = await save(course, {
+      status: 'approved',
+      track: row.track ?? '',
+      start: row.start_date ?? '',
+    });
+    if (failed) toast(`Chưa duyệt được. ${failed}`, { tone: 'error' });
   };
 
   return (
-    <div className="space-y-5">
-      <Link to="/admin/hoc-vien" className="text-sm text-brand-ink hover:underline">
-        ← Danh sách học viên
-      </Link>
-      <PageHeader
+    <>
+      <FocusHeader
+        to={from}
+        back={from.startsWith('/admin/tai-khoan') ? 'Tài khoản' : 'Học viên'}
         title={user.display_name || user.email}
-        subtitle={
-          <>
-            {user.email} · tạo ngày {formatDateVN(toDateVN(user.created_at))}
-            {user.last_sign_in_at && ` · đăng nhập gần nhất ${formatDateVN(toDateVN(user.last_sign_in_at))}`}
-          </>
-        }
-        actions={
-          user.id !== session?.user.id &&
-          (user.role === 'admin' ? (
-            <Button variant="secondary" onClick={() => void setRole('learner')}>
-              Bỏ quyền admin
-            </Button>
-          ) : (
-            <Button variant="secondary" onClick={() => void setRole('admin')}>
-              Cấp quyền admin
-            </Button>
-          ))
-        }
+        note={<span className="break-all">{user.email}</span>}
+        aside={user.role === 'admin' && <Badge color="lilac">Quản trị</Badge>}
       />
-      {actionError && <ErrorBox message={actionError} />}
+      <div className="space-y-4">
+        <Card className="!py-1">
+          <h2 className="sr-only">Khóa học</h2>
+          <ul className="divide-y divide-line">
+            {courses.map((c) => {
+              const row = user.enrollments.find((e) => e.course_id === c.id);
+              return (
+                <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 text-sm">
+                  <div className="min-w-0 flex-1 basis-48">
+                    <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
+                      {c.title}
+                      {row && <Badge color={STATUS_COLOR[row.status]}>{STATUS_LABEL[row.status]}</Badge>}
+                    </p>
+                    <p className="text-xs text-ink-muted">{enrollmentNote(c, row)}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    {row?.status === 'pending' && (
+                      <Button size="sm" onClick={() => void approve(c, row)}>
+                        Duyệt
+                      </Button>
+                    )}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={`${row ? 'Sửa' : 'Thêm vào khóa'}: ${c.title}`}
+                      onClick={() => setEditing(c.id)}
+                    >
+                      {row ? 'Sửa' : 'Thêm vào khóa'}
+                    </Button>
+                  </div>
+                  <EnrollmentDialog
+                    // Starts again from the saved values each time it opens.
+                    key={editing === c.id ? 'open' : 'closed'}
+                    open={editing === c.id}
+                    course={c}
+                    row={row}
+                    onClose={() => setEditing(null)}
+                    onSave={(values) => save(c, values)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
 
-      {courses.map((c) => (
-        <CourseCard
-          key={c.id}
-          course={c.id}
-          title={c.title}
-          detail={data}
-          onSaved={reload}
-          onError={setActionError}
-        />
-      ))}
+        <LearnerInsights detail={data} first={courseIn(from)} />
 
-      <LearnerInsights user={user} doneTasks={new Set(data.tasks.map((t) => t.task_id))} />
-    </div>
+        <AccountCard user={user} self={user.id === session?.user.id} onChanged={reload} />
+      </div>
+    </>
   );
 }
 
-function CourseCard({
-  course,
-  title,
-  detail,
-  onSaved,
-  onError,
-}: {
-  course: CourseId;
-  title: string;
-  detail: Detail;
-  onSaved(): void;
-  onError(msg: string): void;
-}) {
-  const e = detail.user.enrollments.find((x) => x.course_id === course);
-  const [status, setStatus] = useState<EnrollmentStatus>(e?.status ?? 'approved');
-  const [track, setTrack] = useState<Track | ''>(e?.track ?? '');
-  const [start, setStart] = useState(e?.start_date ?? '');
-  const isRoadmap = isProgram(course);
-  // French is a single path, stored as track A.
-  const hasTracks = isRoadmap && course !== 'french';
+function enrollmentNote(course: Course, row: EnrollmentRow | undefined): string {
+  if (!row) return 'Chưa đăng ký';
+  if (row.status === 'pending') return `Gửi yêu cầu ngày ${formatDateVN(toDateVN(row.requested_at))}`;
+  if (!isProgram(course.id)) return `Đăng ký ngày ${formatDateVN(toDateVN(row.requested_at))}`;
+  const track = course.id === 'french' ? '' : row.track ? `Nhánh ${row.track}, ` : 'Chưa xếp nhánh, ';
+  const start = row.start_date ? `bắt đầu ${formatDateVN(row.start_date)}` : 'chưa chọn ngày bắt đầu';
+  const text = track + start;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
-  const save = async () => {
-    const { error: err } = await db().rpc('admin_set_enrollment', {
-      p_user: detail.user.id,
-      p_course: course,
-      p_status: status,
-      p_track: course === 'french' ? 'A' : isRoadmap && track ? track : null,
-      p_start_date: isRoadmap && start ? start : null,
-    });
-    if (err) onError(errorMessage(err));
-    onSaved();
+interface EnrollmentValues {
+  status: EnrollmentStatus;
+  track: Track | '';
+  start: string;
+}
+
+function EnrollmentDialog({
+  open,
+  course,
+  row,
+  onClose,
+  onSave,
+}: {
+  open: boolean;
+  course: Course;
+  row: EnrollmentRow | undefined;
+  onClose(): void;
+  /** Resolves to an error message, or null once saved. */
+  onSave(values: EnrollmentValues): Promise<string | null>;
+}) {
+  const formId = useId();
+  const [values, setValues] = useState<EnrollmentValues>({
+    status: row?.status ?? 'approved',
+    track: row?.track ?? '',
+    start: row?.start_date ?? '',
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const program = isProgram(course.id);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const failed = await onSave(values);
+    setBusy(false);
+    setError(failed);
   };
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="flex-1 font-semibold">{title}</h2>
-        {e ? (
-          <Badge color={e.status === 'approved' ? 'green' : e.status === 'pending' ? 'yellow' : 'gray'}>
-            {STATUS_LABEL[e.status]}
-          </Badge>
-        ) : (
-          <Badge>Chưa đăng ký</Badge>
-        )}
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
-        <label>
-          <span className="mb-1 block text-xs text-ink-muted">Trạng thái</span>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={course.title}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Hủy
+          </Button>
+          <Button type="submit" form={formId} disabled={busy}>
+            {busy ? 'Đang lưu…' : row ? 'Lưu' : 'Thêm vào khóa'}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={(e) => void submit(e)} className="space-y-4">
+        <Field label="Trạng thái">
           <select
             className={inputClass}
-            value={status}
-            onChange={(ev) => setStatus(ev.target.value as EnrollmentStatus)}
+            value={values.status}
+            onChange={(e) => setValues((v) => ({ ...v, status: e.target.value as EnrollmentStatus }))}
           >
             {(['approved', 'pending', 'rejected', 'revoked'] as const).map((s) => (
               <option key={s} value={s}>
@@ -247,207 +217,94 @@ function CourseCard({
               </option>
             ))}
           </select>
-        </label>
-        {isRoadmap && (
-          <>
-            {hasTracks && (
-              <label>
-                <span className="mb-1 block text-xs text-ink-muted">Nhánh</span>
-                <select
-                  className={inputClass}
-                  value={track}
-                  onChange={(ev) => setTrack(ev.target.value as Track | '')}
-                >
-                  <option value="">Chưa xếp</option>
-                  <option value="A">A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                </select>
-              </label>
-            )}
-            <label>
-              <span className="mb-1 block text-xs text-ink-muted">Ngày bắt đầu</span>
-              <input
-                type="date"
-                className={inputClass}
-                value={start}
-                onChange={(ev) => setStart(ev.target.value)}
-              />
-            </label>
-          </>
+        </Field>
+        {program && course.id !== 'french' && (
+          <Field label="Nhánh">
+            <select
+              className={inputClass}
+              value={values.track}
+              onChange={(e) => setValues((v) => ({ ...v, track: e.target.value as Track | '' }))}
+            >
+              {/* The database keeps a track once it is set, so there is no way back to "none". */}
+              {!row?.track && <option value="">Chưa xếp</option>}
+              <option value="A">Nhánh A, nền tảng</option>
+              <option value="B">Nhánh B, trung cấp</option>
+              <option value="C">Nhánh C, nâng cao</option>
+            </select>
+          </Field>
         )}
-        <Button onClick={() => void save()}>{e ? 'Lưu' : 'Gán khóa học'}</Button>
-      </div>
-
-      {isRoadmap && e && (
-        <RoadmapProgress program={course} detail={detail} track={e.track} startDate={e.start_date} />
-      )}
-      {course === 'on-tap-11' && e && <OtProgress detail={detail} />}
-    </Card>
+        {program && (
+          <Field label="Ngày bắt đầu" hint="Chọn thứ Hai để tuần học khớp với lịch.">
+            <input
+              type="date"
+              required={Boolean(row?.start_date)}
+              className={inputClass}
+              value={values.start}
+              onChange={(e) => setValues((v) => ({ ...v, start: e.target.value }))}
+            />
+          </Field>
+        )}
+        {error && <ErrorBox message={error} />}
+      </form>
+    </Dialog>
   );
 }
 
-function RoadmapProgress({
-  program,
-  detail,
-  track,
-  startDate,
+function AccountCard({
+  user,
+  self,
+  onChanged,
 }: {
-  program: Program;
-  detail: Detail;
-  track: Track | null;
-  startDate: string | null;
+  user: AdminUserRow;
+  /** Admins cannot take the right away from themselves. */
+  self: boolean;
+  onChanged(): void;
 }) {
-  const today = todayVN();
-  const tasks = detail.tasks.filter((t) => t.course_id === program);
-  const done = new Set(tasks.map((t) => t.task_id));
-  const days = tasks.map((t) => toDateVN(t.completed_at));
-  const last = [...days].sort().pop();
-  const placement = detail.placements.find((p) => p.course_id === program);
-  const mocks = detail.mocks.filter((m) => m.course_id === program);
-  const cards = detail.cards.filter((c) => c.course_id === program);
-  const due = cards.filter((c) => c.due_date <= today).length;
+  const { confirm, toast } = useFeedback();
+  const name = user.display_name || user.email;
+  const admin = user.role === 'admin';
 
-  if (!track) {
-    return <p className="mt-4 text-sm text-ink-muted">Chưa xếp nhánh, chưa có tiến độ lộ trình.</p>;
-  }
-
-  const total = allTasks(roadmaps[program], track).length;
-  const pos = startDate ? positionOn(startDate, today, roadmaps[program].length) : null;
-  const threshold = trackInfo(program, track);
-
-  return (
-    <div className="mt-4 space-y-4 text-sm">
-      <div className="grid gap-3 sm:grid-cols-4">
-        <Stat
-          label="Hoàn thành"
-          value={`${percent(done.size, total)}%`}
-          sub={`${done.size}/${total} nhiệm vụ`}
-        />
-        <Stat
-          label="Streak"
-          value={`${currentStreak(days, today)} ngày`}
-          sub={`${new Set(days).size} ngày có học`}
-        />
-        <Stat
-          label="Đang ở"
-          value={
-            pos
-              ? pos.status === 'not_started'
-                ? 'Chưa bắt đầu'
-                : pos.status === 'finished'
-                  ? 'Đã xong'
-                  : `Tuần ${pos.week}`
-              : '—'
+  const change = async () => {
+    const sure = await confirm(
+      admin
+        ? {
+            title: `Bỏ quyền quản trị của ${name}?`,
+            body: 'Người này không còn vào được khu quản trị. Dữ liệu học tập giữ nguyên.',
+            confirmLabel: 'Bỏ quyền quản trị',
+            danger: true,
           }
-          sub={last ? `học gần nhất ${formatDateVN(last)}` : 'chưa học ngày nào'}
-        />
-        <Stat
-          label="Flashcard"
-          value={`${cards.filter((c) => c.reps > 0).length}/${vocab[program].length}`}
-          sub={`${due} thẻ đến hạn`}
-        />
-      </div>
+        : {
+            title: `Cấp quyền quản trị cho ${name}?`,
+            body: 'Người này sẽ xem được dữ liệu của mọi học viên, duyệt tài khoản và sửa đáp án.',
+            confirmLabel: 'Cấp quyền quản trị',
+          },
+    );
+    if (!sure) return;
+    const { error } = await db().rpc('admin_set_role', {
+      p_user: user.id,
+      p_role: admin ? 'learner' : 'admin',
+    });
+    if (error) toast(`Chưa đổi được quyền. ${errorMessage(error)}`, { tone: 'error' });
+    else toast(admin ? `Đã bỏ quyền quản trị của ${name}` : `Đã cấp quyền quản trị cho ${name}`);
+    onChanged();
+  };
 
-      <div>
-        <p className="mb-1 font-medium">
-          Tiến độ theo tuần (nhánh {track}
-          {threshold ? `, mục tiêu ${threshold.target}` : ''})
-        </p>
-        <div
-          className={`grid grid-cols-6 gap-2 ${roadmaps[program].length > 12 ? 'sm:grid-cols-13' : 'sm:grid-cols-12'}`}
-        >
-          {roadmaps[program].map((w) => {
-            const c = weekCompletion(w, track, done);
-            return (
-              <div key={w.week} title={`Tuần ${w.week}: ${c.done}/${c.total}`}>
-                <ProgressBar value={percent(c.done, c.total)} />
-                <p className="mt-0.5 text-center text-[11px] text-ink-muted">T{w.week}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {program !== 'french' && (
-        <p>
-          <span className="font-medium">Bài test đầu vào: </span>
-          {placement
-            ? placement.source === 'test'
-              ? `đúng ${placement.correct_count}/${placement.total} câu, xếp nhánh ${placement.track} (${formatDateVN(toDateVN(placement.taken_at))})`
-              : `điểm thi thật ${placement.real_score}, xếp nhánh ${placement.track}`
-            : 'chưa làm'}
-        </p>
-      )}
-
-      <div>
-        <p className="font-medium">Điểm thi thử</p>
-        {mocks.length === 0 ? (
-          <p className="text-ink-muted">Chưa nhập lần nào.</p>
-        ) : (
-          <ul className="mt-1 space-y-0.5">
-            {mocks.map((m) => (
-              <li key={m.id}>
-                {formatDateVN(m.taken_at)}
-                {m.week ? ` (tuần ${m.week})` : ''}: <b>{m.total}</b>{' '}
-                <span className="text-ink-muted">
-                  L {m.listening ?? '—'} · R {m.reading ?? '—'}
-                  {program !== 'toeic' && ` · W ${m.writing ?? '—'} · S ${m.speaking ?? '—'}`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function OtProgress({ detail }: { detail: Detail }) {
-  const { ot } = detail;
   return (
-    <div className="mt-4 space-y-3 text-sm">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Câu đã làm" value={String(ot.seen)} sub={`${ot.correct} câu đã làm đúng`} />
-        <Stat label="Tỉ lệ đúng" value={`${percent(ot.correct, ot.seen)}%`} />
-        <Stat label="Học gần nhất" value={ot.lastSeen ? formatDateVN(toDateVN(ot.lastSeen)) : '—'} />
+    <Card className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="min-w-0 flex-1 basis-48">
+        <h2 className="font-semibold text-ink">Tài khoản</h2>
+        <p className="text-ink-soft">
+          Tạo ngày {formatDateVN(toDateVN(user.created_at))}
+          {user.last_sign_in_at
+            ? `, đăng nhập gần nhất ${formatDateVN(toDateVN(user.last_sign_in_at))}`
+            : ', chưa đăng nhập lần nào'}
+        </p>
       </div>
-      {ot.bySubject.length > 0 && (
-        <ul className="space-y-0.5">
-          {ot.bySubject.map((s) => (
-            <li key={s.name}>
-              {s.name}: {s.seen} câu, đúng {s.correct} ({percent(s.correct, s.seen)}%)
-            </li>
-          ))}
-        </ul>
+      {!self && (
+        <Button variant="secondary" onClick={() => void change()}>
+          {admin ? 'Bỏ quyền quản trị' : 'Cấp quyền quản trị'}
+        </Button>
       )}
-      <div>
-        <p className="font-medium">Bài thi thử</p>
-        {ot.attempts.length === 0 ? (
-          <p className="text-ink-muted">Chưa thi lần nào.</p>
-        ) : (
-          <ul className="mt-1 space-y-0.5">
-            {ot.attempts.map((a) => (
-              <li key={a.id}>
-                <Link to={`/c/on-tap-11/ket-qua/${a.id}`} className="text-brand-ink hover:underline">
-                  {formatDateVN(toDateVN(a.submitted_at))}
-                </Link>
-                : {toTen(a.score, a.max_score)}/10
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="rounded-lg bg-subtle p-3">
-      <p className="text-xs text-ink-muted">{label}</p>
-      <p className="text-lg font-semibold">{value}</p>
-      {sub && <p className="text-xs text-ink-muted">{sub}</p>}
-    </div>
+    </Card>
   );
 }

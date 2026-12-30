@@ -14,7 +14,7 @@ describe('ielts helpers', () => {
     expect(ieltsRound(6.75)).toBe(7);
     expect(ieltsRound(6.125)).toBe(6);
     expect(formatBand(6)).toBe('6.0');
-    expect(formatBand(null)).toBe('—');
+    expect(formatBand(null)).toBe('–');
   });
 
   it('formats a clock', () => {

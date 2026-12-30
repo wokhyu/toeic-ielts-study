@@ -3,8 +3,11 @@ import { placementTests, roadmaps, scoring, vocab } from '../content/index.ts';
 import { addDays, daysBetween, nextMonday, todayVN, weekdayIndex } from './dates.ts';
 import {
   adjustForProductive,
+  clearPlacementDraft,
   countCorrect,
   isValidRealScore,
+  readPlacementDraft,
+  savePlacementDraft,
   trackFromCorrect,
   trackFromRealScore,
 } from './placement.ts';
@@ -12,18 +15,24 @@ import {
   allTasks,
   canPractise,
   findTask,
+  groupByPhase,
   minutesOf,
   mockTaskFor,
+  onFlashcards,
+  phaseName,
+  planOn,
   positionOn,
   taskWeek,
   unitLabel,
   unitOf,
   tasksFor,
   weekCompletion,
+  weekDays,
 } from './roadmap.ts';
 import { ieltsOverall, targetScore, toTen } from './scores.ts';
 import { newCard, review } from './srs.ts';
 import { currentStreak, percent } from './streak.ts';
+import { keepBlanks, searchKey, wrapTitle } from './text.ts';
 import { weekRanges } from './week-ranges.ts';
 
 describe('dates', () => {
@@ -69,6 +78,25 @@ describe('placement', () => {
   });
 });
 
+describe('placement drafts', () => {
+  it('resumes an unfinished test and forgets it once it is handed in', () => {
+    const empty = { answers: {}, writing: '', speaking: '', essay: '' };
+    expect(readPlacementDraft('ielts')).toEqual(empty);
+    const draft = { answers: { q1: 'B' }, writing: 'B', speaking: '', essay: 'My town' } as const;
+    savePlacementDraft('ielts', draft);
+    expect(readPlacementDraft('ielts')).toEqual(draft);
+    expect(readPlacementDraft('toeic')).toEqual(empty);
+    clearPlacementDraft('ielts');
+    expect(readPlacementDraft('ielts')).toEqual(empty);
+  });
+
+  it('starts afresh when the stored draft cannot be read', () => {
+    localStorage.setItem('placement:toeic', '{broken');
+    expect(readPlacementDraft('toeic').answers).toEqual({});
+    localStorage.removeItem('placement:toeic');
+  });
+});
+
 describe('roadmap', () => {
   it('locates the study day from the start Monday', () => {
     expect(positionOn('2026-11-16', '2026-11-15', 12).status).toBe('not_started');
@@ -86,6 +114,42 @@ describe('roadmap', () => {
     const done = new Set([a[0].id]);
     expect(weekCompletion(week, 'A', done).done).toBe(1);
     expect(allTasks(roadmaps.ielts, 'C').length).toBeGreaterThan(200);
+  });
+
+  it('sums up the days of a week with their dates', () => {
+    const week = roadmaps.toeic[1];
+    const first = tasksFor(week, 1, 'A')[0];
+    const days = weekDays(week, 'A', new Set([first.id]), '2026-11-30');
+    expect(days).toHaveLength(7);
+    expect(days[0]).toMatchObject({ day: 1, date: '2026-12-07', done: 1 });
+    expect(days[0].total).toBe(tasksFor(week, 1, 'A').length);
+    expect(days[6]).toEqual({ day: 7, date: '2026-12-13', done: 0, total: 0 });
+    expect(weekDays(week, 'A', new Set(), null)[0].date).toBeNull();
+  });
+
+  it('plans a day: the tasks of the week and of today', () => {
+    const plan = planOn(roadmaps.toeic, 'B', '2026-11-30', '2026-12-29');
+    expect(plan).toMatchObject({ week: 5, day: 2, status: 'in_progress' });
+    expect(plan.todayTasks).toEqual(tasksFor(roadmaps.toeic[4], 2, 'B'));
+    expect(plan.weekTasks).toHaveLength(weekCompletion(roadmaps.toeic[4], 'B', new Set()).total);
+    // Before the first Monday there is nothing to do yet.
+    expect(planOn(roadmaps.toeic, 'B', '2026-11-30', '2026-11-29').todayTasks).toEqual([]);
+  });
+
+  it('groups weeks by phase, in order', () => {
+    for (const weeks of Object.values(roadmaps)) {
+      const groups = groupByPhase(weeks);
+      expect(groups.flatMap((g) => g.weeks)).toEqual(weeks);
+      expect(new Set(groups.map((g) => g.phase)).size).toBe(groups.length);
+    }
+    expect(phaseName('Giai đoạn 2: Chiến thuật theo dạng bài')).toBe('Chiến thuật theo dạng bài');
+  });
+
+  it('knows the vocabulary tasks that live on the Flashcard page', () => {
+    const tasks = allTasks(roadmaps.toeic, 'A');
+    const cards = tasks.filter(onFlashcards);
+    expect(cards.length).toBeGreaterThan(0);
+    expect(cards.every((t) => t.skill === 'vocab')).toBe(true);
   });
 
   it('links practice tasks to the question bank ("Làm ngay")', () => {
@@ -209,5 +273,24 @@ describe('scores', () => {
   it('converts on-tap-11 scores to a mark out of ten', () => {
     expect(toTen(850, 1000)).toBe(8.5);
     expect(toTen(0, 0)).toBe(0);
+  });
+});
+
+describe('text', () => {
+  it('compares names without case or Vietnamese marks', () => {
+    expect(searchKey(' Đặng Khánh Linh ')).toBe('dang khanh linh');
+    expect(searchKey('Phạm Gia Hân')).toContain(searchKey('gia han'));
+    // The same name typed with combining marks.
+    expect(searchKey('Kha\u0301nh')).toBe(searchKey('Khánh'));
+  });
+
+  it('keeps the dots of a course title at the end of a line', () => {
+    expect(wrapTitle('Ôn tập Toán · Lý · Hóa 11')).toBe('Ôn tập Toán\u00a0· Lý\u00a0· Hóa 11');
+  });
+
+  it('never breaks a blank over two lines', () => {
+    expect(keepBlanks('will ---- you.')).toBe('will -\u2060-\u2060-\u2060- you.');
+    const untouched = '<p>a well-known <img src="/media/a----b.png"> name</p>';
+    expect(keepBlanks(untouched)).toBe(untouched);
   });
 });

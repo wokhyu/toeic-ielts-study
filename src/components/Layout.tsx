@@ -1,22 +1,21 @@
+import { Suspense, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth-context.ts';
+import { isFocusPath, sectionKey } from '../lib/routes.ts';
 import { isSupabaseConfigured } from '../lib/supabase.ts';
+import { useRouteEffects } from '../lib/useRouteEffects.ts';
 import { useTheme } from '../lib/useTheme.ts';
+import { AccountMenu } from './AccountMenu.tsx';
 import { Mascot } from './art/Mascot.tsx';
+import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { IconMoon, IconSun } from './icons.tsx';
-import { buttonClass } from './styles.ts';
-import { Button, Notice } from './ui.tsx';
+import { buttonClass, iconButtonClass } from './styles.ts';
+import { Notice, PageSkeleton } from './ui.tsx';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-full px-3 py-1.5 text-sm font-medium transition ${
+  `inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition ${
     isActive ? 'bg-brand-soft text-brand-ink' : 'text-ink-soft hover:bg-muted hover:text-ink'
   }`;
-
-function initials(name: string | undefined) {
-  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase();
-}
 
 function ThemeToggle() {
   const { theme, toggle } = useTheme();
@@ -25,7 +24,7 @@ function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="grid h-9 w-9 place-items-center rounded-full text-ink-soft ring-1 ring-line transition hover:bg-muted hover:text-ink"
+      className={iconButtonClass}
       aria-label={dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
       title={dark ? 'Giao diện sáng' : 'Giao diện tối'}
     >
@@ -35,59 +34,72 @@ function ThemeToggle() {
 }
 
 export function Layout() {
-  const { session, profile, isAdmin, signOut } = useAuth();
-  const location = useLocation();
+  const { session, isAdmin } = useAuth();
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  useRouteEffects(main);
+
   return (
-    <div className="min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2.5">
-          <Link to="/" className="mr-1 flex items-center gap-2 text-base font-semibold text-ink">
+    <div className="min-h-dvh bg-canvas text-ink">
+      <a
+        href="#noi-dung"
+        onClick={(e) => {
+          // The hash belongs to the router, so move focus here instead of following the link.
+          e.preventDefault();
+          main.current?.focus();
+        }}
+        className="sr-only rounded-xl bg-ink px-4 py-3 text-sm font-medium text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+      >
+        Đến nội dung chính
+      </a>
+      {/* While the learner works on one thing, the header scrolls away and leaves the screen to it. */}
+      <header
+        className={`z-30 border-b border-line bg-canvas/90 backdrop-blur ${
+          isFocusPath(pathname) ? 'relative' : 'sticky top-0'
+        }`}
+      >
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-4 sm:h-16">
+          <Link
+            to="/khoa-hoc"
+            className="mr-1 flex items-center gap-2 font-semibold whitespace-nowrap text-ink"
+          >
             <Mascot mood="happy" size={34} decorative />
-            <span>
+            {/* In rem, so a larger text size in the browser hides it sooner. */}
+            <span className={session ? 'max-[22.5rem]:sr-only' : 'max-[25.6rem]:sr-only'}>
               Học <span className="text-brand-ink">nhóm</span>
             </span>
           </Link>
-          <nav className="flex flex-1 flex-wrap gap-1">
-            <NavLink to="/khoa-hoc" className={linkClass}>
-              Khóa học
-            </NavLink>
-            {isAdmin && (
-              <NavLink to="/admin" className={linkClass}>
-                Quản trị
+          <nav aria-label="Trang chính" className="flex flex-1 gap-1">
+            {/* On a phone a visitor's row is full; the logo leads to the same page. */}
+            <span className={session ? 'contents' : 'hidden sm:contents'}>
+              <NavLink to="/khoa-hoc" className={linkClass}>
+                Khóa học
               </NavLink>
+            </span>
+            {isAdmin && (
+              <span className="hidden sm:contents">
+                <NavLink to="/admin" className={linkClass}>
+                  Quản trị
+                </NavLink>
+              </span>
             )}
           </nav>
           <ThemeToggle />
           {session ? (
-            <div className="flex items-center gap-2 text-sm">
-              <span
-                className="grid h-9 w-9 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-ink"
-                title={profile?.display_name}
-                aria-hidden="true"
-              >
-                {initials(profile?.display_name)}
-              </span>
-              <span className="hidden text-ink-soft sm:inline">{profile?.display_name}</span>
-              <Button variant="ghost" size="sm" onClick={() => void signOut()}>
-                Đăng xuất
-              </Button>
-            </div>
+            <AccountMenu />
           ) : (
-            <div className="flex gap-2">
+            <>
               <NavLink to="/dang-nhap" className={linkClass}>
                 Đăng nhập
               </NavLink>
               <Link to="/dang-ky" className={buttonClass('primary', 'sm')}>
                 Đăng ký
               </Link>
-            </div>
+            </>
           )}
         </div>
       </header>
-      <main
-        key={location.pathname.split('/').slice(0, 3).join('/')}
-        className="mx-auto max-w-5xl animate-rise px-4 py-6"
-      >
+      <main ref={main} id="noi-dung" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-5 sm:py-6">
         {!isSupabaseConfigured && (
           <div className="mb-4">
             <Notice>
@@ -96,9 +108,14 @@ export function Layout() {
             </Notice>
           </div>
         )}
-        <Outlet />
+        <ErrorBoundary page={pathname}>
+          {/* Keyed by section, so moving to another one shows its placeholder at once. */}
+          <Suspense key={sectionKey(pathname)} fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
-      <footer className="mx-auto max-w-5xl px-4 pt-4 pb-8 text-center text-xs text-ink-faint">
+      <footer className="site-footer mx-auto max-w-5xl px-4 pt-4 pb-8 text-center text-xs text-ink-muted">
         Học đều mỗi ngày một chút, Bé Cú tin bạn làm được.
       </footer>
     </div>

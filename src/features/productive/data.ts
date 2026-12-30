@@ -77,12 +77,15 @@ export const speakingSet = (id: string): SpeakingSet | undefined => speakingSets
 
 /** Short Vietnamese title of what was answered. */
 export function promptTitle(kind: SubmissionKind, promptId: string): string {
-  if (kind === 'writing') {
-    const p = writingPrompt(promptId);
-    return p ? `Task ${p.task} · ${p.title_vi}` : promptId;
-  }
-  const s = speakingSet(promptId);
-  return s ? `Speaking · ${s.topic_vi}` : promptId;
+  const title = kind === 'writing' ? writingPrompt(promptId)?.title_vi : speakingSet(promptId)?.topic_vi;
+  return title ?? promptId;
+}
+
+/** "Writing Task 1" or "Speaking": the part of the test an answer belongs to. */
+export function testPart(kind: SubmissionKind, promptId: string): string {
+  if (kind === 'speaking') return 'Speaking';
+  const task = writingPrompt(promptId)?.task;
+  return task ? `Writing Task ${task}` : 'Writing';
 }
 
 /** Writing drafts are kept in this browser only, per prompt. */

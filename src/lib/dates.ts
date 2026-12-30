@@ -30,6 +30,16 @@ export function nextMonday(date: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Days of a roadmap week, Monday first. */
+export const DAY_NAMES = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+export const DAY_SHORT = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+/** "29/12", for places where the year is clear. */
+export function formatDayMonth(date: string): string {
+  const [, m, d] = date.split('-');
+  return `${d}/${m}`;
+}
+
 export function formatDateVN(date: string): string {
   const [y, m, d] = date.split('-');
   return `${d}/${m}/${y}`;

@@ -1,5 +1,5 @@
 import type { Program, Task, Track, Week } from '../content/schema.ts';
-import { daysBetween } from './dates.ts';
+import { addDays, daysBetween } from './dates.ts';
 import { bankBase } from './types.ts';
 import { weekRanges } from './week-ranges.ts';
 
@@ -48,6 +48,64 @@ export function weekCompletion(week: Week, track: Track, done: Set<string>): { d
   return { done: tasks.filter((t) => done.has(t.id)).length, total: tasks.length };
 }
 
+/** What a learner has in front of them on a day: where they are, this week's tasks and the day's. */
+export function planOn(
+  weeks: Week[],
+  track: Track,
+  startDate: string,
+  today: string,
+): StudyPosition & { weekTasks: Task[]; todayTasks: Task[] } {
+  const position = positionOn(startDate, today, weeks.length);
+  const week = weeks[position.week - 1];
+  return {
+    ...position,
+    weekTasks: week.days.flatMap((d) => tasksFor(week, d.day, track)),
+    todayTasks: position.status === 'in_progress' ? tasksFor(week, position.day, track) : [],
+  };
+}
+
+export interface DaySummary {
+  day: number; // 1..7, 7 = Sunday (rest)
+  /** Null while the learner has not picked a start date. */
+  date: string | null;
+  done: number;
+  total: number;
+}
+
+/** The seven days of a roadmap week: their dates and how much of each is done. */
+export function weekDays(
+  week: Week,
+  track: Track,
+  done: ReadonlySet<string>,
+  startDate: string | null,
+): DaySummary[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const tasks = tasksFor(week, i + 1, track);
+    return {
+      day: i + 1,
+      date: startDate ? addDays(startDate, (week.week - 1) * 7 + i) : null,
+      done: tasks.filter((t) => done.has(t.id)).length,
+      total: tasks.length,
+    };
+  });
+}
+
+/** Consecutive weeks of the same phase, e.g. "Giai đoạn 2: Chiến thuật theo dạng bài". */
+export function groupByPhase(weeks: Week[]): { phase: string; weeks: Week[] }[] {
+  const groups: { phase: string; weeks: Week[] }[] = [];
+  for (const w of weeks) {
+    const last = groups[groups.length - 1];
+    if (last?.phase === w.phase) last.weeks.push(w);
+    else groups.push({ phase: w.phase, weeks: [w] });
+  }
+  return groups;
+}
+
+/** "Chiến thuật theo dạng bài" from "Giai đoạn 2: Chiến thuật theo dạng bài". */
+export function phaseName(phase: string): string {
+  return phase.replace(/^Giai đoạn \d+: /, '');
+}
+
 /** Week number from a task id such as "toeic-w4d6t1". */
 export function taskWeek(id: string): number {
   const m = /-w(\d+)d\d+t\d+$/.exec(id);
@@ -78,6 +136,11 @@ export function taskHref(program: Program, task: Task): string {
   if (kind === 'writing' || kind === 'speaking' || kind === 'review')
     return `/c/${program}/viet-noi/nv/${task.id}`;
   return `${bankBase(program)}/nv/${task.id}`;
+}
+
+/** Vocabulary tasks done on the Flashcard page, e.g. "Ôn từ vựng tuần này trên Flashcard". */
+export function onFlashcards(task: Task): boolean {
+  return task.skill === 'vocab' && /flashcard/i.test(task.title);
 }
 
 /** Whether "Làm ngay" can open something: a mock link needs a mock test for that week. */

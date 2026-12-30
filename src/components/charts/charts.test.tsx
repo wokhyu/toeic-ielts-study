@@ -13,9 +13,9 @@ describe('Heatmap', () => {
     render(<Heatmap data={data} today="2026-11-26" days={28} />);
     const chart = screen.getByRole('img');
     expect(chart).toHaveAccessibleName(/2 ngày có học/);
-    fireEvent.mouseEnter(screen.getByTitle('26/11/2026: 12 câu, 2 nhiệm vụ'));
+    fireEvent.mouseEnter(screen.getByTitle('26/11/2026: 12 câu, 2 việc'));
     expect(
-      screen.getByText('26/11/2026: 12 câu, 2 nhiệm vụ', { selector: 'span[aria-live]' }),
+      screen.getByText('26/11/2026: 12 câu, 2 việc', { selector: 'span[aria-live]' }),
     ).toBeInTheDocument();
   });
 });
@@ -31,7 +31,7 @@ describe('AccuracyBars', () => {
       />,
     );
     expect(screen.getByRole('img', { name: /Bị động: đúng 80%, khoảng tin cậy 49–94%/ })).toBeInTheDocument();
-    expect(screen.getByText(/2 câu · chưa đủ dữ liệu/)).toBeInTheDocument();
+    expect(screen.getByText(/2 câu, chưa đủ dữ liệu/)).toBeInTheDocument();
     expect(screen.queryByText('100%')).not.toBeInTheDocument();
   });
 });

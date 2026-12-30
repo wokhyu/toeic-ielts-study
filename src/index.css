@@ -16,17 +16,19 @@
   --color-surface: #ffffff; /* cards */
   --color-subtle: #f7f1e8; /* quiet panels inside cards */
   --color-muted: #efe7da; /* chips, hover */
+  --color-thumb: #ffffff; /* chosen tab of a segmented control; stands out from muted */
   --color-line: #ebe3d6; /* hairlines */
-  --color-line-strong: #d8ccb9; /* inputs, outlines */
+  --color-line-strong: #d8ccb9; /* button outlines */
+  --color-field: #9a8b72; /* borders of inputs, checkboxes and radios (3:1 on cards) */
 
   /* Text */
   --color-ink: #1f2a37;
   --color-ink-soft: #475467;
-  --color-ink-muted: #5f6b7a;
-  --color-ink-faint: #8a94a3;
+  --color-ink-muted: #5a6574;
+  --color-ink-faint: #7b8595; /* icons and disabled controls (3:1); text uses ink-muted or darker */
   --color-on-solid: #ffffff; /* text on brand, danger and ink fills */
 
-  /* Brand: teal; accent: coral */
+  /* Brand: teal; accent: coral. White text goes on accent-ink, never on accent (2.7:1). */
   --color-brand: #0f766e;
   --color-brand-strong: #115e59;
   --color-brand-soft: #e3f3ef;
@@ -38,6 +40,7 @@
 
   /* Friendly extras for illustrations, chips and badges */
   --color-butter: #fcd36b;
+  --color-on-butter: #1f2a37; /* text on butter, which stays bright in dark mode */
   --color-butter-soft: #fff4cf;
   --color-lilac: #a99af2;
   --color-lilac-soft: #efebfd;
@@ -78,6 +81,9 @@
   --animate-shake: shake 420ms ease-in-out;
   --animate-rise: rise 320ms ease-out;
   --animate-float: float 4s ease-in-out infinite;
+  --animate-sheet: sheet 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Placeholders wait a moment, so a page that is ready at once does not flash grey. */
+  --animate-late: late 400ms ease-out both;
 }
 
 [data-theme='dark'] {
@@ -86,13 +92,15 @@
   --color-surface: #1e222a;
   --color-subtle: #242932;
   --color-muted: #2c323c;
+  --color-thumb: #46505e;
   --color-line: #313844;
   --color-line-strong: #46505e;
+  --color-field: #78828f;
 
   --color-ink: #f4efe7;
   --color-ink-soft: #cfc8bc;
   --color-ink-muted: #aaa398;
-  --color-ink-faint: #827d74;
+  --color-ink-faint: #8f8a80;
   --color-on-solid: #10151b;
 
   --color-brand: #3cc7b4;
@@ -142,6 +150,13 @@ html {
   background: var(--color-canvas);
 }
 
+/* On touch screens the page behind a sheet stays put. Elsewhere hiding the scrollbar would shift it. */
+@media (pointer: coarse) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -152,6 +167,16 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* The page body takes focus after a route change so screen readers start there; it needs no ring. */
+main:focus {
+  outline: none;
+}
+
+/* Written without tokens: older browsers do not pass custom properties to ::backdrop. */
+dialog::backdrop {
+  background: rgb(20 24 30 / 0.5);
 }
 
 ::selection {
@@ -192,6 +217,23 @@ body {
   }
   to {
     transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sheet {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes late {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  100% {
     opacity: 1;
   }
 }
@@ -242,6 +284,48 @@ body {
 }
 .flip-back {
   transform: rotateY(180deg);
+}
+
+/*
+ * A row that scrolls sideways fades out where more is hidden. Being positioned, it
+ * also holds the screen-reader text inside it, which would otherwise widen the page.
+ */
+.scroll-fade {
+  position: relative;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start, 0px),
+    #000 calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+  scrollbar-width: none;
+}
+.scroll-fade::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * The section bar is fixed to the bottom of small screens. The footer keeps clear
+ * of it, and whatever sticks to the bottom of a page stops above it.
+ */
+:root {
+  --bottom-bar: 0px;
+}
+@media (width < 64rem) {
+  :root:has([data-bottom-bar]) {
+    --bottom-bar: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+  :root:has([data-bottom-bar]) .site-footer {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+/* What the Tab key or a jump brings into view stops clear of the bars. */
+:root {
+  scroll-padding-bottom: calc(var(--bottom-bar) + 6rem);
+}
+:root:has([data-top-bar]) {
+  scroll-padding-top: 6rem;
 }
 
 /* Respect the system "reduce motion" setting everywhere. */

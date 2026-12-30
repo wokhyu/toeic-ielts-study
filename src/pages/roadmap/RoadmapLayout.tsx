@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { CourseArt } from '../../components/art/CourseArt.tsx';
+import { Suspense, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
-  IconBook,
   IconCalendar,
   IconCards,
   IconChart,
@@ -13,11 +11,14 @@ import {
   IconTarget,
   IconTrophy,
 } from '../../components/icons.tsx';
-import { tabClass } from '../../components/styles.ts';
-import { Badge, Card, selectClass } from '../../components/ui.tsx';
-import type { Program, Track } from '../../content/schema.ts';
+import { SectionHeader } from '../../components/SectionHeader.tsx';
+import { SectionBar, SegmentNav, type NavItem } from '../../components/SectionNav.tsx';
+import { buttonClass } from '../../components/styles.ts';
+import { EmptyState, PageSkeleton, selectClass } from '../../components/ui.tsx';
 import { trackInfo } from '../../content/index.ts';
+import type { Program, Track } from '../../content/schema.ts';
 import { useAuth } from '../../lib/auth-context.ts';
+import { isFocusPath, pageName } from '../../lib/routes.ts';
 import type { RoadmapContext } from './context.ts';
 
 const TITLES: Record<Program, string> = {
@@ -26,11 +27,28 @@ const TITLES: Record<Program, string> = {
   french: 'Tiếng Pháp A1',
 };
 
-const tab = tabClass;
+/** The course's pages, most used first: on phones the first four make the bottom bar. */
+function pagesOf(program: Program, base: string, preview: boolean): NavItem[] {
+  const tested = program !== 'french';
+  const roadmap = { to: `${base}/lo-trinh`, label: 'Lộ trình', icon: IconCalendar };
+  const placement = { to: `${base}/bai-test`, label: 'Bài test', icon: IconTarget };
+  if (preview) return tested ? [roadmap, placement] : [roadmap];
+  return [
+    { to: `${base}/hom-nay`, label: 'Hôm nay', icon: IconSparkle },
+    roadmap,
+    ...(tested ? [{ to: `${base}/luyen`, label: 'Luyện đề', icon: IconPencil }] : []),
+    ...(program === 'ielts' ? [{ to: `${base}/viet-noi`, label: 'Viết & Nói', icon: IconMic }] : []),
+    { to: `${base}/flashcard`, label: 'Flashcard', icon: IconCards },
+    { to: `${base}/tien-bo`, label: 'Tiến bộ', icon: IconGrowth },
+    { to: `${base}/diem-thi-thu`, label: 'Điểm thi thử', icon: IconChart },
+    { to: `${base}/xep-hang`, label: 'Xếp hạng', icon: IconTrophy },
+    ...(tested ? [placement] : []),
+  ];
+}
 
 export function RoadmapLayout({ program, preview }: { program: Program; preview: boolean }) {
-  const { enrollmentFor } = useAuth();
-  const location = useLocation();
+  const { session, enrollmentFor } = useAuth();
+  const { pathname } = useLocation();
   const enrollment = preview ? undefined : enrollmentFor(program);
   const [previewTrack, setPreviewTrack] = useState<Track>('B');
   const usePreviewTrack = preview || enrollment?.status !== 'approved';
@@ -49,26 +67,45 @@ export function RoadmapLayout({ program, preview }: { program: Program; preview:
     setPreviewTrack,
   };
 
-  const onPlacement = location.pathname.endsWith('/bai-test');
-  const info = track ? trackInfo(program, track) : undefined;
+  const page = pathname.split('/')[3];
+  const needsTrack = !track && (page === 'hom-nay' || page === 'lo-trinh');
+  const content = needsTrack ? (
+    <EmptyState
+      title="Xếp nhánh trước khi bắt đầu"
+      mood="thinking"
+      action={
+        <div className="flex flex-wrap justify-center gap-2">
+          <Link to={`${base}/bai-test`} className={buttonClass('primary')}>
+            Làm bài test
+          </Link>
+          <Link to={`${base}/bai-test?cach=diem`} className={buttonClass('secondary')}>
+            Tôi đã có điểm thi thật
+          </Link>
+        </div>
+      }
+    >
+      Lộ trình có 3 nhánh theo trình độ. Bài test 50 câu, khoảng 40 phút, sẽ chọn nhánh hợp với bạn và mở việc
+      cho từng ngày.
+    </EmptyState>
+  ) : (
+    <Suspense key={page} fallback={<PageSkeleton />}>
+      <Outlet context={ctx} />
+    </Suspense>
+  );
+  if (isFocusPath(pathname)) return content;
 
+  const items = pagesOf(program, base, preview);
+  const info = track ? trackInfo(program, track) : undefined;
   return (
-    <div>
-      <div className="relative mb-5 overflow-hidden rounded-[var(--radius-card)] shadow-soft ring-1 ring-line">
-        <CourseArt course={program} className="absolute inset-0 h-full w-full opacity-60" />
-        <div className="relative flex flex-wrap items-center gap-3 bg-gradient-to-r from-surface via-surface/90 to-surface/30 px-5 py-5">
-          <div className="mr-auto">
-            <h1 className="text-2xl font-semibold tracking-tight">{TITLES[program]}</h1>
-            {info && (
-              <div className="mt-1.5">
-                <Badge color="blue">
-                  <IconTarget size={13} /> {info.label} · mục tiêu {info.target}
-                </Badge>
-              </div>
-            )}
-          </div>
-          {usePreviewTrack && tested && (
-            <label className="flex items-center gap-2 text-sm text-ink-soft">
+    <>
+      <SectionHeader
+        course={program}
+        section={TITLES[program]}
+        title={pageName(pathname) ?? TITLES[program]}
+        items={preview ? [] : items}
+        aside={
+          usePreviewTrack && tested ? (
+            <label className="flex flex-col gap-1 text-xs text-ink-soft sm:flex-row sm:items-center sm:gap-2 sm:text-sm">
               Xem nhánh
               <select
                 className={selectClass}
@@ -80,63 +117,25 @@ export function RoadmapLayout({ program, preview }: { program: Program; preview:
                 <option value="C">C</option>
               </select>
             </label>
-          )}
+          ) : info ? (
+            <p className="hidden text-right text-sm text-ink-soft sm:block">
+              {info.label}
+              <span className="block font-medium text-ink">Mục tiêu {info.target}</span>
+            </p>
+          ) : null
+        }
+      />
+      {preview && (
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <SegmentNav label={`Xem trước ${TITLES[program]}`} items={items} />
+          <p className="text-sm text-ink-soft sm:ml-auto">Đang xem trước, tiến độ không được lưu.</p>
+          <Link to={session ? '/khoa-hoc' : '/dang-ky'} className={buttonClass('primary', 'sm')}>
+            Đăng ký để học
+          </Link>
         </div>
-      </div>
-      <nav className="mb-5 flex gap-2 overflow-x-auto pb-1">
-        {!preview && (
-          <NavLink to={`${base}/hom-nay`} className={tab}>
-            <IconSparkle size={15} /> Hôm nay
-          </NavLink>
-        )}
-        {!preview && tested && (
-          <NavLink to={`${base}/luyen`} className={tab}>
-            <IconPencil size={15} /> Luyện đề
-          </NavLink>
-        )}
-        {!preview && program === 'ielts' && (
-          <NavLink to={`${base}/viet-noi`} className={tab}>
-            <IconMic size={15} /> Viết & Nói
-          </NavLink>
-        )}
-        <NavLink to={`${base}/lo-trinh`} className={tab}>
-          <IconCalendar size={15} /> Lộ trình
-        </NavLink>
-        {tested && (
-          <NavLink to={`${base}/bai-test`} className={tab}>
-            <IconTarget size={15} /> Bài test đầu vào
-          </NavLink>
-        )}
-        {!preview && (
-          <>
-            <NavLink to={`${base}/tien-bo`} className={tab}>
-              <IconGrowth size={15} /> Tiến bộ
-            </NavLink>
-            <NavLink to={`${base}/flashcard`} className={tab}>
-              <IconCards size={15} /> Flashcard
-            </NavLink>
-            <NavLink to={`${base}/diem-thi-thu`} className={tab}>
-              <IconChart size={15} /> Điểm thi thử
-            </NavLink>
-            <NavLink to={`${base}/xep-hang`} className={tab}>
-              <IconTrophy size={15} /> Xếp hạng
-            </NavLink>
-          </>
-        )}
-      </nav>
-      {!preview && !usePreviewTrack && !track && !onPlacement && (
-        <Card variant="soft" className="mb-5 flex items-start gap-3">
-          <IconBook className="mt-0.5 shrink-0 text-warn" />
-          <p className="text-sm">
-            Bạn chưa được xếp nhánh. Vào{' '}
-            <NavLink to={`${base}/bai-test`} className="font-medium text-brand-ink underline">
-              Bài test đầu vào
-            </NavLink>{' '}
-            để nhập điểm thi thật hoặc làm bài test ngắn (khoảng 40 phút).
-          </p>
-        </Card>
       )}
-      <Outlet context={ctx} />
-    </div>
+      {content}
+      {!preview && <SectionBar label={`Các trang của ${TITLES[program]}`} items={items} />}
+    </>
   );
 }

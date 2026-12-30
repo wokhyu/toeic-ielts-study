@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { roadmaps, speakingSets, writingPrompts } from '../../content/index.ts';
 import { findTask, taskHref } from '../../lib/roadmap.ts';
-import { clearDraft, promptTitle, readDraft, saveDraft } from './data.ts';
-import { fileTypeOf, pickMimeType } from './recorder.ts';
+import { clearDraft, promptTitle, readDraft, saveDraft, testPart } from './data.ts';
+import { dropUnsavedTakes, fileTypeOf, keepUnsavedTakes, pickMimeType, unsavedTakes } from './recorder.ts';
 import { WritingVisual } from './WritingVisual.tsx';
 
 describe('Writing and Speaking content', () => {
@@ -12,8 +12,10 @@ describe('Writing and Speaking content', () => {
       expect(writingPrompts.some((p) => p.week === week)).toBe(true);
       expect(speakingSets.some((s) => s.week === week)).toBe(true);
     }
-    expect(promptTitle('writing', 'w01-a')).toBe('Task 1 · Biểu đồ đường: giờ học online và ở thư viện');
-    expect(promptTitle('speaking', 's03')).toBe('Speaking · Công nghệ');
+    expect(promptTitle('writing', 'w01-a')).toBe('Biểu đồ đường: giờ học online và ở thư viện');
+    expect(testPart('writing', 'w01-a')).toBe('Writing Task 1');
+    expect(promptTitle('speaking', 's03')).toBe('Công nghệ');
+    expect(testPart('speaking', 's03')).toBe('Speaking');
     expect(promptTitle('writing', 'nope')).toBe('nope');
   });
 
@@ -56,6 +58,17 @@ describe('recording formats', () => {
     expect(fileTypeOf('audio/webm;codecs=opus')).toEqual({ ext: 'webm', contentType: 'audio/webm' });
     expect(fileTypeOf('audio/mp4')).toEqual({ ext: 'm4a', contentType: 'audio/mp4' });
     expect(fileTypeOf('')).toEqual({ ext: 'webm', contentType: 'audio/webm' });
+  });
+});
+
+describe('unsaved recordings', () => {
+  it('survive leaving the page until they are saved, apart for each learner and set', () => {
+    const take = { blob: new Blob(['a']), url: 'blob:1', seconds: 12 };
+    keepUnsavedTakes('anh:s01', { 0: take });
+    expect(unsavedTakes('anh:s01')).toEqual({ 0: take });
+    expect(unsavedTakes('binh:s01')).toEqual({});
+    dropUnsavedTakes('anh:s01');
+    expect(unsavedTakes('anh:s01')).toEqual({});
   });
 });
 

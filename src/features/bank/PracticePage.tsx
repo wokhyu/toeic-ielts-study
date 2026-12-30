@@ -1,26 +1,25 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Mascot } from '../../components/art/Mascot.tsx';
-import { Confetti } from '../../components/effects.tsx';
-import { IconArrowLeft, IconArrowRight, IconBookmark } from '../../components/icons.tsx';
-import { Button, Card, EmptyState, ErrorBox, Spinner } from '../../components/ui.tsx';
+import { FocusHeader } from '../../components/FocusHeader.tsx';
+import { buttonClass } from '../../components/styles.ts';
+import { Button, Card, EmptyState, ErrorBox, PageSkeleton, ProgressBar } from '../../components/ui.tsx';
 import { tagLabel } from '../../content/bank.ts';
-import { useAuth } from '../../lib/auth-context.ts';
+import { percent } from '../../lib/streak.ts';
 import { db, errorMessage } from '../../lib/supabase.ts';
 import { unwrap } from '../../lib/useAsync.ts';
 import { useBank } from './context.ts';
-import { hasAnswer, idsFrom, loadQuestions, type OtQuestion, type Response, type Reveal } from './data.ts';
-import { QuestionView } from './QuestionView.tsx';
-import { StimulusView } from './StimulusView.tsx';
+import { idsFrom, loadQuestions, nextRound, type OtQuestion } from './data.ts';
+import { PracticeCard } from './PracticeCard.tsx';
 
-const BATCH = 20;
+const ROUND = 20;
+const NONE: ReadonlySet<number> = new Set();
 
-const PRAISE = ['Chính xác!', 'Giỏi quá!', 'Tuyệt vời!', 'Đúng rồi, tiếp nào!', 'Bé Cú phục bạn luôn!'];
-const NUDGE = [
-  'Chưa đúng rồi, xem giải thích nhé.',
-  'Sai một chút thôi, đọc lời giải rồi thử câu sau.',
-  'Không sao, câu này sẽ quay lại để bạn ôn.',
-];
+interface Round {
+  questions: OtQuestion[];
+  /** Questions this sitting has not shown yet, after these. */
+  left: number;
+}
 
 /** Practice by topic (`chu-de/:topicId`) or by tag (`the/:tag`). Keyed so each one starts fresh. */
 export function PracticePage() {
@@ -32,216 +31,170 @@ export function PracticePage() {
 
 function Practice({ tag, topicId }: { tag?: string; topicId?: number }) {
   const { course, base } = useBank();
-  const [queue, setQueue] = useState<OtQuestion[]>([]);
-  const [offset, setOffset] = useState(0);
+  const [round, setRound] = useState<Round | null>(null);
+  /** Questions of the rounds before this one. */
+  const [shown, setShown] = useState(NONE);
   const [pos, setPos] = useState(0);
-  const [title, setTitle] = useState(tag ? tagLabel(course, tag) : '');
+  const [tally, setTally] = useState({ right: 0, wrong: 0 });
+  const [title, setTitle] = useState(tag ? tagLabel(course, tag) : 'Luyện tập');
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
 
   // State updates happen only after the request resolves, so this is safe to call from an effect.
-  const fetchBatch = useCallback(
-    (from: number) =>
-      Promise.resolve(
-        tag
-          ? db().rpc('ot_tag_question_ids', { p_course: course, p_tag: tag, p_limit: BATCH })
-          : db().rpc('ot_topic_question_ids', { p_topic: topicId, p_limit: BATCH, p_offset: from }),
-      )
-        .then((res) =>
-          loadQuestions(idsFrom(unwrap(res), tag ? 'ot_tag_question_ids' : 'ot_topic_question_ids')),
-        )
+  const fetchRound = useCallback(
+    (except: ReadonlySet<number>) => {
+      const list = async (offset: number) => {
+        if (!tag) {
+          const args = { p_topic: topicId, p_limit: 50, p_offset: offset };
+          return idsFrom(unwrap(await db().rpc('ot_topic_question_ids', args)), 'ot_topic_question_ids');
+        }
+        // A tag has one page only; its new questions come first.
+        if (offset > 0) return [];
+        const args = { p_course: course, p_tag: tag, p_limit: 50 };
+        return idsFrom(unwrap(await db().rpc('ot_tag_question_ids', args)), 'ot_tag_question_ids');
+      };
+      return nextRound(list, except, ROUND)
+        .then(async ({ ids, left }) => ({ questions: await loadQuestions(ids), left }))
         .then(
-          (questions) => {
-            setQueue(questions);
+          (r) => {
+            setRound(r);
             setPos(0);
-            setOffset(from);
+            setTally({ right: 0, wrong: 0 });
+            setError(null);
           },
           (e: unknown) => setError(errorMessage(e)),
-        )
-        .finally(() => setLoading(false)),
+        );
+    },
     [course, tag, topicId],
   );
 
   useEffect(() => {
-    void fetchBatch(0);
+    void fetchRound(NONE);
     if (topicId !== undefined) {
       void db()
         .from('ot_topics')
         .select('name')
         .eq('id', topicId)
         .maybeSingle()
-        .then(({ data }) => setTitle((data?.name as string) ?? ''));
+        .then(({ data }) => {
+          if (data?.name) setTitle(data.name as string);
+        });
     }
-  }, [fetchBatch, topicId]);
+  }, [fetchRound, topicId]);
 
-  const next = () => {
-    if (pos + 1 < queue.length) {
-      setPos(pos + 1);
-      return;
-    }
-    setLoading(true);
-    void fetchBatch(tag || queue.length < BATCH ? 0 : offset + BATCH);
+  const load = (except: ReadonlySet<number>) => {
+    setShown(except);
+    setRound(null);
+    setError(null);
+    void fetchRound(except);
   };
 
-  const q = queue[pos];
+  const count = round?.questions.length ?? 0;
+  const q = round?.questions[pos];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <Link to={base} className="inline-flex items-center gap-1 text-brand-ink hover:underline">
-          <IconArrowLeft size={15} /> Chủ đề
-        </Link>
-        <span className="font-semibold text-ink">{title}</span>
-      </div>
-      {error && <ErrorBox message={error} />}
-      {loading ? (
-        <Spinner />
-      ) : !q ? (
-        <EmptyState title="Phần này chưa có câu hỏi">
-          Bé Cú đang soạn thêm. Bạn quay lại danh sách chủ đề và chọn phần khác nhé.
+    <div className="mx-auto max-w-4xl">
+      <FocusHeader
+        to={base}
+        back="danh sách chủ đề"
+        title={title}
+        aside={
+          q && (
+            <span className="shrink-0 text-sm font-medium text-ink-soft tabular-nums">
+              {pos + 1}/{count} câu
+            </span>
+          )
+        }
+      />
+      {q && (
+        <div className="mb-4">
+          <ProgressBar value={percent(pos, count)} label="Tiến độ lượt luyện này" />
+        </div>
+      )}
+      {error ? (
+        <ErrorBox message={error} onRetry={() => load(shown)} />
+      ) : !round ? (
+        <PageSkeleton />
+      ) : count === 0 ? (
+        <EmptyState
+          title="Phần này chưa có câu hỏi"
+          action={
+            <Link to={base} className={buttonClass('primary')}>
+              Chọn chủ đề khác
+            </Link>
+          }
+        >
+          Bé Cú đang soạn thêm câu cho phần này.
         </EmptyState>
+      ) : q ? (
+        <PracticeCard
+          key={q.id}
+          q={q}
+          index={pos + 1}
+          follows={pos > 0}
+          onNext={() => setPos(pos + 1)}
+          onResult={(r) => {
+            if (r.is_correct === true) setTally((t) => ({ ...t, right: t.right + 1 }));
+            else if (r.is_correct === false) setTally((t) => ({ ...t, wrong: t.wrong + 1 }));
+          }}
+        />
       ) : (
-        <PracticeCard key={q.id} q={q} index={offset + pos + 1} onNext={next} />
+        <RoundDone
+          {...tally}
+          total={count}
+          base={base}
+          moreLabel={round.left > 0 ? `Làm ${Math.min(ROUND, round.left)} câu nữa` : 'Luyện lại từ đầu'}
+          onMore={() =>
+            load(round.left > 0 ? new Set([...shown, ...round.questions.map((x) => x.id)]) : NONE)
+          }
+        />
       )}
     </div>
   );
 }
 
-/** Keyed by question id, so the answer and explanation reset for each new question. */
-export function PracticeCard({
-  q,
-  index,
-  onNext,
-  mode = 'practice',
-  extra,
-  task,
-  onResult,
+/** After a round of questions: how it went, and what to do next. */
+function RoundDone({
+  right,
+  wrong,
+  total,
+  base,
+  moreLabel,
+  onMore,
 }: {
-  q: OtQuestion;
-  index: number;
-  onNext(): void;
-  /** 'review' when the question comes from the due review list; it moves the review schedule. */
-  mode?: 'practice' | 'review';
-  /** Extra buttons next to the usual ones. */
-  extra?: ReactNode;
-  /** Roadmap task this answer counts towards ("Làm ngay"). */
-  task?: string;
-  /** Called with the graded result. */
-  onResult?(result: Reveal): void;
+  right: number;
+  wrong: number;
+  total: number;
+  base: string;
+  moreLabel: string;
+  onMore(): void;
 }) {
-  const { session } = useAuth();
-  const { course } = useBank();
-  const userId = session?.user.id;
-  const [response, setResponse] = useState<Response>(null);
-  const [reveal, setReveal] = useState<Reveal | null>(null);
-  const [bookmarked, setBookmarked] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  // Time on the question, from first render to "Kiểm tra", stored with the answer.
-  const shownAt = useRef(0);
-
-  useEffect(() => {
-    shownAt.current = Date.now();
-  }, []);
-
-  useEffect(() => {
-    if (!userId) return;
-    void db()
-      .from('ot_bookmarks')
-      .select('question_id')
-      .eq('question_id', q.id)
-      .eq('user_id', userId)
-      .then(({ data }) => setBookmarked((data ?? []).length > 0));
-  }, [q.id, userId]);
-
-  const check = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const result = unwrap(
-        await db().rpc('ot_answer_practice', {
-          p_question: q.id,
-          p_response: response,
-          p_time_ms: shownAt.current ? Date.now() - shownAt.current : null,
-          p_mode: mode,
-          ...(task ? { p_task: task } : {}),
-        }),
-      ) as Reveal;
-      setReveal(result);
-      onResult?.(result);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const toggleBookmark = async () => {
-    const { data, error: err } = await db().rpc('ot_toggle_bookmark', { p_question: q.id });
-    if (err) setError(errorMessage(err));
-    else setBookmarked(Boolean(data));
-  };
-
-  const passage = q.stimulus?.kind === 'passage';
-  const checkLabel =
-    q.type === 'essay' ? (course === 'on-tap-11' ? 'Xem lời giải' : 'Xem giải thích') : 'Kiểm tra';
-
-  const verdict = reveal && q.type !== 'essay' ? reveal.is_correct : null;
-
+  const answered = right + wrong;
+  const skipped = total - answered;
   return (
-    <div className={`relative ${verdict === false ? 'animate-shake' : ''}`}>
-      <Confetti fire={verdict === true ? index : 0} />
-      <Card>
-        <div className={passage ? 'grid gap-4 md:grid-cols-2' : 'space-y-4'}>
-          {q.stimulus && <StimulusView stimulus={q.stimulus} showTranscript={Boolean(reveal)} />}
-          <div>
-            <QuestionView q={q} index={index} response={response} onChange={setResponse} reveal={reveal} />
-            {verdict !== null && (
-              <div
-                className={`mt-4 flex items-center gap-3 rounded-2xl p-3 ${verdict ? 'bg-ok-soft' : 'bg-accent-soft'}`}
-                role="status"
-              >
-                <span className="animate-pop">
-                  <Mascot mood={verdict ? 'cheer' : 'oops'} size={48} decorative />
-                </span>
-                <p className={`text-sm font-medium ${verdict ? 'text-ok-ink' : 'text-accent-ink'}`}>
-                  {(verdict ? PRAISE : NUDGE)[index % (verdict ? PRAISE.length : NUDGE.length)]}
-                </p>
-              </div>
-            )}
-            {error && (
-              <div className="mt-3">
-                <ErrorBox message={error} />
-              </div>
-            )}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {!reveal ? (
-                <Button onClick={() => void check()} disabled={busy || !hasAnswer(q, response)}>
-                  {checkLabel}
-                </Button>
-              ) : (
-                <Button onClick={onNext}>
-                  Câu tiếp <IconArrowRight size={16} />
-                </Button>
-              )}
-              {!reveal && (
-                <Button variant="ghost" onClick={onNext}>
-                  Bỏ qua
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                onClick={() => void toggleBookmark()}
-                aria-pressed={bookmarked}
-                className={bookmarked ? 'text-accent-ink' : ''}
-              >
-                <IconBookmark size={16} filled={bookmarked} /> {bookmarked ? 'Đã đánh dấu' : 'Đánh dấu'}
-              </Button>
-              {extra}
-            </div>
-          </div>
-        </div>
-      </Card>
-    </div>
+    <Card variant="hero" className="flex flex-col items-center gap-2 !py-8 text-center">
+      <Mascot mood={answered > 0 && right >= wrong ? 'cheer' : 'happy'} size={96} decorative />
+      <h2 className="mt-1 text-xl font-semibold text-ink">
+        {answered > 0 ? `Đúng ${right}/${answered} câu` : 'Hết lượt này rồi'}
+      </h2>
+      <p className="max-w-md text-sm text-ink-soft">
+        {wrong > 0
+          ? `${wrong} câu sai sẽ quay lại ở mục Ôn lại sau 1 ngày.`
+          : answered > 0
+            ? 'Không sai câu nào, giỏi quá!'
+            : ''}
+        {skipped > 0 && ` Bạn đã bỏ qua ${skipped} câu.`}
+      </p>
+      <div className="mt-3 flex flex-wrap justify-center gap-2">
+        <Button onClick={onMore}>{moreLabel}</Button>
+        {wrong > 0 && (
+          <Link to={`${base}/on-lai?tab=sai`} className={buttonClass('secondary')}>
+            Xem câu sai
+          </Link>
+        )}
+        <Link to={base} className={buttonClass('ghost')}>
+          Chọn chủ đề khác
+        </Link>
+      </div>
+    </Card>
   );
 }

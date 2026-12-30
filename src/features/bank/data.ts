@@ -11,7 +11,7 @@ export type {
   Stimulus,
   TopicRow,
 } from '../../lib/bank.ts';
-export { hasAnswer, idsFrom, toTree } from '../../lib/bank.ts';
+export { hasAnswer, idsFrom, nextRound, toTree } from '../../lib/bank.ts';
 
 /** Progress on the roadmap task a practice answer counted towards. */
 export interface TaskProgressInfo {
