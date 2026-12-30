@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Button, Card, ErrorBox, Field, inputClass } from '../../components/ui.tsx';
+import { buttonClass } from '../../components/styles.ts';
+import { Button, Card, ErrorBox, Field, inputClass, PasswordField } from '../../components/ui.tsx';
 import { useAuth } from '../../lib/auth-context.ts';
-import { db, errorMessage, isSupabaseConfigured } from '../../lib/supabase.ts';
+import { authErrorMessage } from '../../lib/auth-errors.ts';
+import { db, isSupabaseConfigured } from '../../lib/supabase.ts';
 import { AuthHeader } from './AuthHeader.tsx';
 
 export function RegisterPage() {
@@ -18,14 +20,10 @@ export function RegisterPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) {
-      setError('Mật khẩu cần ít nhất 8 ký tự.');
-      return;
-    }
     setBusy(true);
     setError(null);
     const { data, error: err } = await db().auth.signUp({
-      email,
+      email: email.trim(),
       password,
       options: {
         data: { display_name: name.trim() },
@@ -34,7 +32,7 @@ export function RegisterPage() {
     });
     setBusy(false);
     if (err) {
-      setError(errorMessage(err));
+      setError(authErrorMessage(err));
       return;
     }
     // With e-mail confirmation on, there is no session until the link is clicked.
@@ -45,25 +43,26 @@ export function RegisterPage() {
     return (
       <Card className="mx-auto max-w-sm">
         <AuthHeader mood="cheer" title="Kiểm tra email nhé" />
-        <p className="mt-2 text-sm text-ink-soft">
-          Đã gửi link xác nhận tới <b>{email}</b>. Bấm link trong email rồi đăng nhập, sau đó chọn khóa học
-          muốn đăng ký.
+        <p className="text-sm text-ink-soft">
+          Đã gửi link xác nhận tới <b className="break-words text-ink">{email}</b>. Bấm link đó rồi đăng nhập
+          để chọn khóa học. Vài phút mà chưa thấy thì tìm trong thư rác.
         </p>
+        <Link to="/dang-nhap" className={buttonClass('primary', 'md', 'mt-4 w-full')}>
+          Đến trang đăng nhập
+        </Link>
       </Card>
     );
   }
 
   return (
     <Card className="mx-auto max-w-sm">
-      <AuthHeader
-        mood="cheer"
-        title="Tạo tài khoản"
-        subtitle="Vài giây thôi, rồi gửi yêu cầu vào khóa học."
-      />
+      <AuthHeader mood="cheer" title="Tạo tài khoản" subtitle="Xong là gửi được yêu cầu vào khóa học ngay." />
       <form className="space-y-3" onSubmit={(e) => void submit(e)}>
-        <Field label="Tên hiển thị">
+        <Field label="Tên hiển thị" hint="Các bạn cùng khóa thấy tên này trên bảng xếp hạng.">
           <input
             className={inputClass}
+            name="name"
+            autoComplete="name"
             required
             maxLength={60}
             value={name}
@@ -74,28 +73,31 @@ export function RegisterPage() {
           <input
             className={inputClass}
             type="email"
+            name="email"
+            autoComplete="username"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </Field>
-        <Field label="Mật khẩu" hint="Ít nhất 8 ký tự">
-          <input
-            className={inputClass}
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </Field>
+        <PasswordField
+          label="Mật khẩu"
+          hint="Ít nhất 8 ký tự."
+          name="password"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
         {error && <ErrorBox message={error} />}
         <Button type="submit" className="w-full" disabled={busy || !isSupabaseConfigured}>
-          Đăng ký
+          {busy ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
         </Button>
       </form>
-      <p className="mt-4 text-sm">
+      <p className="mt-4 border-t border-line pt-4 text-center text-sm text-ink-soft">
         Đã có tài khoản?{' '}
-        <Link to="/dang-nhap" className="text-brand-ink hover:underline">
+        <Link to="/dang-nhap" className="font-medium text-brand-ink underline underline-offset-2">
           Đăng nhập
         </Link>
       </p>

@@ -63,7 +63,7 @@ export function Mascot({
       viewBox="0 0 120 124"
       width={size}
       height={size}
-      className={className}
+      className={`shrink-0 ${className}`}
       role={decorative ? undefined : 'img'}
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : LABEL[mood]}

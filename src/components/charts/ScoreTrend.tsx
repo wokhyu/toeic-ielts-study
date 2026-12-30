@@ -1,17 +1,8 @@
-import {
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Program } from '../../content/schema.ts';
 import { formatDateVN } from '../../lib/dates.ts';
 import { prefersReducedMotion } from '../../lib/theme.ts';
+import { ChartFrame } from './ChartFrame.tsx';
 
 export interface ScorePoint {
   taken_at: string;
@@ -55,76 +46,80 @@ export function ScoreTrend({
   const animate = !prefersReducedMotion();
   const data = rows.map((r) => ({ ...r, label: formatDateVN(r.taken_at).slice(0, 5) }));
   return (
-    <div style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, left: -10, right: 12 }}>
-          <CartesianGrid vertical={false} stroke="var(--color-grid)" />
-          <XAxis
-            dataKey="label"
-            fontSize={12}
-            tick={{ fill: 'var(--color-ink-muted)' }}
-            axisLine={{ stroke: 'var(--color-axis)' }}
-            tickLine={false}
-          />
-          <YAxis
-            fontSize={12}
-            domain={[0, MAX_SCORE[program]]}
-            tick={{ fill: 'var(--color-ink-muted)' }}
-            axisLine={false}
-            tickLine={false}
-          />
-          <Tooltip
-            cursor={{ stroke: 'var(--color-axis)' }}
-            contentStyle={{
-              background: 'var(--color-surface)',
-              border: '1px solid var(--color-line)',
-              borderRadius: 12,
-              boxShadow: 'var(--shadow-soft)',
-              fontSize: 13,
+    <ChartFrame height={height}>
+      <LineChart
+        data={data}
+        margin={{ top: 8, left: -10, right: 12 }}
+        aria-label="Biểu đồ điểm qua từng lần thi, dùng phím mũi tên để xem từng lần"
+      >
+        <CartesianGrid vertical={false} stroke="var(--color-grid)" />
+        <XAxis
+          dataKey="label"
+          fontSize={12}
+          tick={{ fill: 'var(--color-ink-muted)' }}
+          axisLine={{ stroke: 'var(--color-axis)' }}
+          tickLine={false}
+        />
+        <YAxis
+          fontSize={12}
+          domain={[0, MAX_SCORE[program]]}
+          tick={{ fill: 'var(--color-ink-muted)' }}
+          axisLine={false}
+          tickLine={false}
+        />
+        <Tooltip
+          cursor={{ stroke: 'var(--color-axis)' }}
+          contentStyle={{
+            background: 'var(--color-surface)',
+            border: '1px solid var(--color-line)',
+            borderRadius: 12,
+            boxShadow: 'var(--shadow-soft)',
+            fontSize: 13,
+          }}
+          labelStyle={{ color: 'var(--color-ink-muted)' }}
+          itemStyle={{ color: 'var(--color-ink)' }}
+        />
+        <Legend
+          itemSorter={(item) => fields.indexOf(String(item.dataKey))}
+          iconType="plainline"
+          wrapperStyle={{ fontSize: 13 }}
+          formatter={(value: string) => <span style={{ color: 'var(--color-ink-soft)' }}>{value}</span>}
+        />
+        {target != null && (
+          <ReferenceLine
+            y={target}
+            stroke="var(--color-accent)"
+            strokeDasharray="6 4"
+            label={{
+              value: `Mục tiêu ${target}`,
+              // Scores climb towards the target, so the space above its left end stays free.
+              position: 'insideBottomLeft',
+              fill: 'var(--color-accent-ink)',
+              fontSize: 12,
             }}
-            labelStyle={{ color: 'var(--color-ink-muted)' }}
-            itemStyle={{ color: 'var(--color-ink)' }}
           />
-          <Legend
-            itemSorter={(item) => fields.indexOf(String(item.dataKey))}
-            iconType="plainline"
-            formatter={(value: string) => <span style={{ color: 'var(--color-ink-soft)' }}>{value}</span>}
+        )}
+        {fields.map((f, i) => (
+          <Line
+            key={f}
+            type="monotone"
+            dataKey={f}
+            name={LABEL[f]}
+            stroke={`var(--color-series-${i + 1})`}
+            strokeWidth={2}
+            strokeLinecap="round"
+            dot={{
+              r: 4,
+              strokeWidth: 2,
+              stroke: 'var(--color-surface)',
+              fill: `var(--color-series-${i + 1})`,
+            }}
+            activeDot={{ r: 6, strokeWidth: 2, stroke: 'var(--color-surface)' }}
+            connectNulls
+            isAnimationActive={animate}
           />
-          {target != null && (
-            <ReferenceLine
-              y={target}
-              stroke="var(--color-accent)"
-              strokeDasharray="6 4"
-              label={{
-                value: `Mục tiêu ${target}`,
-                position: 'insideTopRight',
-                fill: 'var(--color-accent-ink)',
-                fontSize: 12,
-              }}
-            />
-          )}
-          {fields.map((f, i) => (
-            <Line
-              key={f}
-              type="monotone"
-              dataKey={f}
-              name={LABEL[f]}
-              stroke={`var(--color-series-${i + 1})`}
-              strokeWidth={2}
-              strokeLinecap="round"
-              dot={{
-                r: 4,
-                strokeWidth: 2,
-                stroke: 'var(--color-surface)',
-                fill: `var(--color-series-${i + 1})`,
-              }}
-              activeDot={{ r: 6, strokeWidth: 2, stroke: 'var(--color-surface)' }}
-              connectNulls
-              isAnimationActive={animate}
-            />
-          ))}
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
+        ))}
+      </LineChart>
+    </ChartFrame>
   );
 }

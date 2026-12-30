@@ -1,13 +1,21 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Mascot } from '../../components/art/Mascot.tsx';
 import { AccuracyBars, type AccuracyRow } from '../../components/charts/AccuracyBars.tsx';
 import { Heatmap } from '../../components/charts/Heatmap.tsx';
 import { ScoreTrend } from '../../components/charts/ScoreTrend.tsx';
 import { Confetti } from '../../components/effects.tsx';
-import { IconCalendar, IconClock, IconFlame, IconRepeat, IconTarget } from '../../components/icons.tsx';
+import {
+  IconCalendar,
+  IconChevronDown,
+  IconClock,
+  IconFlame,
+  IconRepeat,
+  IconTarget,
+} from '../../components/icons.tsx';
+import { Segmented } from '../../components/Segmented.tsx';
 import { buttonClass } from '../../components/styles.ts';
-import { Card, Chip, EmptyState, ErrorBox, InfoHint, Spinner, StatTile } from '../../components/ui.tsx';
+import { Card, EmptyState, ErrorBox, InfoHint, PageSkeleton, StatTile } from '../../components/ui.tsx';
 import { badgesFor } from '../../content/badges.ts';
 import { tagLabel } from '../../content/bank.ts';
 import { formatDateVN, toDateVN } from '../../lib/dates.ts';
@@ -21,10 +29,14 @@ import type { Achievement, Progress } from './data.ts';
 
 type Window = 'all' | '30d';
 
+/** Rows of the accuracy-by-topic list before "Xem thêm". */
+const FIRST_TAGS = 6;
+const MAX_TAGS = 14;
+
 /**
- * The "Tiến bộ" tab: study calendar, accuracy by Part and by grammar point with
- * honest uncertainty, the weakest points with a direct link to practise them,
- * mock test trend and badges. Admins reuse it for any learner via `userId`.
+ * The "Tiến bộ" tab: what to practise next and accuracy with honest
+ * uncertainty, then the study calendar, mock test trend and badges.
+ * Admins reuse it for any learner via `userId`.
  */
 export function ProgressPage({
   course,
@@ -51,10 +63,10 @@ export function ProgressPage({
     ) as Progress;
     return { progress, fresh };
   }, [course, userId, own]);
-  const { data, loading, error } = useAsync(load);
+  const { data, loading, error, reload } = useAsync(load);
 
-  if (loading) return <Spinner label="Bé Cú đang tổng hợp kết quả…" />;
-  if (error) return <ErrorBox message={error} />;
+  if (loading) return <PageSkeleton />;
+  if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return null;
   const { progress: p, fresh } = data;
   const t = p.totals;
@@ -76,19 +88,35 @@ export function ProgressPage({
   const weak = weakest(tagRows.length > 0 ? tagRows : chapterRows);
   const practiceLink = (row: AccuracyRow) =>
     tagRows.length > 0 ? (
-      <Link to={`${base}/the/${row.key}`} className={buttonClass('soft', 'sm')}>
-        Luyện phần này
+      <Link
+        to={`${base}/the/${row.key}`}
+        aria-label={`Luyện ${row.label}`}
+        className={buttonClass('soft', 'sm')}
+      >
+        Luyện
       </Link>
     ) : undefined;
 
   const answers = win === '30d' ? t.answers_30d : t.answers;
   const correct = win === '30d' ? t.correct_30d : t.correct;
   const empty = t.answers === 0 && t.tasks === 0 && t.cards === 0;
-  const earned = new Map(p.badges.map((b) => [b.id, b.awarded_at]));
   const freshIds = new Set(fresh.map((f) => f.badge_id));
+  const measured = hasBank && t.answers > 0;
+  const scores = roadmap && p.mock_scores.length > 0;
+
+  const calendar = (
+    <Panel
+      title="Lịch học"
+      hintLabel="lịch học"
+      hint="Mỗi ô là một ngày, mỗi cột là một tuần (thứ Hai ở trên cùng). Ô càng đậm thì hôm đó bạn làm càng nhiều: câu hỏi, việc trong lộ trình và lượt ôn thẻ đều được tính. Ô viền cam là hôm nay."
+    >
+      <Heatmap data={p.heatmap} today={p.today} />
+    </Panel>
+  );
+  const badges = <Badges course={course} earned={p.badges} fresh={freshIds} />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {fresh.length > 0 && (
         <Card variant="hero" className="relative flex items-center gap-4 overflow-hidden">
           <Confetti fire={fresh.length} pieces={28} />
@@ -99,7 +127,7 @@ export function ProgressPage({
               {badgesFor(course)
                 .filter((b) => freshIds.has(b.id))
                 .map((b) => `${b.icon} ${b.name}`)
-                .join(' · ')}
+                .join(', ')}
             </p>
           </div>
         </Card>
@@ -107,15 +135,15 @@ export function ProgressPage({
 
       {empty && own && (
         <EmptyState title="Chưa có dữ liệu để tổng hợp" mood="happy">
-          Làm vài câu luyện tập, tích một nhiệm vụ hoặc ôn flashcard, rồi quay lại đây để xem biểu đồ tiến bộ.
+          Làm vài câu luyện tập, tích một việc hoặc ôn flashcard, rồi quay lại đây để xem biểu đồ tiến bộ.
         </EmptyState>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-3 ${hasBank ? 'lg:grid-cols-4' : ''}`}>
         <StatTile
           label="Chuỗi ngày học"
           value={`${p.streak.current_streak} ngày`}
-          note={`Dài nhất: ${p.streak.longest_streak} ngày`}
+          note={`Dài nhất ${p.streak.longest_streak} ngày`}
           icon={<IconFlame />}
           tone="accent"
         />
@@ -129,16 +157,16 @@ export function ProgressPage({
         {hasBank && (
           <>
             <StatTile
-              label={win === '30d' ? 'Độ chính xác 30 ngày' : 'Độ chính xác'}
-              value={answers > 0 ? `${percent(correct, answers)}%` : '—'}
-              note={`${correct}/${answers} câu đúng`}
+              label={win === '30d' ? 'Tỉ lệ đúng 30 ngày' : 'Tỉ lệ đúng'}
+              value={answers > 0 ? `${percent(correct, answers)}%` : '–'}
+              note={`${correct}/${answers} câu`}
               icon={<IconTarget />}
               tone="brand"
             />
             <StatTile
               label="Thời gian mỗi câu"
               value={formatDuration(t.median_time_ms)}
-              note="trung vị, khi luyện tập"
+              note="Trung vị khi luyện tập"
               icon={<IconClock />}
               tone="lilac"
             />
@@ -147,117 +175,179 @@ export function ProgressPage({
       </div>
 
       {own && t.due_reviews > 0 && (
-        <Card variant="soft" className="flex flex-wrap items-center gap-3">
-          <IconRepeat className="text-accent-ink" />
-          <p className="mr-auto text-sm">
-            Có <b>{t.due_reviews}</b> câu từng làm sai đã đến hạn ôn lại hôm nay.
+        <Card variant="soft" className="flex items-center gap-3">
+          <IconRepeat size={22} className="shrink-0 text-accent-ink" />
+          <p className="min-w-0 flex-1 text-sm text-ink">
+            <b>{t.due_reviews}</b> câu từng làm sai đã đến hạn ôn lại.
           </p>
-          <Link to={`${base}/on-lai`} className={buttonClass('accent', 'sm')}>
+          <Link to={`${base}/on-lai`} className={buttonClass('primary', 'sm')}>
             Ôn ngay
           </Link>
         </Card>
       )}
 
-      <Card>
-        <div className="mb-3 flex items-center gap-2">
-          <h2 className="font-semibold text-ink">Lịch học</h2>
-          <InfoHint label="lịch học">
-            Mỗi ô là một ngày, mỗi cột là một tuần (thứ Hai ở trên cùng). Ô càng đậm thì hôm đó bạn làm càng
-            nhiều: câu hỏi, nhiệm vụ và lượt ôn thẻ đều được tính. Ô viền cam là hôm nay.
-          </InfoHint>
-        </div>
-        <Heatmap data={p.heatmap} today={p.today} />
-      </Card>
-
-      {hasBank && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-ink-soft">Tính độ chính xác trong:</span>
-          <Chip active={win === '30d'} onClick={() => setWin('30d')}>
-            30 ngày qua
-          </Chip>
-          <Chip active={win === 'all'} onClick={() => setWin('all')}>
-            Từ trước tới nay
-          </Chip>
-        </div>
-      )}
-
-      {weak.length > 0 && (
-        <Card>
-          <div className="mb-3 flex items-center gap-2">
-            <h2 className="font-semibold text-ink">Cần luyện thêm</h2>
-            <InfoHint label="cách chọn phần cần luyện">
-              Chỉ xét các phần bạn đã làm từ 5 câu trở lên và đúng dưới 80%. Phần nào ngay cả ước lượng lạc
-              quan nhất (đầu trên của khoảng tin cậy) vẫn thấp thì xếp lên trước.
-            </InfoHint>
-          </div>
-          <AccuracyBars rows={weak.map((r) => ({ ...r, action: own ? practiceLink(r) : undefined }))} />
-        </Card>
-      )}
-
-      {chapterRows.length > 0 && (
-        <Card>
-          <div className="mb-3 flex items-center gap-2">
-            <h2 className="font-semibold text-ink">
-              {roadmap ? 'Độ chính xác theo Part' : 'Độ chính xác theo chương'}
-            </h2>
-            <InfoHint label="khoảng tin cậy">
-              Thanh màu là tỉ lệ câu đúng. Vạch mảnh màu tối là khoảng tin cậy 95%: trình độ thật của bạn
-              nhiều khả năng nằm trong khoảng này. Làm ít câu thì khoảng rộng, làm nhiều thì khoảng hẹp lại.
-              Dưới 5 câu thì chưa vẽ.
-            </InfoHint>
-          </div>
-          <AccuracyBars rows={chapterRows} />
-        </Card>
-      )}
-
-      {tagRows.length > 0 && (
-        <Card>
-          <h2 className="mb-3 font-semibold text-ink">Độ chính xác theo chủ điểm</h2>
-          <AccuracyBars rows={[...tagRows].sort((a, b) => b.n - a.n).slice(0, 14)} />
-        </Card>
-      )}
-
-      {roadmap && p.mock_scores.length > 0 && (
-        <Card>
-          <h2 className="mb-3 font-semibold text-ink">Điểm thi thử</h2>
-          <ScoreTrend
-            program={course}
-            rows={p.mock_scores}
-            target={targetScore(course, track ?? null)}
-            height={240}
-          />
-        </Card>
-      )}
-
-      <Card>
-        <h2 className="mb-3 font-semibold text-ink">
-          Huy hiệu · {[...earned.keys()].length}/{badgesFor(course).length}
-        </h2>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {badgesFor(course).map((b) => {
-            const at = earned.get(b.id);
-            return (
-              <li
-                key={b.id}
-                className={`flex flex-col items-center rounded-2xl p-3 text-center ring-1 ${
-                  at ? 'bg-butter-soft ring-butter/50' : 'bg-subtle ring-line'
-                } ${freshIds.has(b.id) ? 'animate-pop' : ''}`}
+      {measured || scores ? (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="space-y-4">
+            {measured && (
+              <Segmented
+                label="Tính tỉ lệ đúng trong"
+                value={win}
+                onChange={(v) => setWin(v)}
+                options={[
+                  { value: '30d', label: '30 ngày qua' },
+                  { value: 'all', label: 'Từ trước tới nay' },
+                ]}
+              />
+            )}
+            {weak.length > 0 && (
+              <Panel
+                title="Cần luyện thêm"
+                hintLabel="cách chọn phần cần luyện"
+                hint="Chỉ xét các phần bạn đã làm từ 5 câu trở lên và đúng dưới 80%. Phần nào ngay cả ước lượng lạc quan nhất (đầu trên của khoảng tin cậy) vẫn thấp thì xếp lên trước."
               >
-                <span className={`text-3xl ${at ? '' : 'opacity-30 grayscale'}`} aria-hidden="true">
-                  {b.icon}
-                </span>
-                <span className={`mt-1 text-sm font-semibold ${at ? 'text-ink' : 'text-ink-muted'}`}>
+                <AccuracyBars rows={weak.map((r) => ({ ...r, action: own ? practiceLink(r) : undefined }))} />
+              </Panel>
+            )}
+            {chapterRows.length > 0 && (
+              <Panel
+                title={roadmap ? 'Tỉ lệ đúng theo Part' : 'Tỉ lệ đúng theo chương'}
+                hintLabel="khoảng tin cậy"
+                hint="Thanh màu là tỉ lệ câu đúng. Vạch mảnh màu tối là khoảng tin cậy 95%: trình độ thật của bạn nhiều khả năng nằm trong khoảng này. Làm ít câu thì khoảng rộng, làm nhiều thì khoảng hẹp lại. Dưới 5 câu thì chưa vẽ."
+              >
+                <AccuracyBars rows={chapterRows} />
+              </Panel>
+            )}
+            {tagRows.length > 0 && <TagAccuracy rows={[...tagRows].sort((a, b) => b.n - a.n)} />}
+            {measured && answers === 0 && (
+              <Card>
+                <p className="text-sm text-ink-soft">
+                  30 ngày qua chưa làm câu nào. Chọn "Từ trước tới nay" để xem kết quả cũ.
+                </p>
+              </Card>
+            )}
+            {scores && (
+              <Panel title="Điểm thi thử">
+                <ScoreTrend
+                  program={course}
+                  rows={p.mock_scores}
+                  target={targetScore(course, track ?? null)}
+                  height={240}
+                />
+              </Panel>
+            )}
+          </div>
+          <div className="space-y-4">
+            {calendar}
+            {badges}
+          </div>
+        </div>
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          {calendar}
+          {badges}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Panel({
+  title,
+  hint,
+  hintLabel,
+  children,
+}: {
+  title: string;
+  /** Longer explanation behind an "i" button. */
+  hint?: string;
+  hintLabel?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card>
+      <div className="mb-3 flex items-center gap-2">
+        <h2 className="font-semibold text-ink">{title}</h2>
+        {hint && <InfoHint label={hintLabel ?? title}>{hint}</InfoHint>}
+      </div>
+      {children}
+    </Card>
+  );
+}
+
+function TagAccuracy({ rows }: { rows: AccuracyRow[] }) {
+  const [all, setAll] = useState(false);
+  const listed = rows.slice(0, MAX_TAGS);
+  return (
+    <Panel title="Tỉ lệ đúng theo chủ điểm">
+      <AccuracyBars rows={all ? listed : listed.slice(0, FIRST_TAGS)} />
+      {listed.length > FIRST_TAGS && (
+        <button
+          type="button"
+          onClick={() => setAll((a) => !a)}
+          aria-expanded={all}
+          className={buttonClass('ghost', 'sm', 'mt-3 -mb-2 w-full')}
+        >
+          {all ? 'Thu gọn' : `Xem thêm ${listed.length - FIRST_TAGS} chủ điểm`}
+          <IconChevronDown size={16} className={all ? 'rotate-180' : ''} />
+        </button>
+      )}
+    </Panel>
+  );
+}
+
+/** Earned badges first, newest on top; the rest say what it takes. */
+function Badges({
+  course,
+  earned,
+  fresh,
+}: {
+  course: CourseId;
+  earned: Progress['badges'];
+  fresh: ReadonlySet<string>;
+}) {
+  const at = new Map(earned.map((b) => [b.id, b.awarded_at]));
+  const all = badgesFor(course);
+  const sorted = [
+    ...all.filter((b) => at.has(b.id)).sort((a, b) => (at.get(b.id) ?? '').localeCompare(at.get(a.id) ?? '')),
+    ...all.filter((b) => !at.has(b.id)),
+  ];
+  return (
+    <Card>
+      <h2 className="mb-1 flex items-baseline justify-between gap-2 font-semibold text-ink">
+        Huy hiệu
+        <span className="text-sm font-normal text-ink-soft tabular-nums">
+          {all.filter((b) => at.has(b.id)).length}/{all.length}
+        </span>
+      </h2>
+      <ul className="divide-y divide-line">
+        {sorted.map((b) => {
+          const date = at.get(b.id);
+          return (
+            <li
+              key={b.id}
+              className={`flex items-center gap-3 py-2.5 ${fresh.has(b.id) ? 'animate-pop' : ''}`}
+            >
+              <span
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl ${
+                  date ? 'bg-butter-soft ring-1 ring-butter/50' : 'bg-muted'
+                }`}
+                aria-hidden="true"
+              >
+                <span className={date ? '' : 'opacity-40 grayscale'}>{b.icon}</span>
+              </span>
+              <span className="min-w-0">
+                <span className={`block text-sm font-medium ${date ? 'text-ink' : 'text-ink-soft'}`}>
                   {b.name}
                 </span>
-                <span className="mt-0.5 text-xs text-ink-muted">{b.description}</span>
-                <span className="mt-1 text-xs font-medium text-ink-soft">
-                  {at ? `Đạt ngày ${formatDateVN(toDateVN(at))}` : 'Chưa đạt'}
+                <span className="block text-xs text-ink-muted">
+                  {date ? `Đạt ngày ${formatDateVN(toDateVN(date))}` : b.description}
                 </span>
-              </li>
-            );
-          })}
-        </ul>
-      </Card>
-    </div>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }

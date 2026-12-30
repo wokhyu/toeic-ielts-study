@@ -16,7 +16,7 @@ function describe(day: string, a: DayActivity | undefined) {
   if (!a) return `${formatDateVN(day)}: chưa học`;
   const parts = [
     a.answers && `${a.answers} câu`,
-    a.tasks && `${a.tasks} nhiệm vụ`,
+    a.tasks && `${a.tasks} việc`,
     a.cards && `${a.cards} thẻ`,
   ].filter(Boolean);
   return `${formatDateVN(day)}: ${parts.join(', ')}`;
@@ -41,31 +41,30 @@ export function Heatmap({ data, today, days = 126 }: { data: DayActivity[]; toda
 
   return (
     <figure className="space-y-2">
-      <div className="overflow-x-auto pb-1">
-        <div
-          className="inline-grid gap-[3px]"
-          style={{ gridTemplateColumns: `auto repeat(${weeks.length}, 14px)` }}
-          role="img"
-          aria-label={`Lịch học ${weeks.length} tuần gần đây: ${studied} ngày có học.`}
-          onMouseLeave={() => setHover(null)}
-        >
-          <span />
-          {months.map((m, i) => (
-            <span key={i} className="h-4 text-[10px] leading-4 whitespace-nowrap text-ink-muted">
-              {m}
-            </span>
-          ))}
-          {ROW_LABELS.map((label, row) => (
-            <Row
-              key={row}
-              label={label}
-              cells={weeks.map((w) => w[row])}
-              byDay={byDay}
-              today={today}
-              onHover={setHover}
-            />
-          ))}
-        </div>
+      <div
+        className="grid gap-[3px]"
+        // Squares shrink on narrow screens, so the newest week never falls off the edge.
+        style={{ gridTemplateColumns: `auto repeat(${weeks.length}, minmax(0, 14px))` }}
+        role="img"
+        aria-label={`Lịch học ${weeks.length} tuần gần đây: ${studied} ngày có học.`}
+        onMouseLeave={() => setHover(null)}
+      >
+        <span />
+        {months.map((m, i) => (
+          <span key={i} className="h-4 text-[10px] leading-4 whitespace-nowrap text-ink-muted">
+            {m}
+          </span>
+        ))}
+        {ROW_LABELS.map((label, row) => (
+          <Row
+            key={row}
+            label={label}
+            cells={weeks.map((w) => w[row])}
+            byDay={byDay}
+            today={today}
+            onHover={setHover}
+          />
+        ))}
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
         <span aria-live="polite" className="min-h-4 text-ink-soft">
@@ -100,7 +99,7 @@ function Row({
 }) {
   return (
     <>
-      <span className="pr-1 text-right text-[10px] leading-[14px] text-ink-muted">{label}</span>
+      <span className="self-center pr-1 text-right text-[10px] leading-none text-ink-muted">{label}</span>
       {cells.map((day, i) => {
         if (!day) return <span key={i} />;
         const a = byDay.get(day);
@@ -110,7 +109,7 @@ function Row({
             key={day}
             title={describe(day, a)}
             onMouseEnter={() => onHover(day)}
-            className={`h-[14px] w-[14px] rounded-[3px] ${LEVEL_CLASS[level]} ${
+            className={`aspect-square rounded-[3px] ${LEVEL_CLASS[level]} ${
               day === today ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''
             }`}
           />

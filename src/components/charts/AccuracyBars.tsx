@@ -24,14 +24,17 @@ export function AccuracyBars({ rows, minN = 5 }: { rows: AccuracyRow[]; minN?: n
         const pct = Math.round(w.p * 100);
         return (
           <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
-            <span className="truncate text-sm text-ink">{r.label}</span>
+            <span className="text-sm text-ink">{r.label}</span>
             <span className="flex items-center justify-end gap-2 text-right text-sm text-ink-soft tabular-nums">
               {enough ? (
                 <span>
-                  <b className="text-ink">{pct}%</b> · {r.correct}/{r.n}
+                  <span className="mr-2 text-xs text-ink-muted">
+                    {r.correct}/{r.n}
+                  </span>
+                  <b className="text-ink">{pct}%</b>
                 </span>
               ) : (
-                <span className="text-ink-muted">{r.n} câu · chưa đủ dữ liệu</span>
+                <span className="text-xs text-ink-muted">{r.n} câu, chưa đủ dữ liệu</span>
               )}
               {r.action}
             </span>

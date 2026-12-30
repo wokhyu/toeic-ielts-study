@@ -9,11 +9,14 @@ import {
   LineChart,
   Pie,
   PieChart,
-  ResponsiveContainer,
+  Text,
   Tooltip,
   XAxis,
   YAxis,
+  type XAxisTickContentProps,
 } from 'recharts';
+import { ChartFrame } from '../../components/charts/ChartFrame.tsx';
+import { buttonClass } from '../../components/styles.ts';
 import type { WritingVisual as Visual } from '../../content/schema.ts';
 import { prefersReducedMotion } from '../../lib/theme.ts';
 
@@ -39,11 +42,36 @@ const axis = {
   tickLine: false,
 } as const;
 
+const values = { ...axis, axisLine: false, width: 'auto' } as const;
+
+/** Names every category: a chart to describe must not leave one out for lack of room. */
+const categories = {
+  ...axis,
+  dataKey: 'category',
+  axisLine: { stroke: 'var(--color-axis)' },
+  interval: 0,
+} as const;
+
+/** A name under a group of bars; on a narrow chart each of its words takes a line. */
+function CategoryName({ width, visibleTicksCount, payload, ...rest }: XAxisTickContentProps) {
+  return (
+    <Text
+      {...rest}
+      {...axis.tick}
+      width={Number(width) / visibleTicksCount}
+      style={{ fontSize: axis.fontSize }}
+    >
+      {payload.value}
+    </Text>
+  );
+}
+
 /** Legend in the series' own order (Recharts sorts by name otherwise). */
 const legend = (names: string[]) => (
   <Legend
     iconType="square"
     itemSorter={(item) => names.indexOf(String(item.dataKey ?? item.value))}
+    wrapperStyle={{ fontSize: 13 }}
     formatter={(value: string) => <span style={{ color: 'var(--color-ink-soft)' }}>{value}</span>}
   />
 );
@@ -82,7 +110,7 @@ function DataToggle({ columns, rows }: { columns: string[]; rows: (string | numb
     <div className="text-center">
       <button
         type="button"
-        className="text-xs font-medium text-brand-ink hover:underline"
+        className={buttonClass('ghost', 'sm', '!text-brand-ink')}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
@@ -95,7 +123,7 @@ function DataToggle({ columns, rows }: { columns: string[]; rows: (string | numb
 
 function SimpleTable({ columns, rows }: { columns: string[]; rows: (string | number)[][] }) {
   return (
-    <div className="mt-2 overflow-x-auto">
+    <div className="scroll-fade mt-2 overflow-x-auto">
       <table className="mx-auto text-sm">
         <thead>
           <tr className="text-xs text-ink-muted">
@@ -128,27 +156,25 @@ function SimpleTable({ columns, rows }: { columns: string[]; rows: (string | num
 function LineVisual({ v }: { v: Of<'line'> }) {
   return (
     <>
-      <div className="h-64">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rowsOf(v)} margin={{ top: 8, left: -8, right: 16 }}>
-            <CartesianGrid vertical={false} stroke="var(--color-grid)" />
-            <XAxis dataKey="category" {...axis} axisLine={{ stroke: 'var(--color-axis)' }} />
-            <YAxis {...axis} axisLine={false} />
-            <Tooltip cursor={{ stroke: 'var(--color-axis)' }} {...tooltipStyle} />
-            {v.series.length > 1 && legend(v.series.map((s) => s.name))}
-            {v.series.map((s, i) => (
-              <Line
-                key={s.name}
-                dataKey={s.name}
-                stroke={series(i)}
-                strokeWidth={2}
-                dot={{ r: 4, fill: series(i), stroke: 'var(--color-surface)', strokeWidth: 2 }}
-                isAnimationActive={!prefersReducedMotion()}
-              />
-            ))}
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      <ChartFrame>
+        <LineChart data={rowsOf(v)} margin={{ top: 8, right: 18 }} aria-label={v.title}>
+          <CartesianGrid vertical={false} stroke="var(--color-grid)" />
+          <XAxis {...categories} />
+          <YAxis {...values} />
+          <Tooltip cursor={{ stroke: 'var(--color-axis)' }} {...tooltipStyle} />
+          {v.series.length > 1 && legend(v.series.map((s) => s.name))}
+          {v.series.map((s, i) => (
+            <Line
+              key={s.name}
+              dataKey={s.name}
+              stroke={series(i)}
+              strokeWidth={2}
+              dot={{ r: 4, fill: series(i), stroke: 'var(--color-surface)', strokeWidth: 2 }}
+              isAnimationActive={!prefersReducedMotion()}
+            />
+          ))}
+        </LineChart>
+      </ChartFrame>
       <DataToggle
         columns={['', ...v.series.map((s) => s.name)]}
         rows={v.categories.map((c, i) => [c, ...v.series.map((s) => s.values[i])])}
@@ -160,27 +186,25 @@ function LineVisual({ v }: { v: Of<'line'> }) {
 function BarVisual({ v }: { v: Of<'bar'> }) {
   return (
     <>
-      <div className="h-64">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rowsOf(v)} margin={{ top: 8, left: -8, right: 16 }} barGap={2}>
-            <CartesianGrid vertical={false} stroke="var(--color-grid)" />
-            <XAxis dataKey="category" {...axis} axisLine={{ stroke: 'var(--color-axis)' }} />
-            <YAxis {...axis} axisLine={false} />
-            <Tooltip cursor={{ fill: 'var(--color-subtle)' }} {...tooltipStyle} />
-            {v.series.length > 1 && legend(v.series.map((s) => s.name))}
-            {v.series.map((s, i) => (
-              <Bar
-                key={s.name}
-                dataKey={s.name}
-                fill={series(i)}
-                maxBarSize={28}
-                radius={[4, 4, 0, 0]}
-                isAnimationActive={!prefersReducedMotion()}
-              />
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      <ChartFrame>
+        <BarChart data={rowsOf(v)} margin={{ top: 8, right: 4 }} barGap={2} aria-label={v.title}>
+          <CartesianGrid vertical={false} stroke="var(--color-grid)" />
+          <XAxis {...categories} tick={CategoryName} height="auto" />
+          <YAxis {...values} />
+          <Tooltip cursor={{ fill: 'var(--color-subtle)' }} {...tooltipStyle} />
+          {v.series.length > 1 && legend(v.series.map((s) => s.name))}
+          {v.series.map((s, i) => (
+            <Bar
+              key={s.name}
+              dataKey={s.name}
+              fill={series(i)}
+              maxBarSize={28}
+              radius={[4, 4, 0, 0]}
+              isAnimationActive={!prefersReducedMotion()}
+            />
+          ))}
+        </BarChart>
+      </ChartFrame>
       <DataToggle
         columns={['', ...v.series.map((s) => s.name)]}
         rows={v.categories.map((c, i) => [c, ...v.series.map((s) => s.values[i])])}
@@ -198,47 +222,45 @@ function PieVisual({ v }: { v: Of<'pie'> }) {
         {v.pies.map((p) => (
           <div key={p.caption}>
             <p className="text-center text-sm font-medium text-ink-soft">{p.caption}</p>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart margin={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                  <Pie
-                    data={p.slices}
-                    dataKey="value"
-                    nameKey="label"
-                    outerRadius="62%"
-                    stroke="var(--color-surface)"
-                    strokeWidth={2}
-                    // Values in text ink, not the slice colour; names are in the legend.
-                    label={(props: { x?: number; y?: number; value?: number; textAnchor?: string }) => (
-                      <text
-                        x={props.x}
-                        y={props.y}
-                        textAnchor={props.textAnchor as 'start' | 'middle' | 'end' | undefined}
-                        dominantBaseline="central"
-                        fontSize={12}
-                        fill="var(--color-ink-soft)"
-                      >
-                        {props.value}%
-                      </text>
-                    )}
-                    labelLine={false}
-                    isAnimationActive={!prefersReducedMotion()}
-                  >
-                    {p.slices.map((s) => (
-                      <Cell key={s.label} fill={series(labels.indexOf(s.label))} />
-                    ))}
-                  </Pie>
-                  <Tooltip {...tooltipStyle} formatter={(value) => `${String(value)}%`} />
-                  <Legend
-                    iconType="square"
-                    itemSorter={(item) => labels.indexOf(String(item.value))}
-                    formatter={(value: string) => (
-                      <span style={{ color: 'var(--color-ink-soft)', fontSize: 12 }}>{value}</span>
-                    )}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
+            <ChartFrame>
+              <PieChart margin={{ top: 8, bottom: 8, left: 8, right: 8 }} aria-label={p.caption}>
+                <Pie
+                  data={p.slices}
+                  dataKey="value"
+                  nameKey="label"
+                  outerRadius="62%"
+                  stroke="var(--color-surface)"
+                  strokeWidth={2}
+                  // Values in text ink, not the slice colour; names are in the legend.
+                  label={(props: { x?: number; y?: number; value?: number; textAnchor?: string }) => (
+                    <text
+                      x={props.x}
+                      y={props.y}
+                      textAnchor={props.textAnchor as 'start' | 'middle' | 'end' | undefined}
+                      dominantBaseline="central"
+                      fontSize={12}
+                      fill="var(--color-ink-soft)"
+                    >
+                      {props.value}%
+                    </text>
+                  )}
+                  labelLine={false}
+                  isAnimationActive={!prefersReducedMotion()}
+                >
+                  {p.slices.map((s) => (
+                    <Cell key={s.label} fill={series(labels.indexOf(s.label))} />
+                  ))}
+                </Pie>
+                <Tooltip {...tooltipStyle} formatter={(value) => `${String(value)}%`} />
+                <Legend
+                  iconType="square"
+                  itemSorter={(item) => labels.indexOf(String(item.value))}
+                  formatter={(value: string) => (
+                    <span style={{ color: 'var(--color-ink-soft)', fontSize: 12 }}>{value}</span>
+                  )}
+                />
+              </PieChart>
+            </ChartFrame>
           </div>
         ))}
       </div>
@@ -248,7 +270,7 @@ function PieVisual({ v }: { v: Of<'pie'> }) {
           label,
           ...v.pies.map((p) => {
             const slice = p.slices.find((s) => s.label === label);
-            return slice ? `${slice.value}%` : '—';
+            return slice ? `${slice.value}%` : '–';
           }),
         ])}
       />

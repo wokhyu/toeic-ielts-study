@@ -28,7 +28,7 @@ export const BADGES: BadgeDef[] = [
   {
     id: 'week-done',
     name: 'Xong một tuần',
-    description: 'Hoàn thành mọi nhiệm vụ của một tuần trong lộ trình.',
+    description: 'Hoàn thành mọi việc của một tuần trong lộ trình.',
     icon: '📅',
     courses: ROADMAP,
   },

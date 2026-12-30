@@ -70,3 +70,23 @@ export class Recording {
     this.stream?.getTracks().forEach((t) => t.stop());
   }
 }
+
+/**
+ * Recordings that are not saved yet, per learner and question set. Leaving the
+ * page by accident keeps them; reloading or closing the tab does not.
+ */
+const unsaved = new Map<string, Record<number, Take>>();
+
+export function unsavedTakes(key: string): Record<number, Take> {
+  return unsaved.get(key) ?? {};
+}
+
+export function keepUnsavedTakes(key: string, takes: Record<number, Take>): void {
+  unsaved.set(key, takes);
+}
+
+/** Forgets the recordings of a set and frees their memory. */
+export function dropUnsavedTakes(key: string): void {
+  for (const take of Object.values(unsaved.get(key) ?? {})) URL.revokeObjectURL(take.url);
+  unsaved.delete(key);
+}

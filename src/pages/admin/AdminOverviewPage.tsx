@@ -2,13 +2,16 @@ import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DailyActivity, type DailyRow } from '../../components/charts/DailyActivity.tsx';
 import { Heatmap } from '../../components/charts/Heatmap.tsx';
-import { IconCheck, IconClock, IconFlame, IconUsers } from '../../components/icons.tsx';
-import { Card, Chip, ErrorBox, InfoHint, Notice, Spinner, StatTile } from '../../components/ui.tsx';
+import { IconBell, IconCheck, IconClock, IconFlame, IconUsers } from '../../components/icons.tsx';
+import { Segmented } from '../../components/Segmented.tsx';
+import { buttonClass } from '../../components/styles.ts';
+import { Card, ErrorBox, InfoHint, PageSkeleton, StatTile } from '../../components/ui.tsx';
 import { addDays, todayVN } from '../../lib/dates.ts';
 import { percent } from '../../lib/streak.ts';
 import { db } from '../../lib/supabase.ts';
 import { unwrap, useAsync } from '../../lib/useAsync.ts';
-import { ADMIN_COURSES, useAdminCourse } from './useAdminCourse.ts';
+import { CourseSwitch } from './CourseSwitch.tsx';
+import { useAdminCourse } from './useAdminCourse.ts';
 
 interface Overview {
   from: string;
@@ -29,52 +32,49 @@ interface Overview {
   tracks: { A: number; B: number; C: number; none: number };
 }
 
-const RANGES = [7, 30, 90] as const;
+const RANGES = ['7', '30', '90'] as const;
 
 const TRACKS = [
-  ['A', 'Nhánh A · nền tảng'],
-  ['B', 'Nhánh B · trung cấp'],
-  ['C', 'Nhánh C · nâng cao'],
+  ['A', 'Nhánh A, nền tảng'],
+  ['B', 'Nhánh B, trung cấp'],
+  ['C', 'Nhánh C, nâng cao'],
   ['none', 'Chưa xếp nhánh'],
 ] as const;
 
 export function AdminOverviewPage() {
   const [course, setCourse] = useAdminCourse(true);
-  const [days, setDays] = useState<(typeof RANGES)[number]>(30);
+  const [range, setRange] = useState<(typeof RANGES)[number]>('30');
+  const days = Number(range);
   const load = useCallback(async () => {
     const to = todayVN();
     return unwrap(
       await db().rpc('admin_overview', { p_course: course, p_from: addDays(to, -(days - 1)), p_to: to }),
     ) as Overview;
   }, [course, days]);
-  const { data, loading, error } = useAsync(load);
+  const { data, loading, error, reload } = useAsync(load);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip active={course === null} onClick={() => setCourse(null)}>
-          Tất cả khóa
-        </Chip>
-        {ADMIN_COURSES.map((c) => (
-          <Chip key={c.id} active={course === c.id} onClick={() => setCourse(c.id)}>
-            {c.label}
-          </Chip>
-        ))}
-        <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
-        {RANGES.map((r) => (
-          <Chip key={r} active={days === r} onClick={() => setDays(r)}>
-            {r} ngày
-          </Chip>
-        ))}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <CourseSwitch value={course} onChange={setCourse} all />
+        <Segmented
+          label="Khoảng thời gian"
+          value={range}
+          onChange={(r) => setRange(r)}
+          options={RANGES.map((r) => ({ value: r, label: `${r} ngày` }))}
+        />
       </div>
 
-      {loading ? (
-        <Spinner label="Đang tổng hợp số liệu cả lớp…" />
-      ) : error ? (
-        <ErrorBox message={error} />
+      {error ? (
+        <ErrorBox message={error} onRetry={reload} />
       ) : data ? (
-        <OverviewBody data={data} days={days} />
-      ) : null}
+        // The old numbers stay, dimmed, while the new ones load.
+        <div className={`space-y-4 transition-opacity ${loading ? 'opacity-50' : ''}`} aria-busy={loading}>
+          <OverviewBody data={data} days={days} />
+        </div>
+      ) : (
+        <PageSkeleton />
+      )}
     </div>
   );
 }
@@ -95,7 +95,8 @@ function Meter({
       <div className="flex justify-between text-sm">
         <span className="text-ink">{label}</span>
         <span className="text-ink-soft tabular-nums">
-          <b className="text-ink">{value}</b> · {percent(value, total)}%
+          <b className="mr-2 text-ink">{value}</b>
+          {percent(value, total)}%
         </span>
       </div>
       <div className="mt-1 h-3 rounded-full bg-muted">
@@ -121,19 +122,22 @@ function OverviewBody({ data, days }: { data: Overview; days: number }) {
   return (
     <>
       {k.pending > 0 && (
-        <Notice>
-          Có <b>{k.pending}</b> yêu cầu vào khóa đang chờ duyệt.{' '}
-          <Link to="/admin/tai-khoan" className="font-medium underline">
-            Duyệt ngay
+        <Card variant="soft" className="flex items-center gap-3">
+          <IconBell size={22} className="shrink-0 text-accent-ink" />
+          <p className="min-w-0 flex-1 text-sm text-ink">
+            <b>{k.pending}</b> yêu cầu vào khóa đang chờ duyệt.
+          </p>
+          <Link to="/admin/tai-khoan" className={buttonClass('primary', 'sm')}>
+            Duyệt
           </Link>
-        </Notice>
+        </Card>
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label="Học viên hoạt động"
-          value={`${k.active_7d} / ${k.active_30d}`}
-          note="trong 7 / 30 ngày gần nhất"
+          value={k.active_7d}
+          note={`trong 7 ngày, ${k.active_30d} trong 30 ngày`}
           icon={<IconUsers />}
           tone="brand"
         />
@@ -145,9 +149,9 @@ function OverviewBody({ data, days }: { data: Overview; days: number }) {
           tone="mint"
         />
         <StatTile
-          label="Nhiệm vụ · lượt ôn thẻ"
-          value={`${k.tasks} · ${k.cards}`}
-          note={`trong ${days} ngày`}
+          label={`Việc đã xong (${days} ngày)`}
+          value={k.tasks}
+          note={`và ${k.cards} lượt ôn thẻ`}
           icon={<IconFlame />}
           tone="accent"
         />
@@ -166,15 +170,15 @@ function OverviewBody({ data, days }: { data: Overview; days: number }) {
         <div className="mb-3 flex items-center gap-2">
           <h2 className="font-semibold text-ink">Hoạt động theo ngày</h2>
           <InfoHint label="hoạt động theo ngày">
-            Mỗi cột là một ngày (giờ Việt Nam), chồng ba phần: số câu đã trả lời, số nhiệm vụ lộ trình đã tích
-            và số lượt ôn flashcard. Không tính tài khoản admin. Thời gian học ước tính = thời gian làm câu
-            hỏi + số phút ghi trên các nhiệm vụ đã tích.
+            Mỗi cột là một ngày (giờ Việt Nam), chồng ba phần: số câu đã trả lời, số việc lộ trình đã tích và
+            số lượt ôn flashcard. Không tính tài khoản admin. Thời gian học ước tính = thời gian làm câu hỏi +
+            số phút ghi trên các việc đã tích.
           </InfoHint>
         </div>
         <DailyActivity rows={data.daily} from={data.from} to={data.to} />
       </Card>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <div className="mb-3 flex items-center gap-2">
             <h2 className="font-semibold text-ink">Phễu học viên</h2>
@@ -192,7 +196,7 @@ function OverviewBody({ data, days }: { data: Overview; days: number }) {
         <Card>
           <h2 className="mb-3 font-semibold text-ink">Phân bố nhánh</h2>
           {trackTotal === 0 ? (
-            <p className="text-sm text-ink-muted">Chưa có học viên được duyệt.</p>
+            <p className="text-sm text-ink-soft">Chưa có học viên được duyệt.</p>
           ) : (
             <ul className="space-y-2.5">
               {TRACKS.map(([key, label]) => (

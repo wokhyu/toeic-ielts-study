@@ -1,33 +1,37 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { IconBook, IconChart, IconPencil, IconTarget, IconUsers } from '../../components/icons.tsx';
-import { tabClass } from '../../components/styles.ts';
+import { Suspense } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { IconBook, IconChart, IconId, IconTarget, IconUsers } from '../../components/icons.tsx';
+import { SectionHeader } from '../../components/SectionHeader.tsx';
+import { SectionBar, type NavItem } from '../../components/SectionNav.tsx';
+import { PageSkeleton } from '../../components/ui.tsx';
+import { pageName } from '../../lib/routes.ts';
 
 /** Admin area: class overview, learners, question quality, accounts and the answer-key review. */
 export function AdminLayout() {
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
   // Keep the chosen course (?khoa=…) when switching between analytics tabs.
   const keep = (path: string) => `${path}${search}`;
+  const items: NavItem[] = [
+    { to: keep('/admin'), label: 'Tổng quan', icon: IconChart, end: true },
+    { to: keep('/admin/hoc-vien'), label: 'Học viên', icon: IconUsers },
+    { to: keep('/admin/cau-hoi'), label: 'Câu hỏi', icon: IconTarget },
+    { to: '/admin/tai-khoan', label: 'Tài khoản', icon: IconId },
+    { to: '/admin/duyet-dap-an', label: 'Đáp án 11', icon: IconBook },
+  ];
   return (
-    <div>
-      <h1 className="mb-4 text-2xl font-semibold tracking-tight">Quản trị</h1>
-      <nav className="mb-5 flex gap-2 overflow-x-auto pb-1">
-        <NavLink to={keep('/admin')} end className={tabClass}>
-          <IconChart size={15} /> Tổng quan
-        </NavLink>
-        <NavLink to={keep('/admin/hoc-vien')} className={tabClass}>
-          <IconUsers size={15} /> Học viên
-        </NavLink>
-        <NavLink to={keep('/admin/cau-hoi')} className={tabClass}>
-          <IconTarget size={15} /> Chất lượng câu hỏi
-        </NavLink>
-        <NavLink to="/admin/tai-khoan" className={tabClass}>
-          <IconPencil size={15} /> Tài khoản & duyệt
-        </NavLink>
-        <NavLink to="/admin/duyet-dap-an" className={tabClass}>
-          <IconBook size={15} /> Đáp án Ôn tập 11
-        </NavLink>
-      </nav>
-      <Outlet />
-    </div>
+    <>
+      {/* One account's page has its own heading with the way back. */}
+      {!pathname.startsWith('/admin/nguoi-dung/') && (
+        <SectionHeader
+          section="Quản trị"
+          title={pathname === '/admin' ? 'Tổng quan' : (pageName(pathname) ?? 'Quản trị')}
+          items={items}
+        />
+      )}
+      <Suspense key={pathname} fallback={<PageSkeleton />}>
+        <Outlet />
+      </Suspense>
+      <SectionBar label="Các trang quản trị" items={items} />
+    </>
   );
 }

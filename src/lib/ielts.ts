@@ -11,7 +11,7 @@ export function ieltsRound(value: number): number {
 
 /** "6.5" style band text. */
 export function formatBand(value: number | null | undefined): string {
-  return value === null || value === undefined ? '—' : Number(value).toFixed(1);
+  return value === null || value === undefined ? '–' : Number(value).toFixed(1);
 }
 
 /** "m:ss" for a number of seconds. */

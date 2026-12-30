@@ -39,3 +39,39 @@ export function isValidRealScore(program: TestedProgram, score: number): boolean
   if (program === 'toeic') return score >= 10 && score <= 990 && score % 5 === 0;
   return score >= 0 && score <= 9 && (score * 2) % 1 === 0;
 }
+
+/** An unfinished placement test, kept in this browser. */
+export interface PlacementDraft {
+  answers: Answers;
+  writing: Track | '';
+  speaking: Track | '';
+  essay: string;
+}
+
+const draftKey = (program: TestedProgram) => `placement:${program}`;
+const EMPTY_DRAFT: PlacementDraft = { answers: {}, writing: '', speaking: '', essay: '' };
+
+export function readPlacementDraft(program: TestedProgram): PlacementDraft {
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey(program)) ?? 'null') as PlacementDraft | null;
+    return { ...EMPTY_DRAFT, ...saved };
+  } catch {
+    return EMPTY_DRAFT; // Storage blocked or unreadable: start afresh.
+  }
+}
+
+export function savePlacementDraft(program: TestedProgram, draft: PlacementDraft) {
+  try {
+    localStorage.setItem(draftKey(program), JSON.stringify(draft));
+  } catch {
+    // Storage blocked: the test still works, it just cannot be resumed.
+  }
+}
+
+export function clearPlacementDraft(program: TestedProgram) {
+  try {
+    localStorage.removeItem(draftKey(program));
+  } catch {
+    // Nothing was stored.
+  }
+}

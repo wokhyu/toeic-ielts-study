@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { useFeedback } from '../../components/feedback-context.ts';
 import type { Program, Track } from '../../content/schema.ts';
-import { db, errorMessage, supabase } from '../../lib/supabase.ts';
+import { db, errorMessage } from '../../lib/supabase.ts';
 import type { Enrollment } from '../../lib/types.ts';
+import { unwrap, useAsync } from '../../lib/useAsync.ts';
 
 export interface RoadmapContext {
   program: Program;
@@ -22,56 +24,47 @@ export function useRoadmap(): RoadmapContext {
 
 /** The learner's completed task ids for one course, with optimistic toggling. */
 export function useTaskProgress(program: Program, enabled: boolean) {
-  const [done, setDone] = useState<Map<string, string>>(new Map());
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(enabled);
+  const { toast } = useFeedback();
+  const [done, setDone] = useState<ReadonlyMap<string, string>>(new Map());
 
-  useEffect(() => {
-    if (!enabled || !supabase) return;
-    let cancelled = false;
-    void (async () => {
-      const { data: session } = await db().auth.getSession();
-      const userId = session.session?.user.id;
-      const { data, error: err } = await db()
+  const load = useCallback(async () => {
+    if (!enabled) return;
+    const { data: session } = await db().auth.getSession();
+    const rows = unwrap(
+      await db()
         .from('task_progress')
         .select('task_id, completed_at')
         .eq('course_id', program)
-        .eq('user_id', userId ?? '');
-      if (cancelled) return;
-      if (err) setError(errorMessage(err));
-      else setDone(new Map((data ?? []).map((r) => [r.task_id as string, r.completed_at as string])));
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
+        .eq('user_id', session.session?.user.id ?? ''),
+    ) as { task_id: string; completed_at: string }[];
+    setDone(new Map(rows.map((r) => [r.task_id, r.completed_at])));
   }, [program, enabled]);
+  const { loading, error, reload } = useAsync(load);
 
+  /** Resolves to whether the change was saved. */
   const toggle = useCallback(
-    async (taskId: string) => {
-      if (!enabled) return;
-      const wasDone = done.has(taskId);
-      setDone((m) => {
-        const next = new Map(m);
-        if (wasDone) next.delete(taskId);
-        else next.set(taskId, new Date().toISOString());
-        return next;
-      });
-      const res = wasDone
-        ? await db().from('task_progress').delete().eq('task_id', taskId)
-        : await db().from('task_progress').insert({ course_id: program, task_id: taskId });
-      if (res.error) {
-        setError(errorMessage(res.error));
+    async (taskId: string): Promise<boolean> => {
+      if (!enabled) return false;
+      const before = done.get(taskId);
+      const put = (completedAt: string | undefined) =>
         setDone((m) => {
           const next = new Map(m);
-          if (wasDone) next.set(taskId, new Date().toISOString());
-          else next.delete(taskId);
+          if (completedAt === undefined) next.delete(taskId);
+          else next.set(taskId, completedAt);
           return next;
         });
-      }
+      put(before === undefined ? new Date().toISOString() : undefined);
+      const { error: err } =
+        before === undefined
+          ? await db().from('task_progress').insert({ course_id: program, task_id: taskId })
+          : await db().from('task_progress').delete().eq('task_id', taskId);
+      if (!err) return true;
+      put(before);
+      toast(`Chưa lưu được. ${errorMessage(err)}`, { tone: 'error' });
+      return false;
     },
-    [done, enabled, program],
+    [done, enabled, program, toast],
   );
 
-  return { done, toggle, error, loading };
+  return { done, toggle, error, loading, reload };
 }

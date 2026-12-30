@@ -57,9 +57,35 @@ export function toTree(rows: TopicRow[]): SubjectNode[] {
   return subjects;
 }
 
-/** Ids as returned by `returns setof int` functions. */
-export function idsFrom(rows: Record<string, number>[], column: string): number[] {
-  return rows.map((r) => Number(r[column]));
+/**
+ * Ids from a `returns setof int` function. PostgREST sends them as a plain array,
+ * `[1, 2]`; rows keyed by the function name, `[{ "<function>": 1 }]`, are read too.
+ */
+export function idsFrom(rows: (number | Record<string, number>)[], column: string): number[] {
+  return rows.map((r) => (typeof r === 'number' ? r : Number(r[column])));
+}
+
+/** Most ids the bank's list functions return at once. */
+const PAGE = 50;
+
+/**
+ * Picks a round of practice, and counts the questions left for the next one. The
+ * server lists the least practised first, so an answered question moves to the end
+ * and an offset would jump over new ones. What was `shown` in earlier rounds is
+ * therefore left out by id.
+ */
+export async function nextRound(
+  list: (offset: number) => Promise<number[]>,
+  shown: ReadonlySet<number>,
+  size: number,
+): Promise<{ ids: number[]; left: number }> {
+  const fresh: number[] = [];
+  for (let offset = 0; fresh.length < 2 * size; offset += PAGE) {
+    const page = await list(offset);
+    fresh.push(...page.filter((id) => !shown.has(id)));
+    if (page.length < PAGE) break;
+  }
+  return { ids: fresh.slice(0, size), left: Math.max(0, fresh.length - size) };
 }
 
 /** Whether the learner has given something to grade. */

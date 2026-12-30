@@ -1,56 +1,76 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IconCheck, IconX } from '../../components/icons.tsx';
-import { Badge, Card, Chip, ErrorBox, InfoHint, Spinner } from '../../components/ui.tsx';
+import { IconCheck, IconChevronDown, IconX } from '../../components/icons.tsx';
+import { Segmented } from '../../components/Segmented.tsx';
+import { buttonClass } from '../../components/styles.ts';
+import { Badge, Card, ErrorBox, InfoHint, Skeleton } from '../../components/ui.tsx';
 import { tagLabel } from '../../content/bank.ts';
-import { roadmaps } from '../../content/index.ts';
+import { isProgram, roadmaps } from '../../content/index.ts';
 import type { Program, Task, Track } from '../../content/schema.ts';
-import { listSubmissions, promptTitle } from '../../features/productive/data.ts';
+import { listSubmissions, promptTitle, testPart } from '../../features/productive/data.ts';
 import { ProgressPage } from '../../features/progress/ProgressPage.tsx';
 import { tasksFor } from '../../lib/roadmap.ts';
-import { formatDateVN } from '../../lib/dates.ts';
+import { formatDateVN, toDateVN } from '../../lib/dates.ts';
 import { formatBand } from '../../lib/ielts.ts';
 import { formatDuration } from '../../lib/stats.ts';
 import { db } from '../../lib/supabase.ts';
-import type { AdminUserRow, CourseId } from '../../lib/types.ts';
+import type { CourseId } from '../../lib/types.ts';
 import { unwrap, useAsync } from '../../lib/useAsync.ts';
-
-const COURSE_LABEL: Record<CourseId, string> = {
-  toeic: 'TOEIC',
-  ielts: 'IELTS',
-  french: 'Tiếng Pháp',
-  'on-tap-11': 'Ôn tập 11',
-};
+import { BankSummary, RoadmapSummary } from './CourseSummary.tsx';
+import type { LearnerDetail } from './learner-detail.ts';
+import { ADMIN_COURSES } from './useAdminCourse.ts';
 
 /**
- * Detailed analysis of one learner for the admin: the learner's own progress
- * tab, the roadmap as a week × skill grid, and their latest answers.
+ * Detailed analysis of one learner for the admin: where they stand in a course,
+ * the learner's own progress tab, the roadmap as a week by skill grid, their
+ * Writing and Speaking work, and their latest answers. Opens on `first`, the course
+ * the admin was looking at.
  */
-export function LearnerInsights({ user, doneTasks }: { user: AdminUserRow; doneTasks: Set<string> }) {
-  const approved = user.enrollments.filter((e) => e.status === 'approved');
-  const [course, setCourse] = useState<CourseId | null>(approved[0]?.course_id ?? null);
-  if (!course) return null;
-  const enrollment = approved.find((e) => e.course_id === course);
-  const roadmap = course !== 'on-tap-11';
+export function LearnerInsights({ detail, first }: { detail: LearnerDetail; first: CourseId | null }) {
+  const { user } = detail;
+  const approved = ADMIN_COURSES.flatMap((c) =>
+    user.enrollments.filter((e) => e.course_id === c.id && e.status === 'approved'),
+  );
+  const [picked, setPicked] = useState(first);
+  const enrollment = approved.find((e) => e.course_id === picked) ?? approved[0];
+  if (!enrollment) return null;
+  const course = enrollment.course_id;
+  const done = new Set(detail.tasks.map((t) => t.task_id));
 
   return (
     <section className="space-y-4" aria-labelledby="phan-tich">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id="phan-tich" className="mr-2 text-lg font-semibold text-ink">
-          Phân tích học tập
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+        <h2 id="phan-tich" className="text-lg font-semibold text-ink">
+          Kết quả học tập
         </h2>
-        {approved.map((e) => (
-          <Chip key={e.course_id} active={course === e.course_id} onClick={() => setCourse(e.course_id)}>
-            {COURSE_LABEL[e.course_id]}
-          </Chip>
-        ))}
+        {approved.length > 1 && (
+          <Segmented
+            label="Khóa học"
+            value={course}
+            onChange={(c) => setPicked(c)}
+            options={approved.map((e) => ({
+              value: e.course_id,
+              label: ADMIN_COURSES.find((c) => c.id === e.course_id)?.label ?? e.course_id,
+            }))}
+          />
+        )}
       </div>
-      <ProgressPage key={course} course={course} userId={user.id} track={enrollment?.track ?? null} />
-      {roadmap && enrollment?.track && (
-        <WeekSkillGrid program={course} track={enrollment.track} done={doneTasks} />
+      {isProgram(course) ? (
+        <RoadmapSummary
+          program={course}
+          detail={detail}
+          track={enrollment.track}
+          startDate={enrollment.start_date}
+        />
+      ) : (
+        <BankSummary detail={detail} />
+      )}
+      <ProgressPage key={course} course={course} userId={user.id} track={enrollment.track} />
+      {isProgram(course) && enrollment.track && (
+        <WeekSkillGrid program={course} track={enrollment.track} done={done} />
       )}
       {course === 'ielts' && <LearnerSubmissions userId={user.id} />}
-      <RecentAnswers key={`answers-${course}`} userId={user.id} course={course} />
+      {course !== 'french' && <RecentAnswers key={`answers-${course}`} userId={user.id} course={course} />}
     </section>
   );
 }
@@ -66,60 +86,75 @@ const SKILL_LABEL: Record<Task['skill'], string> = {
 };
 const LEVEL = ['bg-muted', 'bg-heat-1', 'bg-heat-2', 'bg-heat-3', 'bg-heat-4'];
 
-/** Share of each week's tasks done, split by skill: shows which kind of work a learner skips. */
+interface Cell {
+  done: number;
+  total: number;
+}
+
+/** Share of each week's tasks done, in total and by skill: shows which kind of work a learner skips. */
 function WeekSkillGrid({ program, track, done }: { program: Program; track: Track; done: Set<string> }) {
-  const weeks = roadmaps[program];
-  const cells = weeks.map((w) => {
-    const tasks = w.days.flatMap((d) => tasksFor(w, d.day, track));
-    const bySkill = new Map<Task['skill'], { done: number; total: number }>();
-    for (const t of tasks) {
-      const c = bySkill.get(t.skill) ?? { done: 0, total: 0 };
-      c.total += 1;
-      if (done.has(t.id)) c.done += 1;
-      bySkill.set(t.skill, c);
+  const weeks = roadmaps[program].map((w) => {
+    const all: Cell = { done: 0, total: 0 };
+    const bySkill = new Map<Task['skill'], Cell>();
+    for (const t of w.days.flatMap((d) => tasksFor(w, d.day, track))) {
+      const cell = bySkill.get(t.skill) ?? { done: 0, total: 0 };
+      bySkill.set(t.skill, cell);
+      for (const c of [cell, all]) {
+        c.total += 1;
+        if (done.has(t.id)) c.done += 1;
+      }
     }
-    return bySkill;
+    return { week: w.week, all, bySkill };
   });
-  const skills = (Object.keys(SKILL_LABEL) as Task['skill'][]).filter((s) => cells.some((c) => c.has(s)));
+  const skills = (Object.keys(SKILL_LABEL) as Task['skill'][]).filter((s) =>
+    weeks.some((w) => w.bySkill.has(s)),
+  );
+  const rows = [
+    { key: 'all', label: 'Cả tuần', cells: weeks.map((w): Cell | undefined => w.all) },
+    ...skills.map((s) => ({ key: s, label: SKILL_LABEL[s], cells: weeks.map((w) => w.bySkill.get(s)) })),
+  ];
 
   return (
     <Card>
       <div className="mb-3 flex items-center gap-2">
-        <h3 className="font-semibold text-ink">Nhiệm vụ lộ trình theo tuần và kỹ năng</h3>
-        <InfoHint label="lưới tuần × kỹ năng">
-          Mỗi ô là phần nhiệm vụ đã tích của một kỹ năng trong một tuần (theo nhánh {track}). Ô nhạt hoặc
-          trống ở cùng một hàng cho thấy học viên hay bỏ qua kỹ năng đó.
+        <h3 className="font-semibold text-ink">Việc đã xong theo tuần và kỹ năng</h3>
+        <InfoHint label="lưới tuần và kỹ năng">
+          Mỗi ô là phần việc đã tích của một kỹ năng trong một tuần, ô càng đậm thì xong càng nhiều. Một hàng
+          nhạt hoặc trống cho thấy học viên hay bỏ qua kỹ năng đó.
         </InfoHint>
       </div>
-      <div className="overflow-x-auto">
+      <div className="scroll-fade overflow-x-auto">
         <table className="text-xs">
           <thead>
             <tr>
-              <th />
+              <td />
               {weeks.map((w) => (
-                <th key={w.week} className="px-0.5 pb-1 font-normal text-ink-muted">
-                  T{w.week}
+                <th key={w.week} scope="col" className="px-0.5 pb-1 font-normal text-ink-muted tabular-nums">
+                  <span aria-hidden="true">{w.week}</span>
+                  <span className="sr-only">Tuần {w.week}</span>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {skills.map((s) => (
-              <tr key={s}>
-                <th className="pr-2 text-left font-normal whitespace-nowrap text-ink-soft">
-                  {SKILL_LABEL[s]}
+            {rows.map((r) => (
+              <tr key={r.key}>
+                <th
+                  scope="row"
+                  className={`pr-3 text-left whitespace-nowrap ${r.key === 'all' ? 'pb-2 font-medium text-ink' : 'font-normal text-ink-soft'}`}
+                >
+                  {r.label}
                 </th>
-                {cells.map((c, i) => {
-                  const v = c.get(s);
-                  if (!v) return <td key={i} className="p-0.5" />;
-                  const ratio = v.done / v.total;
-                  const level = v.done === 0 ? 0 : Math.min(4, Math.ceil(ratio * 4));
+                {r.cells.map((c, i) => {
+                  if (!c || c.total === 0) return <td key={weeks[i].week} />;
+                  const level = c.done === 0 ? 0 : Math.min(4, Math.ceil((c.done / c.total) * 4));
+                  const text = `Tuần ${weeks[i].week}, ${r.label.toLowerCase()}: xong ${c.done}/${c.total} việc`;
                   return (
-                    <td key={i} className="p-0.5">
+                    <td key={weeks[i].week} className={`p-0.5 ${r.key === 'all' ? 'pb-2' : ''}`}>
                       <span
                         className={`block h-5 w-6 rounded ${LEVEL[level]}`}
-                        title={`Tuần ${i + 1} · ${SKILL_LABEL[s]}: ${v.done}/${v.total} nhiệm vụ`}
-                        aria-label={`Tuần ${i + 1}, ${SKILL_LABEL[s]}: ${v.done} trên ${v.total}`}
+                        title={text}
+                        aria-label={text}
                         role="img"
                       />
                     </td>
@@ -169,6 +204,30 @@ function responseText(r: unknown): string {
   return String(r);
 }
 
+/** Answers listed before "Xem thêm". */
+const FIRST_ANSWERS = 8;
+
+function RowsSkeleton() {
+  return (
+    <div role="status" className="space-y-3">
+      <span className="sr-only">Đang tải…</span>
+      <Skeleton className="h-10" />
+      <Skeleton className="h-10" />
+      <Skeleton className="h-10" />
+    </div>
+  );
+}
+
+function answeredAt(iso: string): string {
+  return new Date(iso).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 function RecentAnswers({ userId, course }: { userId: string; course: CourseId }) {
   const load = useCallback(
     async () =>
@@ -185,72 +244,83 @@ function RecentAnswers({ userId, course }: { userId: string; course: CourseId })
       ) as unknown as AnswerRow[],
     [userId, course],
   );
-  const { data, loading, error } = useAsync(load);
+  const { data, loading, error, reload } = useAsync(load);
+  const [all, setAll] = useState(false);
+  const rows = data ?? [];
 
   return (
     <Card>
-      <h3 className="mb-3 font-semibold text-ink">40 lần trả lời gần nhất</h3>
+      <h3 className="mb-1 font-semibold text-ink">Câu trả lời gần nhất</h3>
       {loading ? (
-        <Spinner />
+        <RowsSkeleton />
       ) : error ? (
-        <ErrorBox message={error} />
-      ) : (data ?? []).length === 0 ? (
-        <p className="text-sm text-ink-muted">Chưa có câu trả lời nào được ghi lại.</p>
+        <ErrorBox message={error} onRetry={reload} />
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-ink-soft">Chưa có câu trả lời nào được ghi lại.</p>
       ) : (
-        <ol className="divide-y divide-line text-sm">
-          {(data ?? []).map((a) => {
-            const at = new Date(a.created_at);
-            return (
-              <li key={a.id} className="flex flex-wrap items-start gap-3 py-2">
-                <span
-                  className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ${
-                    a.is_correct === null
-                      ? 'bg-muted text-ink-muted'
-                      : a.is_correct
-                        ? 'bg-ok-soft text-ok-ink'
-                        : 'bg-bad-soft text-bad-ink'
-                  }`}
-                  aria-label={a.is_correct === null ? 'Không chấm' : a.is_correct ? 'Đúng' : 'Sai'}
-                >
-                  {a.is_correct ? (
-                    <IconCheck size={13} strokeWidth={3} />
-                  ) : a.is_correct === false ? (
-                    <IconX size={13} strokeWidth={3} />
-                  ) : (
-                    '–'
-                  )}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-ink">
-                    <span className="font-medium">
-                      {a.ot_questions?.ext_id ?? `#${a.ot_questions?.id ?? ''}`}
-                    </span>{' '}
-                    <span className="text-ink-soft">{plain(a.ot_questions?.stem_html ?? '')}</span>
-                  </p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-                    <Badge>{MODE[a.mode]}</Badge>
-                    <span>Trả lời: {responseText(a.response)}</span>
-                    {a.time_ms !== null && <span>· {formatDuration(a.time_ms)}</span>}
-                    {(a.ot_questions?.tags ?? []).slice(0, 2).map((t) => (
-                      <span key={t}>· {tagLabel(course, t)}</span>
-                    ))}
-                  </div>
-                </div>
-                <time className="text-xs whitespace-nowrap text-ink-muted" dateTime={a.created_at}>
-                  {at.toLocaleString('vi-VN', {
-                    timeZone: 'Asia/Ho_Chi_Minh',
-                    day: '2-digit',
-                    month: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </time>
-              </li>
-            );
-          })}
-        </ol>
+        <>
+          <ol className="divide-y divide-line text-sm">
+            {(all ? rows : rows.slice(0, FIRST_ANSWERS)).map((a) => (
+              <AnswerItem key={a.id} answer={a} course={course} />
+            ))}
+          </ol>
+          {rows.length > FIRST_ANSWERS && (
+            <button
+              type="button"
+              onClick={() => setAll((x) => !x)}
+              aria-expanded={all}
+              className={buttonClass('ghost', 'sm', 'mt-2 -mb-2 w-full')}
+            >
+              {all ? 'Thu gọn' : `Xem thêm ${rows.length - FIRST_ANSWERS} câu`}
+              <IconChevronDown size={16} className={all ? 'rotate-180' : ''} />
+            </button>
+          )}
+        </>
       )}
     </Card>
+  );
+}
+
+function AnswerItem({ answer: a, course }: { answer: AnswerRow; course: CourseId }) {
+  const q = a.ot_questions;
+  const verdict = a.is_correct === null ? 'Không chấm' : a.is_correct ? 'Đúng' : 'Sai';
+  return (
+    <li className="flex items-start gap-3 py-2.5">
+      <span
+        role="img"
+        aria-label={verdict}
+        title={verdict}
+        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ${
+          a.is_correct === null
+            ? 'bg-muted text-ink-muted'
+            : a.is_correct
+              ? 'bg-ok-soft text-ok-ink'
+              : 'bg-bad-soft text-bad-ink'
+        }`}
+      >
+        {a.is_correct ? (
+          <IconCheck size={13} strokeWidth={3} />
+        ) : a.is_correct === false ? (
+          <IconX size={13} strokeWidth={3} />
+        ) : (
+          '–'
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-ink">
+          {plain(q?.stem_html ?? '') || `Câu ${q?.ext_id ?? q?.id ?? ''}`}{' '}
+          <span className="text-ink-soft">(trả lời: {responseText(a.response)})</span>
+        </p>
+        <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-ink-muted">
+          <time dateTime={a.created_at}>{answeredAt(a.created_at)}</time>
+          <span>{MODE[a.mode]}</span>
+          {Boolean(a.time_ms) && <span>{formatDuration(a.time_ms)}</span>}
+          {(q?.tags ?? []).slice(0, 2).map((t) => (
+            <span key={t}>{tagLabel(course, t)}</span>
+          ))}
+        </p>
+      </div>
+    </li>
   );
 }
 
@@ -260,34 +330,38 @@ function LearnerSubmissions({ userId }: { userId: string }) {
     async () => (await listSubmissions('all')).filter((s) => s.user_id === userId),
     [userId],
   );
-  const { data, loading, error } = useAsync(load);
+  const { data, loading, error, reload } = useAsync(load);
+  const rows = data ?? [];
   return (
     <Card>
-      <h3 className="mb-3 font-semibold text-ink">Bài Writing và Speaking</h3>
+      <h3 className="mb-1 font-semibold text-ink">Bài Writing và Speaking</h3>
       {loading ? (
-        <Spinner />
+        <RowsSkeleton />
       ) : error ? (
-        <ErrorBox message={error} />
-      ) : (data ?? []).length === 0 ? (
-        <p className="text-sm text-ink-muted">Chưa nộp bài nào.</p>
+        <ErrorBox message={error} onRetry={reload} />
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-ink-soft">Chưa nộp bài nào.</p>
       ) : (
         <ul className="divide-y divide-line text-sm">
-          {(data ?? []).map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center gap-2 py-2">
+          {rows.map((s) => (
+            <li key={s.id}>
               <Link
                 to={`/c/ielts/bai/${s.id}`}
-                className="mr-auto font-medium text-brand-ink hover:underline"
+                className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition hover:bg-subtle"
               >
-                {promptTitle(s.kind, s.prompt_id)}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-ink">{promptTitle(s.kind, s.prompt_id)}</span>
+                  <span className="flex flex-wrap gap-x-3 text-xs text-ink-muted">
+                    <span>{testPart(s.kind, s.prompt_id)}</span>
+                    <span>{formatDateVN(toDateVN(s.created_at))}</span>
+                    {s.kind === 'writing' && <span>{s.word_count} từ</span>}
+                    {!s.shared && <span>Không chia sẻ</span>}
+                  </span>
+                </span>
+                <Badge color={s.peer_overall === null ? 'gray' : 'blue'}>
+                  {s.peer_overall === null ? 'Chưa ai chấm' : `Band ${formatBand(s.peer_overall)}`}
+                </Badge>
               </Link>
-              <span className="text-xs text-ink-muted">
-                {formatDateVN(s.created_at.slice(0, 10))}
-                {s.kind === 'writing' ? ` · ${s.word_count} từ` : ''}
-                {s.shared ? '' : ' · không chia sẻ'}
-              </span>
-              <Badge color={s.peer_overall === null ? 'gray' : 'blue'}>
-                {s.reviews} lượt chấm{s.peer_overall === null ? '' : ` · band ${formatBand(s.peer_overall)}`}
-              </Badge>
             </li>
           ))}
         </ul>

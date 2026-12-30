@@ -1,6 +1,6 @@
-import { useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Mascot, type Mood } from './art/Mascot.tsx';
-import { IconInfo } from './icons.tsx';
+import { IconAlert, IconEye, IconEyeOff, IconInfo, IconRepeat } from './icons.tsx';
 import { buttonClass, type ButtonSize, type ButtonVariant } from './styles.ts';
 
 export function Button({
@@ -33,26 +33,6 @@ export function Card({
   );
 }
 
-export function PageHeader({
-  title,
-  subtitle,
-  actions,
-}: {
-  title: string;
-  subtitle?: ReactNode;
-  actions?: ReactNode;
-}) {
-  return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl text-sm text-ink-soft">{subtitle}</p>}
-      </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-    </div>
-  );
-}
-
 const BADGE = {
   gray: 'bg-muted text-ink-soft',
   green: 'bg-ok-soft text-ok-ink',
@@ -67,42 +47,10 @@ export type BadgeColor = keyof typeof BADGE;
 export function Badge({ children, color = 'gray' }: { children: ReactNode; color?: BadgeColor }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${BADGE[color]}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${BADGE[color]}`}
     >
       {children}
     </span>
-  );
-}
-
-/** A selectable pill, e.g. a filter or a day of the week. */
-export function Chip({
-  active,
-  children,
-  className = '',
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      className={`rounded-full px-3 py-1 text-sm font-medium transition ${
-        active ? 'bg-brand text-on-solid shadow-soft' : 'bg-muted text-ink-soft hover:bg-line hover:text-ink'
-      } ${className}`}
-      {...props}
-    >
-      {children}
-    </button>
-  );
-}
-
-export function Spinner({ label = 'Đang tải…' }: { label?: string }) {
-  return (
-    <div className="flex items-center gap-3 py-10 text-sm text-ink-muted" role="status">
-      <span className="animate-float">
-        <Mascot mood="thinking" size={44} decorative />
-      </span>
-      {label}
-    </div>
   );
 }
 
@@ -111,16 +59,33 @@ export function Skeleton({ className = 'h-4 w-full' }: { className?: string }) {
   return <div className={`animate-pulse rounded-lg bg-muted ${className}`} aria-hidden="true" />;
 }
 
-export function ErrorBox({ message }: { message: string }) {
+/** Stands in for a page while its code or its data loads, so the layout does not jump. */
+export function PageSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div role="status" className="animate-late space-y-3">
+      <span className="sr-only">Đang tải…</span>
+      <Skeleton className="h-36 rounded-[var(--radius-card)]" />
+      {Array.from({ length: rows }, (_, i) => (
+        <Skeleton key={i} className="h-16 rounded-2xl" />
+      ))}
+    </div>
+  );
+}
+
+/** What went wrong, next to a way out of it when there is one. */
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div
-      className="flex items-start gap-2 rounded-xl bg-bad-soft p-3 text-sm text-bad-ink ring-1 ring-bad/25"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-bad-soft p-3 text-sm text-bad-ink ring-1 ring-bad/25"
       role="alert"
     >
-      <span aria-hidden="true" className="font-semibold">
-        !
-      </span>
-      <span>{message}</span>
+      <IconAlert className="shrink-0" />
+      <span className="min-w-0 flex-1 basis-48">{message}</span>
+      {onRetry && (
+        <Button variant="secondary" size="sm" onClick={onRetry}>
+          <IconRepeat size={16} /> Thử lại
+        </Button>
+      )}
     </div>
   );
 }
@@ -215,12 +180,17 @@ export function StatTile({
     mint: 'bg-mint-soft text-ok-ink',
   };
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-surface p-3.5 shadow-soft ring-1 ring-line">
+    <div className="relative flex items-center gap-3 rounded-2xl bg-surface p-3.5 shadow-soft ring-1 ring-line">
       {icon && (
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${TONE[tone]}`}>{icon}</span>
+        // In the corner on phones, where the text needs the full width.
+        <span
+          className={`grid shrink-0 place-items-center rounded-xl max-sm:absolute max-sm:top-2.5 max-sm:right-2.5 max-sm:h-8 max-sm:w-8 max-sm:rounded-lg sm:h-10 sm:w-10 ${TONE[tone]}`}
+        >
+          {icon}
+        </span>
       )}
       <div className="min-w-0">
-        <p className="text-xs text-ink-muted">{label}</p>
+        <p className={`text-xs text-ink-muted ${icon ? 'max-sm:pr-7' : ''}`}>{label}</p>
         <p className="text-xl font-semibold text-ink">{value}</p>
         {note && <p className="text-xs text-ink-muted">{note}</p>}
       </div>
@@ -254,24 +224,36 @@ export function EmptyState({
 export function InfoHint({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  // Near the edge of a phone screen, slide the bubble back inside it.
+  const keepInView = (el: HTMLElement | null) => {
+    if (!el) return;
+    const { left, right } = el.getBoundingClientRect();
+    const margin = 12;
+    const shift = left < margin ? margin - left : Math.min(0, window.innerWidth - margin - right);
+    el.style.marginLeft = `${shift}px`;
+  };
   return (
     <span className="relative inline-flex align-middle">
       <button
         type="button"
-        className="rounded-full p-0.5 text-ink-faint hover:text-brand-ink"
+        className="-m-1.5 rounded-full p-2 text-ink-muted hover:text-brand-ink"
         aria-label={`Giải thích: ${label}`}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
         onBlur={() => setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setOpen(false);
+        }}
       >
-        <IconInfo size={15} />
+        <IconInfo size={16} />
       </button>
       {open && (
         <span
           id={id}
           role="tooltip"
-          className="absolute top-6 left-1/2 z-20 w-64 -translate-x-1/2 animate-rise rounded-xl bg-ink p-3 text-xs leading-relaxed font-normal text-on-solid shadow-lift"
+          ref={keepInView}
+          className="absolute top-7 left-1/2 z-20 w-64 -translate-x-1/2 animate-rise rounded-xl bg-ink p-3 text-left text-xs leading-relaxed font-normal whitespace-normal text-on-solid shadow-lift"
         >
           {children}
         </span>
@@ -280,11 +262,15 @@ export function InfoHint({ label, children }: { label: string; children: ReactNo
   );
 }
 
+/** 16px on phones: below that, iOS zooms the page when the field gets focus. */
 export const inputClass =
-  'w-full rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30';
+  'min-h-10 w-full rounded-xl border border-field bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:bg-subtle sm:text-sm pointer-coarse:min-h-11';
 
 export const selectClass =
-  'rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30';
+  'min-h-9 rounded-lg border border-field bg-surface px-2.5 py-1.5 text-base text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:text-sm pointer-coarse:min-h-11';
+
+/** Native checkboxes and radios, large enough to hit. */
+export const checkClass = 'h-5 w-5 shrink-0 accent-brand';
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
@@ -293,5 +279,48 @@ export function Field({ label, children, hint }: { label: string; children: Reac
       {children}
       {hint && <span className="mt-1 block text-xs text-ink-muted">{hint}</span>}
     </label>
+  );
+}
+
+/** A password field whose text can be shown, so typing on a phone does not need a second try. */
+export function PasswordField({
+  label,
+  hint,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'id' | 'className'> & {
+  label: string;
+  hint?: string;
+}) {
+  const [shown, setShown] = useState(false);
+  const id = useId();
+  return (
+    <div className="text-sm">
+      <label htmlFor={id} className="mb-1 block font-medium text-ink-soft">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={shown ? 'text' : 'password'}
+          className={`${inputClass} pr-12`}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          {...props}
+        />
+        <button
+          type="button"
+          onClick={() => setShown((s) => !s)}
+          aria-label="Hiện mật khẩu"
+          aria-pressed={shown}
+          className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-ink-muted hover:text-ink"
+        >
+          {shown ? <IconEyeOff /> : <IconEye />}
+        </button>
+      </div>
+      {hint && (
+        <span id={`${id}-hint`} className="mt-1 block text-xs text-ink-muted">
+          {hint}
+        </span>
+      )}
+    </div>
   );
 }

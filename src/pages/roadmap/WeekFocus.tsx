@@ -12,18 +12,27 @@ const LABELS: Record<string, string> = {
 };
 
 /** What a week is about: its checkpoint, if any, then one line per skill. */
-export function WeekFocus({ focus, className = '' }: { focus: Record<string, string>; className?: string }) {
+export function WeekFocus({
+  focus,
+  narrow = false,
+  className = '',
+}: {
+  focus: Record<string, string>;
+  /** Stays in one column from the large breakpoint, for a side column. */
+  narrow?: boolean;
+  className?: string;
+}) {
   const { milestone, ...skills } = focus;
   return (
     <div className={className}>
       {milestone && (
-        <p className="mb-2 rounded-xl bg-butter-soft px-3 py-2 text-sm font-medium text-ink">{milestone}</p>
+        <p className="mb-3 rounded-xl bg-butter-soft px-3 py-2 text-sm font-medium text-ink">{milestone}</p>
       )}
-      <dl className="grid gap-1 text-sm sm:grid-cols-2">
+      <dl className={`grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 ${narrow ? 'lg:grid-cols-1' : ''}`}>
         {Object.entries(skills).map(([k, v]) => (
           <div key={k}>
-            <dt className="inline font-medium text-ink">{LABELS[k] ?? k}: </dt>
-            <dd className="inline text-ink-soft">{v}</dd>
+            <dt className="text-xs text-ink-muted">{LABELS[k] ?? k}</dt>
+            <dd className="text-ink">{v}</dd>
           </div>
         ))}
       </dl>
